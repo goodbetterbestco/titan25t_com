@@ -1,0 +1,1675 @@
+{
+  "file": "BOX-01_CRS120.step",
+  "example": true,
+  "geometryAccepted": false,
+  "reviewed": {
+    "kind": "box",
+    "t": 0.12,
+    "outsideX": 7.999999999999999,
+    "outsideY": 6,
+    "height": 1.4999999999999998,
+    "r": 0.16896,
+    "sourceUnit": "mm",
+    "holes": [],
+    "baseX": 7.422079999999999,
+    "baseY": 5.42208,
+    "bends": [
+      {
+        "id": "B1",
+        "side": "Front",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999
+      },
+      {
+        "id": "B2",
+        "side": "Back",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999
+      },
+      {
+        "id": "B3",
+        "side": "Left",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208
+      },
+      {
+        "id": "B4",
+        "side": "Right",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208
+      }
+    ]
+  },
+  "previewFlat": {
+    "kind": "box",
+    "width": 10.529529853307148,
+    "depth": 8.52952985330715,
+    "baseX": 7.422079999999999,
+    "baseY": 5.42208,
+    "arm": 1.5537249266535742,
+    "bends": [
+      {
+        "id": "B1",
+        "side": "Front",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999,
+        "ba": 0.34268492665357464,
+        "d": 1.382382463326787,
+        "centerline": [
+          [
+            1.5537249266535742,
+            1.382382463326787
+          ],
+          [
+            8.975804926653574,
+            1.382382463326787
+          ]
+        ]
+      },
+      {
+        "id": "B2",
+        "side": "Back",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999,
+        "ba": 0.34268492665357464,
+        "d": 1.382382463326787,
+        "centerline": [
+          [
+            1.5537249266535742,
+            7.147147389980363
+          ],
+          [
+            8.975804926653574,
+            7.147147389980363
+          ]
+        ]
+      },
+      {
+        "id": "B3",
+        "side": "Left",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208,
+        "ba": 0.34268492665357464,
+        "d": 1.382382463326787,
+        "centerline": [
+          [
+            1.382382463326787,
+            1.5537249266535742
+          ],
+          [
+            1.382382463326787,
+            6.975804926653574
+          ]
+        ]
+      },
+      {
+        "id": "B4",
+        "side": "Right",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208,
+        "ba": 0.34268492665357464,
+        "d": 1.382382463326787,
+        "centerline": [
+          [
+            9.147147389980361,
+            1.5537249266535742
+          ],
+          [
+            9.147147389980361,
+            6.975804926653574
+          ]
+        ]
+      }
+    ],
+    "outline": [
+      [
+        1.5537249266535742,
+        0
+      ],
+      [
+        8.975804926653574,
+        0
+      ],
+      [
+        8.975804926653574,
+        1.5537249266535742
+      ],
+      [
+        10.529529853307148,
+        1.5537249266535742
+      ],
+      [
+        10.529529853307148,
+        6.975804926653574
+      ],
+      [
+        8.975804926653574,
+        6.975804926653574
+      ],
+      [
+        8.975804926653574,
+        8.52952985330715
+      ],
+      [
+        1.5537249266535742,
+        8.52952985330715
+      ],
+      [
+        1.5537249266535742,
+        6.975804926653574
+      ],
+      [
+        0,
+        6.975804926653574
+      ],
+      [
+        0,
+        1.5537249266535742
+      ],
+      [
+        1.5537249266535742,
+        1.5537249266535742
+      ]
+    ],
+    "origin": "Lower left of flat bounds, X right and Y up",
+    "holes": []
+  },
+  "previewK": 0.41,
+  "tonnageReview": {
+    "policy": "Titan25T-2026-12-11",
+    "toolingInventory": {
+      "basis": "All purchased tooling assumed received",
+      "unit": "in",
+      "segments": {
+        "P1": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "P2": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "P3": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "P4": [
+          4
+        ],
+        "P5": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "D1": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "D2": [
+          4
+        ],
+        "D3": [
+          4
+        ],
+        "D4": [
+          4
+        ],
+        "D5": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "H1": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      }
+    },
+    "units": "in, US short tons, US short tons/ft",
+    "stock": {
+      "grade": "CRS · A1008 estimate only",
+      "family": "mild",
+      "nominal": 0.12,
+      "t": 0.12,
+      "width": null,
+      "example": true,
+      "kind": "box"
+    },
+    "limits": {
+      "percent": 100,
+      "total": 25,
+      "perRam": 12.5,
+      "width": 33,
+      "maxLength": 33,
+      "rows": []
+    },
+    "results": [
+      {
+        "bendId": "B1",
+        "angle": 90,
+        "engagedLength": 7.422079999999999,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "referenceV": 1.024,
+          "position": "center",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": 1.024,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Punch rating missing.",
+          "Die rating missing.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B2",
+        "angle": 90,
+        "engagedLength": 7.422079999999999,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "referenceV": 1.024,
+          "position": "center",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": 1.024,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Punch rating missing.",
+          "Die rating missing.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B3",
+        "angle": 90,
+        "engagedLength": 5.42208,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "referenceV": 1.024,
+          "position": "center",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": 1.024,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Punch rating missing.",
+          "Die rating missing.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B4",
+        "angle": 90,
+        "engagedLength": 5.42208,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "referenceV": 1.024,
+          "position": "center",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": 1.024,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Punch rating missing.",
+          "Die rating missing.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      }
+    ],
+    "pending": [
+      "Example part only. Open a job STEP for a passing review."
+    ],
+    "status": "HOLD"
+  },
+  "productionReleased": false,
+  "clearanceChecked": false,
+  "motion": {
+    "version": 2,
+    "status": "REVIEW",
+    "productionReleased": false,
+    "method": "3D prism screen, continuous linear hulls, angular samples, simplified tool and machine profiles, fixed lower stops, unobstructed external staging. No production authorization.",
+    "machine": "machine(3).step / saved pose",
+    "units": "inches, degrees",
+    "inputs": {
+      "trial": 5.5,
+      "spring": 0.8,
+      "start": 0.08,
+      "extra": null,
+      "half": 1.5,
+      "projection": 3.4375,
+      "lift": 0.05,
+      "buffer": 0.03,
+      "dieHeight": null,
+      "reverse": false,
+      "profile": "",
+      "opening": 1.024,
+      "fingers": {}
+    },
+    "trialTool": true,
+    "angularStep": 0.5,
+    "distinctMoves": 32,
+    "selectedOrder": "1234",
+    "moves": [
+      {
+        "id": "B1",
+        "edge": "Front",
+        "index": 0,
+        "priorMask": 0,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "punchSections": [
+            2,
+            5.5
+          ],
+          "dieSections": [
+            8
+          ],
+          "holderSections": [],
+          "V": 1.024,
+          "seatHeight": 1.862,
+          "punchHeight": 3.744
+        },
+        "gaugeDomain": {
+          "centers": [
+            [
+              -2.68104,
+              2.68104
+            ]
+          ],
+          "projection": [
+            [
+              2.6861175366732133,
+              6
+            ]
+          ],
+          "reason": null
+        },
+        "travel": {
+          "lowerX": [
+            0.6310000000000002,
+            16.535
+          ],
+          "lowerR": [
+            -2.412,
+            1.388
+          ],
+          "contactX": 1.382382463326787,
+          "fingerEdgeMargin": 1.2110399999999997,
+          "betweenFingers": 1,
+          "nominalOpening": 1.8743149999999997,
+          "buffer": 0.03,
+          "fingers": {
+            "left": -1.5,
+            "right": 1.5,
+            "projection": 3.4375,
+            "width": 7.422079999999999,
+            "leftMargin": 1.21104,
+            "rightMargin": 1.21104,
+            "issues": []
+          }
+        },
+        "sideMargins": [],
+        "materialFace": "A",
+        "constraints": [],
+        "warnings": [
+          "Confirm D5 opening before relying on the result"
+        ],
+        "maxStroke": 2.151755,
+        "checks": [
+          {
+            "phase": "Insert",
+            "count": 1,
+            "minTip": 0.2,
+            "events": [],
+            "nearest": {
+              "part": "B4",
+              "obstacle": "Punch",
+              "axisGap": 0.17882612299574457,
+              "at": 0.5,
+              "angle": 0,
+              "method": "sweep"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Clamp",
+            "count": 1,
+            "minTip": 0.12,
+            "events": [],
+            "nearest": {
+              "part": "B4",
+              "obstacle": "Punch",
+              "axisGap": 0.12325345335902385,
+              "at": 0.5,
+              "angle": 0,
+              "method": "sweep"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Bend",
+            "count": 184,
+            "minTip": -0.277440382117895,
+            "events": [
+              {
+                "part": "B1",
+                "obstacle": "Left finger",
+                "axisGap": -0.001974370788016877,
+                "at": 0.07142857142857142,
+                "angle": 6.485714285714285,
+                "method": "pose"
+              },
+              {
+                "part": "B1",
+                "obstacle": "Right finger",
+                "axisGap": -0.001974370788016877,
+                "at": 0.07142857142857142,
+                "angle": 6.485714285714285,
+                "method": "pose"
+              }
+            ],
+            "nearest": {
+              "part": "B4",
+              "obstacle": "Punch",
+              "axisGap": 0.05099446134897648,
+              "at": 1,
+              "angle": 90.8,
+              "method": "pose"
+            },
+            "worst": {
+              "part": "B1",
+              "obstacle": "Left finger",
+              "axisGap": -0.001974370788016877,
+              "at": 0.07142857142857142,
+              "angle": 6.485714285714285,
+              "method": "pose"
+            },
+            "state": "CONTACT"
+          },
+          {
+            "phase": "Retract",
+            "count": 8,
+            "minTip": -0.277440382117895,
+            "events": [],
+            "nearest": {
+              "part": "B4",
+              "obstacle": "Punch",
+              "axisGap": 0.05099446134897648,
+              "at": 0,
+              "angle": 90.8,
+              "method": "pose"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Remove",
+            "count": 185,
+            "minTip": 1.8743149999999997,
+            "events": [],
+            "nearest": {
+              "part": "Gauge beam",
+              "obstacle": "Left frame",
+              "axisGap": 0.5,
+              "at": 0,
+              "angle": 90,
+              "method": "pose"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          }
+        ],
+        "park": 8.975394424868272,
+        "turnRadius": 6.895394424868273,
+        "frontBound": 2,
+        "withdrawal": 6.187471768803296,
+        "feed": 6.0930119615414835,
+        "tipStart": 0.2,
+        "tipOpen": 1.8743149999999997,
+        "blocked": false,
+        "near": true,
+        "clockwise": 180,
+        "flip": false,
+        "outsideGap": 0.08,
+        "transfer": "Outside turn before B2",
+        "fingers": {
+          "from": null,
+          "to": "B1",
+          "edge": "Front",
+          "status": "REVIEW",
+          "issues": [],
+          "events": [
+            {
+              "phase": "Bend",
+              "part": "B1",
+              "obstacle": "Left finger"
+            },
+            {
+              "phase": "Bend",
+              "part": "B1",
+              "obstacle": "Right finger"
+            }
+          ],
+          "manual": {
+            "action": "SET BOTH",
+            "lateralAction": "SET BOTH",
+            "relocationRequired": null,
+            "left": -1.5,
+            "right": 1.5,
+            "clearGap": 1,
+            "projection": 3.4375,
+            "delta": {
+              "left": null,
+              "right": null,
+              "projection": null
+            },
+            "projectionAction": "SET E",
+            "verifyAfterInvalid": false
+          },
+          "powered": {
+            "action": "SET X/R",
+            "x": 1.382382,
+            "r": 0,
+            "deltaX": null,
+            "deltaR": null,
+            "sectionsChanged": false,
+            "zero": "Establish X/R zero",
+            "reference": "Lower edge, X at die center, R flush at die top"
+          },
+          "width": 7.422079999999999,
+          "contactMargins": [
+            1.21104,
+            1.21104
+          ],
+          "verified": false
+        }
+      },
+      {
+        "id": "B2",
+        "edge": "Back",
+        "index": 1,
+        "priorMask": 1,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "punchSections": [
+            2,
+            5.5
+          ],
+          "dieSections": [
+            8
+          ],
+          "holderSections": [],
+          "V": 1.024,
+          "seatHeight": 1.862,
+          "punchHeight": 3.744
+        },
+        "gaugeDomain": {
+          "centers": [
+            [
+              -2.68104,
+              2.68104
+            ]
+          ],
+          "projection": [
+            [
+              2.6861175366732133,
+              6
+            ]
+          ],
+          "reason": null
+        },
+        "travel": {
+          "lowerX": [
+            0.6310000000000002,
+            16.535
+          ],
+          "lowerR": [
+            -2.412,
+            1.388
+          ],
+          "contactX": 1.382382463326787,
+          "fingerEdgeMargin": 1.2110399999999997,
+          "betweenFingers": 1,
+          "nominalOpening": 1.8743149999999997,
+          "buffer": 0.03,
+          "fingers": {
+            "left": -1.5,
+            "right": 1.5,
+            "projection": 3.4375,
+            "width": 7.422079999999999,
+            "leftMargin": 1.21104,
+            "rightMargin": 1.21104,
+            "issues": []
+          }
+        },
+        "sideMargins": [],
+        "materialFace": "A",
+        "constraints": [],
+        "warnings": [
+          "Confirm D5 opening before relying on the result"
+        ],
+        "maxStroke": 2.151755,
+        "checks": [
+          {
+            "phase": "Insert",
+            "count": 1,
+            "minTip": 0.2,
+            "events": [],
+            "nearest": {
+              "part": "B3",
+              "obstacle": "Punch",
+              "axisGap": 0.17882612299574457,
+              "at": 0.5,
+              "angle": 0,
+              "method": "sweep"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Clamp",
+            "count": 1,
+            "minTip": 0.12,
+            "events": [],
+            "nearest": {
+              "part": "B3",
+              "obstacle": "Punch",
+              "axisGap": 0.12325345335902385,
+              "at": 0.5,
+              "angle": 0,
+              "method": "sweep"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Bend",
+            "count": 184,
+            "minTip": -0.277440382117895,
+            "events": [
+              {
+                "part": "B2",
+                "obstacle": "Left finger",
+                "axisGap": -0.001974370788016877,
+                "at": 0.07142857142857142,
+                "angle": 6.485714285714285,
+                "method": "pose"
+              },
+              {
+                "part": "B2",
+                "obstacle": "Right finger",
+                "axisGap": -0.001974370788016877,
+                "at": 0.07142857142857142,
+                "angle": 6.485714285714285,
+                "method": "pose"
+              }
+            ],
+            "nearest": {
+              "part": "B3",
+              "obstacle": "Punch",
+              "axisGap": 0.05099446134897648,
+              "at": 1,
+              "angle": 90.8,
+              "method": "pose"
+            },
+            "worst": {
+              "part": "B2",
+              "obstacle": "Left finger",
+              "axisGap": -0.001974370788016877,
+              "at": 0.07142857142857142,
+              "angle": 6.485714285714285,
+              "method": "pose"
+            },
+            "state": "CONTACT"
+          },
+          {
+            "phase": "Retract",
+            "count": 8,
+            "minTip": -0.277440382117895,
+            "events": [],
+            "nearest": {
+              "part": "B3",
+              "obstacle": "Punch",
+              "axisGap": 0.05099446134897648,
+              "at": 0,
+              "angle": 90.8,
+              "method": "pose"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Remove",
+            "count": 185,
+            "minTip": 1.8743149999999997,
+            "events": [],
+            "nearest": {
+              "part": "Gauge beam",
+              "obstacle": "Left frame",
+              "axisGap": 0.5,
+              "at": 0,
+              "angle": 90,
+              "method": "pose"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          }
+        ],
+        "park": 8.975394424868272,
+        "turnRadius": 6.895394424868273,
+        "frontBound": 2,
+        "withdrawal": 6.187471768803296,
+        "feed": 6.0930119615414835,
+        "tipStart": 0.2,
+        "tipOpen": 1.8743149999999997,
+        "blocked": false,
+        "near": true,
+        "clockwise": 180,
+        "flip": false,
+        "outsideGap": 0.08,
+        "transfer": "Outside turn before B3",
+        "fingers": {
+          "from": "B1",
+          "to": "B2",
+          "edge": "Back",
+          "status": "REVIEW",
+          "issues": [],
+          "events": [
+            {
+              "phase": "Bend",
+              "part": "B2",
+              "obstacle": "Left finger"
+            },
+            {
+              "phase": "Bend",
+              "part": "B2",
+              "obstacle": "Right finger"
+            }
+          ],
+          "manual": {
+            "action": "KEEP BOTH",
+            "lateralAction": "KEEP BOTH",
+            "relocationRequired": false,
+            "left": -1.5,
+            "right": 1.5,
+            "clearGap": 1,
+            "projection": 3.4375,
+            "delta": {
+              "left": 0,
+              "right": 0,
+              "projection": 0
+            },
+            "projectionAction": "KEEP E",
+            "verifyAfterInvalid": false
+          },
+          "powered": {
+            "action": "KEEP X/R",
+            "x": 1.382382,
+            "r": 0,
+            "deltaX": 0,
+            "deltaR": 0,
+            "sectionsChanged": false,
+            "zero": null,
+            "reference": "Lower edge, X at die center, R flush at die top"
+          },
+          "width": 7.422079999999999,
+          "contactMargins": [
+            1.21104,
+            1.21104
+          ],
+          "verified": false
+        }
+      },
+      {
+        "id": "B3",
+        "edge": "Left",
+        "index": 2,
+        "priorMask": 3,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "punchSections": [
+            5.5
+          ],
+          "dieSections": [
+            4,
+            2
+          ],
+          "holderSections": [],
+          "V": 1.024,
+          "seatHeight": 1.862,
+          "punchHeight": 3.744
+        },
+        "gaugeDomain": {
+          "centers": [
+            [
+              -1.68104,
+              1.68104
+            ]
+          ],
+          "projection": [
+            [
+              2.6861175366732133,
+              6
+            ]
+          ],
+          "reason": null
+        },
+        "travel": {
+          "lowerX": [
+            0.6310000000000002,
+            16.535
+          ],
+          "lowerR": [
+            -2.412,
+            1.388
+          ],
+          "contactX": 1.382382463326787,
+          "fingerEdgeMargin": 0.21104000000000012,
+          "betweenFingers": 1,
+          "nominalOpening": 1.8743149999999997,
+          "buffer": 0.03,
+          "fingers": {
+            "left": -1.5,
+            "right": 1.5,
+            "projection": 3.4375,
+            "width": 5.42208,
+            "leftMargin": 0.21104,
+            "rightMargin": 0.21104,
+            "issues": []
+          }
+        },
+        "sideMargins": [
+          {
+            "wall": "B1",
+            "end": "left",
+            "margin": 0.13
+          },
+          {
+            "wall": "B2",
+            "end": "right",
+            "margin": 0.13
+          }
+        ],
+        "materialFace": "A",
+        "constraints": [],
+        "warnings": [
+          "Confirm D5 opening before relying on the result"
+        ],
+        "maxStroke": 2.151755,
+        "checks": [
+          {
+            "phase": "Insert",
+            "count": 1,
+            "minTip": 0.2,
+            "events": [],
+            "nearest": {
+              "part": "B1",
+              "obstacle": "Punch",
+              "axisGap": 0.1073636522234187,
+              "at": 0.5,
+              "angle": 0,
+              "method": "sweep"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Clamp",
+            "count": 1,
+            "minTip": 0.12,
+            "events": [],
+            "nearest": {
+              "part": "B1",
+              "obstacle": "Punch",
+              "axisGap": 0.08051276174927935,
+              "at": 0.5,
+              "angle": 0,
+              "method": "sweep"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Bend",
+            "count": 184,
+            "minTip": -0.277440382117895,
+            "events": [
+              {
+                "part": "B3",
+                "obstacle": "Left finger",
+                "axisGap": -0.001974370788016877,
+                "at": 0.07142857142857142,
+                "angle": 6.485714285714285,
+                "method": "pose"
+              },
+              {
+                "part": "B3",
+                "obstacle": "Right finger",
+                "axisGap": -0.001974370788016877,
+                "at": 0.07142857142857142,
+                "angle": 6.485714285714285,
+                "method": "pose"
+              }
+            ],
+            "nearest": {
+              "part": "B1",
+              "obstacle": "Die",
+              "axisGap": 0.0024720928574220318,
+              "at": 0.01098901098901099,
+              "angle": 0.9978021978021978,
+              "method": "pose"
+            },
+            "worst": {
+              "part": "B3",
+              "obstacle": "Left finger",
+              "axisGap": -0.001974370788016877,
+              "at": 0.07142857142857142,
+              "angle": 6.485714285714285,
+              "method": "pose"
+            },
+            "state": "CONTACT"
+          },
+          {
+            "phase": "Retract",
+            "count": 8,
+            "minTip": -0.277440382117895,
+            "events": [],
+            "nearest": {
+              "part": "B1",
+              "obstacle": "Die",
+              "axisGap": 0.0024720928574235483,
+              "at": 0.2222222222222222,
+              "angle": 90.26666666666667,
+              "method": "pose"
+            },
+            "worst": null,
+            "state": "NEAR"
+          },
+          {
+            "phase": "Remove",
+            "count": 185,
+            "minTip": 1.8743149999999997,
+            "events": [],
+            "nearest": {
+              "part": "B1",
+              "obstacle": "Die",
+              "axisGap": 0.0024720928574230696,
+              "at": 0.13186813186813187,
+              "angle": 90,
+              "method": "pose"
+            },
+            "worst": null,
+            "state": "NEAR"
+          }
+        ],
+        "park": 8.975394424868272,
+        "turnRadius": 6.895394424868273,
+        "frontBound": 2,
+        "withdrawal": 5.187471768803297,
+        "feed": 5.093011961541484,
+        "tipStart": 0.2,
+        "tipOpen": 1.8743149999999997,
+        "blocked": false,
+        "near": true,
+        "clockwise": 90,
+        "flip": false,
+        "outsideGap": 0.08,
+        "transfer": "Outside turn before B4",
+        "fingers": {
+          "from": "B2",
+          "to": "B3",
+          "edge": "Left",
+          "status": "REVIEW",
+          "issues": [],
+          "events": [
+            {
+              "phase": "Bend",
+              "part": "B3",
+              "obstacle": "Left finger"
+            },
+            {
+              "phase": "Bend",
+              "part": "B3",
+              "obstacle": "Right finger"
+            }
+          ],
+          "manual": {
+            "action": "KEEP BOTH",
+            "lateralAction": "KEEP BOTH",
+            "relocationRequired": false,
+            "left": -1.5,
+            "right": 1.5,
+            "clearGap": 1,
+            "projection": 3.4375,
+            "delta": {
+              "left": 0,
+              "right": 0,
+              "projection": 0
+            },
+            "projectionAction": "KEEP E",
+            "verifyAfterInvalid": false
+          },
+          "powered": {
+            "action": "KEEP X/R",
+            "x": 1.382382,
+            "r": 0,
+            "deltaX": 0,
+            "deltaR": 0,
+            "sectionsChanged": true,
+            "zero": "Recheck datum after die section change",
+            "reference": "Lower edge, X at die center, R flush at die top"
+          },
+          "width": 5.42208,
+          "contactMargins": [
+            0.21104,
+            0.21104
+          ],
+          "verified": false
+        }
+      },
+      {
+        "id": "B4",
+        "edge": "Right",
+        "index": 3,
+        "priorMask": 7,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "punchSections": [
+            5.5
+          ],
+          "dieSections": [
+            4,
+            2
+          ],
+          "holderSections": [],
+          "V": 1.024,
+          "seatHeight": 1.862,
+          "punchHeight": 3.744
+        },
+        "gaugeDomain": {
+          "centers": [
+            [
+              -1.68104,
+              1.68104
+            ]
+          ],
+          "projection": [
+            [
+              2.6861175366732133,
+              6
+            ]
+          ],
+          "reason": null
+        },
+        "travel": {
+          "lowerX": [
+            0.6310000000000002,
+            16.535
+          ],
+          "lowerR": [
+            -2.412,
+            1.388
+          ],
+          "contactX": 1.382382463326787,
+          "fingerEdgeMargin": 0.21104000000000012,
+          "betweenFingers": 1,
+          "nominalOpening": 1.8743149999999997,
+          "buffer": 0.03,
+          "fingers": {
+            "left": -1.5,
+            "right": 1.5,
+            "projection": 3.4375,
+            "width": 5.42208,
+            "leftMargin": 0.21104,
+            "rightMargin": 0.21104,
+            "issues": []
+          }
+        },
+        "sideMargins": [
+          {
+            "wall": "B2",
+            "end": "left",
+            "margin": 0.13
+          },
+          {
+            "wall": "B1",
+            "end": "right",
+            "margin": 0.13
+          }
+        ],
+        "materialFace": "A",
+        "constraints": [],
+        "warnings": [
+          "Confirm D5 opening before relying on the result"
+        ],
+        "maxStroke": 2.151755,
+        "checks": [
+          {
+            "phase": "Insert",
+            "count": 1,
+            "minTip": 0.2,
+            "events": [],
+            "nearest": {
+              "part": "B2",
+              "obstacle": "Punch",
+              "axisGap": 0.1073636522234187,
+              "at": 0.5,
+              "angle": 0,
+              "method": "sweep"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Clamp",
+            "count": 1,
+            "minTip": 0.12,
+            "events": [],
+            "nearest": {
+              "part": "B2",
+              "obstacle": "Punch",
+              "axisGap": 0.08051276174927935,
+              "at": 0.5,
+              "angle": 0,
+              "method": "sweep"
+            },
+            "worst": null,
+            "state": "SAMPLED"
+          },
+          {
+            "phase": "Bend",
+            "count": 184,
+            "minTip": -0.277440382117895,
+            "events": [
+              {
+                "part": "B4",
+                "obstacle": "Left finger",
+                "axisGap": -0.001974370788016877,
+                "at": 0.07142857142857142,
+                "angle": 6.485714285714285,
+                "method": "pose"
+              },
+              {
+                "part": "B4",
+                "obstacle": "Right finger",
+                "axisGap": -0.001974370788016877,
+                "at": 0.07142857142857142,
+                "angle": 6.485714285714285,
+                "method": "pose"
+              }
+            ],
+            "nearest": {
+              "part": "B2",
+              "obstacle": "Die",
+              "axisGap": 0.0024720928574220318,
+              "at": 0.01098901098901099,
+              "angle": 0.9978021978021978,
+              "method": "pose"
+            },
+            "worst": {
+              "part": "B4",
+              "obstacle": "Left finger",
+              "axisGap": -0.001974370788016877,
+              "at": 0.07142857142857142,
+              "angle": 6.485714285714285,
+              "method": "pose"
+            },
+            "state": "CONTACT"
+          },
+          {
+            "phase": "Retract",
+            "count": 8,
+            "minTip": -0.277440382117895,
+            "events": [],
+            "nearest": {
+              "part": "B2",
+              "obstacle": "Die",
+              "axisGap": 0.0024720928574235483,
+              "at": 0.2222222222222222,
+              "angle": 90.26666666666667,
+              "method": "pose"
+            },
+            "worst": null,
+            "state": "NEAR"
+          },
+          {
+            "phase": "Remove",
+            "count": 185,
+            "minTip": 1.8743149999999997,
+            "events": [],
+            "nearest": {
+              "part": "B2",
+              "obstacle": "Die",
+              "axisGap": 0.0024720928574230696,
+              "at": 0.13186813186813187,
+              "angle": 90,
+              "method": "pose"
+            },
+            "worst": null,
+            "state": "NEAR"
+          }
+        ],
+        "park": 8.975394424868272,
+        "turnRadius": 6.895394424868273,
+        "frontBound": 2,
+        "withdrawal": 5.187471768803297,
+        "feed": 5.093011961541484,
+        "tipStart": 0.2,
+        "tipOpen": 1.8743149999999997,
+        "blocked": false,
+        "near": true,
+        "clockwise": 180,
+        "flip": false,
+        "outsideGap": 0.08,
+        "transfer": "Exit",
+        "fingers": {
+          "from": "B3",
+          "to": "B4",
+          "edge": "Right",
+          "status": "REVIEW",
+          "issues": [],
+          "events": [
+            {
+              "phase": "Bend",
+              "part": "B4",
+              "obstacle": "Left finger"
+            },
+            {
+              "phase": "Bend",
+              "part": "B4",
+              "obstacle": "Right finger"
+            }
+          ],
+          "manual": {
+            "action": "KEEP BOTH",
+            "lateralAction": "KEEP BOTH",
+            "relocationRequired": false,
+            "left": -1.5,
+            "right": 1.5,
+            "clearGap": 1,
+            "projection": 3.4375,
+            "delta": {
+              "left": 0,
+              "right": 0,
+              "projection": 0
+            },
+            "projectionAction": "KEEP E",
+            "verifyAfterInvalid": false
+          },
+          "powered": {
+            "action": "KEEP X/R",
+            "x": 1.382382,
+            "r": 0,
+            "deltaX": 0,
+            "deltaR": 0,
+            "sectionsChanged": false,
+            "zero": null,
+            "reference": "Lower edge, X at die center, R flush at die top"
+          },
+          "width": 5.42208,
+          "contactMargins": [
+            0.21104,
+            0.21104
+          ],
+          "verified": false
+        }
+      }
+    ],
+    "dimensionComparison": null,
+    "fingerReference": "Operator view. Signed lateral centers from bed center. Both E values equal. X and R use lower stops. Manual relocation paths are not simulated.",
+    "fingerOptimization": {
+      "sourceOrder": "1234",
+      "order": "1234",
+      "ordersCompared": 24,
+      "allowEdits": false,
+      "before": 0,
+      "relocations": 0,
+      "adjustments": 0,
+      "travel": 0,
+      "status": "REVIEW",
+      "verified": false
+    },
+    "relocations": 0,
+    "orders": [
+      {
+        "key": "1234",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "1243",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "1324",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "1342",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "1423",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "1432",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "2134",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "2143",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "2314",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "2341",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "2413",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "2431",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "3124",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "3142",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "3214",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "3241",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "3412",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "3421",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "4123",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "4132",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "4213",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "4231",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "4312",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      },
+      {
+        "key": "4321",
+        "blocked": 0,
+        "hits": 0,
+        "near": 4,
+        "ends": 0,
+        "state": "REVIEW",
+        "relocations": 0
+      }
+    ]
+  }
+}

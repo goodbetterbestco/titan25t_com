@@ -1,0 +1,506 @@
+{
+  "version": 2,
+  "file": "BOX-01.step",
+  "example": true,
+  "acceptedAt": "2026-12-12T06:01:29.531Z",
+  "savedAt": "2026-12-12T06:01:29.532Z",
+  "lengthUnit": "in",
+  "angleUnit": "included degrees",
+  "materialReference": null,
+  "model": {
+    "kind": "box",
+    "t": 0.06,
+    "outsideX": 8,
+    "outsideY": 6,
+    "height": 1.5,
+    "r": 0.1,
+    "sourceUnit": "mm",
+    "holes": [],
+    "baseX": 7.68,
+    "baseY": 5.68,
+    "bends": [
+      {
+        "id": "B1",
+        "side": "Front",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 7.68
+      },
+      {
+        "id": "B2",
+        "side": "Back",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 7.68
+      },
+      {
+        "id": "B3",
+        "side": "Left",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 5.68
+      },
+      {
+        "id": "B4",
+        "side": "Right",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 5.68
+      }
+    ]
+  },
+  "reviewed": {
+    "kind": "box",
+    "t": 0.06,
+    "outsideX": 8,
+    "outsideY": 6,
+    "height": 1.5,
+    "r": 0.1,
+    "sourceUnit": "mm",
+    "holes": [],
+    "baseX": 7.68,
+    "baseY": 5.68,
+    "bends": [
+      {
+        "id": "B1",
+        "side": "Front",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 7.68
+      },
+      {
+        "id": "B2",
+        "side": "Back",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 7.68
+      },
+      {
+        "id": "B3",
+        "side": "Left",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 5.68
+      },
+      {
+        "id": "B4",
+        "side": "Right",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 5.68
+      }
+    ]
+  },
+  "changes": [],
+  "previewK": 0.4,
+  "previewFlat": {
+    "kind": "box",
+    "width": 10.749557489045134,
+    "depth": 8.749557489045134,
+    "baseX": 7.68,
+    "baseY": 5.68,
+    "arm": 1.5347787445225674,
+    "bends": [
+      {
+        "id": "B1",
+        "side": "Front",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 7.68,
+        "ba": 0.19477874452256716,
+        "d": 1.4373893722612838,
+        "centerline": [
+          [
+            1.5347787445225674,
+            1.4373893722612838
+          ],
+          [
+            9.214778744522567,
+            1.4373893722612838
+          ]
+        ]
+      },
+      {
+        "id": "B2",
+        "side": "Back",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 7.68,
+        "ba": 0.19477874452256716,
+        "d": 1.4373893722612838,
+        "centerline": [
+          [
+            1.5347787445225674,
+            7.312168116783851
+          ],
+          [
+            9.214778744522567,
+            7.312168116783851
+          ]
+        ]
+      },
+      {
+        "id": "B3",
+        "side": "Left",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 5.68,
+        "ba": 0.19477874452256716,
+        "d": 1.4373893722612838,
+        "centerline": [
+          [
+            1.4373893722612838,
+            1.5347787445225674
+          ],
+          [
+            1.4373893722612838,
+            7.214778744522567
+          ]
+        ]
+      },
+      {
+        "id": "B4",
+        "side": "Right",
+        "angle": 90,
+        "r": 0.1,
+        "leg": 1.34,
+        "dir": "Up",
+        "engagedLength": 5.68,
+        "ba": 0.19477874452256716,
+        "d": 1.4373893722612838,
+        "centerline": [
+          [
+            9.31216811678385,
+            1.5347787445225674
+          ],
+          [
+            9.31216811678385,
+            7.214778744522567
+          ]
+        ]
+      }
+    ],
+    "outline": [
+      [
+        1.5347787445225674,
+        0
+      ],
+      [
+        9.214778744522567,
+        0
+      ],
+      [
+        9.214778744522567,
+        1.5347787445225674
+      ],
+      [
+        10.749557489045134,
+        1.5347787445225674
+      ],
+      [
+        10.749557489045134,
+        7.214778744522567
+      ],
+      [
+        9.214778744522567,
+        7.214778744522567
+      ],
+      [
+        9.214778744522567,
+        8.749557489045134
+      ],
+      [
+        1.5347787445225674,
+        8.749557489045134
+      ],
+      [
+        1.5347787445225674,
+        7.214778744522567
+      ],
+      [
+        0,
+        7.214778744522567
+      ],
+      [
+        0,
+        1.5347787445225674
+      ],
+      [
+        1.5347787445225674,
+        1.5347787445225674
+      ]
+    ],
+    "origin": "Lower left of flat bounds, X right and Y up",
+    "holes": []
+  },
+  "geometryAccepted": true,
+  "tonnageReview": {
+    "policy": "Titan25T-2026-12-11",
+    "toolingInventory": {
+      "basis": "All purchased tooling assumed received",
+      "unit": "in",
+      "segments": {
+        "P1": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "P2": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "P3": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "P4": [
+          4
+        ],
+        "P5": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "D1": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "D2": [
+          4
+        ],
+        "D3": [
+          4
+        ],
+        "D4": [
+          4
+        ],
+        "D5": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "H1": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      }
+    },
+    "units": "in, US short tons, US short tons/ft",
+    "stock": {
+      "grade": "",
+      "family": "",
+      "nominal": null,
+      "t": 0.06,
+      "width": null,
+      "example": true,
+      "kind": "box"
+    },
+    "limits": {
+      "percent": 100,
+      "total": 25,
+      "perRam": 12.5,
+      "width": 33,
+      "maxLength": 33,
+      "rows": []
+    },
+    "results": [
+      {
+        "bendId": "B1",
+        "angle": 90,
+        "engagedLength": 7.68,
+        "setup": {
+          "punch": "",
+          "die": "",
+          "position": "",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": null,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Confirm nominal stock, part thickness and engaged length.",
+          "Identify the stock class and grade or temper.",
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Specify load position.",
+          "Select both tools.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B2",
+        "angle": 90,
+        "engagedLength": 7.68,
+        "setup": {
+          "punch": "",
+          "die": "",
+          "position": "",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": null,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Confirm nominal stock, part thickness and engaged length.",
+          "Identify the stock class and grade or temper.",
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Specify load position.",
+          "Select both tools.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B3",
+        "angle": 90,
+        "engagedLength": 5.68,
+        "setup": {
+          "punch": "",
+          "die": "",
+          "position": "",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": null,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Confirm nominal stock, part thickness and engaged length.",
+          "Identify the stock class and grade or temper.",
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Specify load position.",
+          "Select both tools.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B4",
+        "angle": 90,
+        "engagedLength": 5.68,
+        "setup": {
+          "punch": "",
+          "die": "",
+          "position": "",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": null,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Confirm nominal stock, part thickness and engaged length.",
+          "Identify the stock class and grade or temper.",
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Specify load position.",
+          "Select both tools.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      }
+    ],
+    "pending": [
+      "Example part only. Open a job STEP for a passing review."
+    ],
+    "status": "HOLD"
+  },
+  "tonnageApproved": false,
+  "calibrated": false,
+  "productionReleased": false,
+  "clearanceChecked": false
+}

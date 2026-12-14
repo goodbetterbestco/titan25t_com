@@ -1,0 +1,1399 @@
+{
+  "version": 2,
+  "file": "BOX-01_CRS120.step",
+  "example": false,
+  "acceptedAt": "2026-12-12T06:10:48.394Z",
+  "savedAt": "2026-12-12T06:10:48.395Z",
+  "lengthUnit": "in",
+  "angleUnit": "included degrees",
+  "materialReference": "CRS, A1008-like estimate only",
+  "model": {
+    "kind": "box",
+    "t": 0.12,
+    "outsideX": 7.999999999999999,
+    "outsideY": 6,
+    "height": 1.4999999999999998,
+    "r": 0.16896,
+    "sourceUnit": "mm",
+    "holes": [],
+    "baseX": 7.422079999999999,
+    "baseY": 5.42208,
+    "bends": [
+      {
+        "id": "B1",
+        "side": "Front",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999
+      },
+      {
+        "id": "B2",
+        "side": "Back",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999
+      },
+      {
+        "id": "B3",
+        "side": "Left",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208
+      },
+      {
+        "id": "B4",
+        "side": "Right",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208
+      }
+    ]
+  },
+  "reviewed": {
+    "kind": "box",
+    "t": 0.12,
+    "outsideX": 7.999999999999999,
+    "outsideY": 6,
+    "height": 1.4999999999999998,
+    "r": 0.16896,
+    "sourceUnit": "mm",
+    "holes": [],
+    "baseX": 7.422079999999999,
+    "baseY": 5.42208,
+    "bends": [
+      {
+        "id": "B1",
+        "side": "Front",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999
+      },
+      {
+        "id": "B2",
+        "side": "Back",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999
+      },
+      {
+        "id": "B3",
+        "side": "Left",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208
+      },
+      {
+        "id": "B4",
+        "side": "Right",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208
+      }
+    ]
+  },
+  "changes": [],
+  "previewK": 0.41,
+  "previewFlat": {
+    "kind": "box",
+    "width": 10.529529853307148,
+    "depth": 8.52952985330715,
+    "baseX": 7.422079999999999,
+    "baseY": 5.42208,
+    "arm": 1.5537249266535742,
+    "bends": [
+      {
+        "id": "B1",
+        "side": "Front",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999,
+        "ba": 0.34268492665357464,
+        "d": 1.382382463326787,
+        "centerline": [
+          [
+            1.5537249266535742,
+            1.382382463326787
+          ],
+          [
+            8.975804926653574,
+            1.382382463326787
+          ]
+        ]
+      },
+      {
+        "id": "B2",
+        "side": "Back",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 7.422079999999999,
+        "ba": 0.34268492665357464,
+        "d": 1.382382463326787,
+        "centerline": [
+          [
+            1.5537249266535742,
+            7.147147389980363
+          ],
+          [
+            8.975804926653574,
+            7.147147389980363
+          ]
+        ]
+      },
+      {
+        "id": "B3",
+        "side": "Left",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208,
+        "ba": 0.34268492665357464,
+        "d": 1.382382463326787,
+        "centerline": [
+          [
+            1.382382463326787,
+            1.5537249266535742
+          ],
+          [
+            1.382382463326787,
+            6.975804926653574
+          ]
+        ]
+      },
+      {
+        "id": "B4",
+        "side": "Right",
+        "angle": 90,
+        "r": 0.16896,
+        "leg": 1.2110399999999997,
+        "dir": "Up",
+        "engagedLength": 5.42208,
+        "ba": 0.34268492665357464,
+        "d": 1.382382463326787,
+        "centerline": [
+          [
+            9.147147389980361,
+            1.5537249266535742
+          ],
+          [
+            9.147147389980361,
+            6.975804926653574
+          ]
+        ]
+      }
+    ],
+    "outline": [
+      [
+        1.5537249266535742,
+        0
+      ],
+      [
+        8.975804926653574,
+        0
+      ],
+      [
+        8.975804926653574,
+        1.5537249266535742
+      ],
+      [
+        10.529529853307148,
+        1.5537249266535742
+      ],
+      [
+        10.529529853307148,
+        6.975804926653574
+      ],
+      [
+        8.975804926653574,
+        6.975804926653574
+      ],
+      [
+        8.975804926653574,
+        8.52952985330715
+      ],
+      [
+        1.5537249266535742,
+        8.52952985330715
+      ],
+      [
+        1.5537249266535742,
+        6.975804926653574
+      ],
+      [
+        0,
+        6.975804926653574
+      ],
+      [
+        0,
+        1.5537249266535742
+      ],
+      [
+        1.5537249266535742,
+        1.5537249266535742
+      ]
+    ],
+    "origin": "Lower left of flat bounds, X right and Y up",
+    "holes": []
+  },
+  "geometryAccepted": true,
+  "tonnageReview": {
+    "policy": "Titan25T-2026-12-11",
+    "toolingInventory": {
+      "basis": "All purchased tooling assumed received",
+      "unit": "in",
+      "segments": {
+        "P1": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "P2": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "P3": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "P4": [
+          4
+        ],
+        "P5": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "D1": [
+          16,
+          8,
+          4,
+          2,
+          2,
+          1
+        ],
+        "D2": [
+          4
+        ],
+        "D3": [
+          4
+        ],
+        "D4": [
+          4
+        ],
+        "D5": [
+          8,
+          4,
+          2,
+          1
+        ],
+        "H1": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      }
+    },
+    "units": "in, US short tons, US short tons/ft",
+    "stock": {
+      "grade": "CRS, A1008-like estimate only",
+      "family": "mild",
+      "nominal": 0.12,
+      "t": 0.12,
+      "width": null,
+      "example": false,
+      "kind": "box"
+    },
+    "limits": {
+      "percent": 100,
+      "total": 25,
+      "perRam": 12.5,
+      "width": 33,
+      "maxLength": 33,
+      "rows": []
+    },
+    "results": [
+      {
+        "bendId": "B1",
+        "angle": 90,
+        "engagedLength": 7.422079999999999,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "position": "center",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": 1.024,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Punch rating missing.",
+          "Die rating missing.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B2",
+        "angle": 90,
+        "engagedLength": 7.422079999999999,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "position": "center",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": 1.024,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Punch rating missing.",
+          "Die rating missing.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B3",
+        "angle": 90,
+        "engagedLength": 5.42208,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "position": "center",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": 1.024,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Punch rating missing.",
+          "Die rating missing.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      },
+      {
+        "bendId": "B4",
+        "angle": 90,
+        "engagedLength": 5.42208,
+        "setup": {
+          "punch": "P2",
+          "die": "D5",
+          "position": "center",
+          "tons": null,
+          "ratings": {
+            "punch": null,
+            "die": null,
+            "holder": null
+          },
+          "source": "",
+          "verified": false
+        },
+        "machineStatus": "HOLD",
+        "effectiveV": 1.024,
+        "holder": null,
+        "ramBound": null,
+        "lineLoad": null,
+        "forceMargin": null,
+        "failures": [],
+        "pending": [
+          "Enter Calculated Bend Tonnage from BendControl.",
+          "Punch rating missing.",
+          "Die rating missing.",
+          "Document ratings and verify the setup and calculation."
+        ],
+        "notes": [
+          "No matching chart row. No length or force inferred from nearby stock."
+        ],
+        "status": "HOLD"
+      }
+    ],
+    "pending": [],
+    "status": "HOLD"
+  },
+  "tonnageApproved": false,
+  "calibrated": false,
+  "productionReleased": false,
+  "clearanceChecked": false,
+  "planningOnly": {
+    "scope": "Planning only. No material was added to the permanent library. No BendControl measurement was entered. Geometry accepted for this simulation only.",
+    "estimates": {
+      "material": "CRS, A1008-like estimate only",
+      "t": 0.12,
+      "suPsi": 60000,
+      "radiusPercent": 16.5,
+      "k": 0.41,
+      "springbackDeg": 0.8,
+      "dieV": 1.024
+    },
+    "estimatedLineLoadTonsPerFt": 8.0859375,
+    "loadFormula": "575 * t^2 / V * (Su / 60000) short tons/ft. Air bending estimate only.",
+    "lateralScreen": "Full-span, unrelieved tools between upright sides. All four possible last walls have a projected width conflict. No three-dimensional clearance decision.",
+    "bends": [
+      {
+        "id": "B1",
+        "lengthIn": 7.422079999999999,
+        "estimateUSshortTons": 5.00120625,
+        "punchSectionsIn": [
+          8
+        ],
+        "dieSectionsIn": [
+          8
+        ],
+        "oppositeWallGapIn": 7.76,
+        "lateralOverrunIfBothWallsUpIn": 0.2400000000000002,
+        "previousWalls": 0,
+        "proposedOrientation": {
+          "face": "A up",
+          "targetEdge": "Front",
+          "from": "flat drawing",
+          "clockwiseFromAboveDeg": 180,
+          "baseCenterTowardOperatorFromPunchIn": 2.882382463326788,
+          "lateralOffsetIn": 0,
+          "transferPathVerified": false
+        },
+        "openFields": [
+          "start clearance",
+          "additional retract",
+          "backgauge speed",
+          "calculated bend tonnage",
+          "punch and die ratings"
+        ]
+      },
+      {
+        "id": "B2",
+        "lengthIn": 7.422079999999999,
+        "estimateUSshortTons": 5.00120625,
+        "punchSectionsIn": [
+          8
+        ],
+        "dieSectionsIn": [
+          8
+        ],
+        "oppositeWallGapIn": 7.76,
+        "lateralOverrunIfBothWallsUpIn": 0.2400000000000002,
+        "previousWalls": 0,
+        "proposedOrientation": {
+          "face": "A up",
+          "targetEdge": "Back",
+          "from": "B1",
+          "clockwiseFromAboveDeg": 180,
+          "baseCenterTowardOperatorFromPunchIn": 2.882382463326788,
+          "lateralOffsetIn": 0,
+          "transferPathVerified": false
+        },
+        "openFields": [
+          "start clearance",
+          "additional retract",
+          "backgauge speed",
+          "calculated bend tonnage",
+          "punch and die ratings"
+        ]
+      },
+      {
+        "id": "B3",
+        "lengthIn": 5.42208,
+        "estimateUSshortTons": 3.6535500000000005,
+        "punchSectionsIn": [
+          4,
+          2
+        ],
+        "dieSectionsIn": [
+          4,
+          2
+        ],
+        "oppositeWallGapIn": 5.76,
+        "lateralOverrunIfBothWallsUpIn": 0.2400000000000002,
+        "previousWalls": 2,
+        "proposedOrientation": {
+          "face": "A up",
+          "targetEdge": "Left",
+          "from": "B2",
+          "clockwiseFromAboveDeg": 90,
+          "baseCenterTowardOperatorFromPunchIn": 3.882382463326787,
+          "lateralOffsetIn": 0,
+          "transferPathVerified": false
+        },
+        "openFields": [
+          "start clearance",
+          "additional retract",
+          "backgauge speed",
+          "calculated bend tonnage",
+          "punch and die ratings"
+        ]
+      },
+      {
+        "id": "B4",
+        "lengthIn": 5.42208,
+        "estimateUSshortTons": 3.6535500000000005,
+        "punchSectionsIn": [
+          4,
+          2
+        ],
+        "dieSectionsIn": [
+          4,
+          2
+        ],
+        "oppositeWallGapIn": 5.76,
+        "lateralOverrunIfBothWallsUpIn": 0.2400000000000002,
+        "previousWalls": 2,
+        "proposedOrientation": {
+          "face": "A up",
+          "targetEdge": "Right",
+          "from": "B3",
+          "clockwiseFromAboveDeg": 180,
+          "baseCenterTowardOperatorFromPunchIn": 3.882382463326787,
+          "lateralOffsetIn": 0,
+          "transferPathVerified": false
+        },
+        "openFields": [
+          "start clearance",
+          "additional retract",
+          "backgauge speed",
+          "calculated bend tonnage",
+          "punch and die ratings"
+        ]
+      }
+    ],
+    "allPairs": [
+      {
+        "punch": "P1",
+        "die": "D1A",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ]
+        ]
+      },
+      {
+        "punch": "P2",
+        "die": "D1A",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ]
+        ]
+      },
+      {
+        "punch": "P3",
+        "die": "D1A",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ]
+        ]
+      },
+      {
+        "punch": "P4",
+        "die": "D1A",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P5",
+        "die": "D1A",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.63 in is below 8 × thickness (0.96 in)."
+          ]
+        ]
+      },
+      {
+        "punch": "P1",
+        "die": "D1B",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ]
+        ]
+      },
+      {
+        "punch": "P2",
+        "die": "D1B",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ]
+        ]
+      },
+      {
+        "punch": "P3",
+        "die": "D1B",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ]
+        ]
+      },
+      {
+        "punch": "P4",
+        "die": "D1B",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P5",
+        "die": "D1B",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ],
+          [
+            "V 0.866 in is below 8 × thickness (0.96 in)."
+          ]
+        ]
+      },
+      {
+        "punch": "P1",
+        "die": "D1C",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P2",
+        "die": "D1C",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P3",
+        "die": "D1C",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P4",
+        "die": "D1C",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P5",
+        "die": "D1C",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P1",
+        "die": "D1D",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P2",
+        "die": "D1D",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P3",
+        "die": "D1D",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P4",
+        "die": "D1D",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P5",
+        "die": "D1D",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P1",
+        "die": "D2",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P2",
+        "die": "D2",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P3",
+        "die": "D2",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P4",
+        "die": "D2",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P5",
+        "die": "D2",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ],
+          [
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P1",
+        "die": "D3",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P2",
+        "die": "D3",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P3",
+        "die": "D3",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P4",
+        "die": "D3",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P5",
+        "die": "D3",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.315 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P1",
+        "die": "D4",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P2",
+        "die": "D4",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P3",
+        "die": "D4",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P4",
+        "die": "D4",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Punch covers only 4 in.",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P5",
+        "die": "D4",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ],
+          [
+            "V 0.65 in is below 8 × thickness (0.96 in).",
+            "Die covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P1",
+        "die": "D5",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P2",
+        "die": "D5",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P3",
+        "die": "D5",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      {
+        "punch": "P4",
+        "die": "D5",
+        "verdict": "REJECT",
+        "failures": [
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ],
+          [
+            "Punch covers only 4 in."
+          ]
+        ]
+      },
+      {
+        "punch": "P5",
+        "die": "D5",
+        "verdict": "HOLD",
+        "failures": [
+          [],
+          [],
+          [],
+          []
+        ]
+      }
+    ],
+    "machineStudy": {
+      "source": "machine(3).step, as saved. Static projection only. Finger positions on machine unknown.",
+      "frame": "Lateral inches relative to table center, positive right",
+      "fingerBounds": [
+        [
+          -7.21875,
+          -5.21875
+        ],
+        [
+          5.21875,
+          7.21875
+        ]
+      ],
+      "gapIn": 10.4375,
+      "exampleLateralCentersIn": [
+        -1.5,
+        1.5
+      ],
+      "exampleForProjectionOnly": true,
+      "modeledBareOpeningIn": 7.480314960627,
+      "nominalP2D5GapIn": 1.8743149606269998,
+      "lowerEdgeTravelConditional": {
+        "XReferenceIn": 1.382382463326787,
+        "minProjectionEInIfCenteredDatumTransfers": 2.6861175366732133,
+        "RRangeInIfD5TopAt1p862": [
+          -2.412,
+          1.388
+        ]
+      },
+      "clearanceVerified": false
+    },
+    "unconfirmedDieOpeningIn": [
+      1.024,
+      0.984
+    ],
+    "otherOpeningSource": "Langmuir LS-PBRK-9355-08 listing gives 0.984 in. The STEP and reviewer use the purchasing guide opening of 1.024 in."
+  }
+}
