@@ -3,16 +3,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Titan 25T • Part review</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#102d40;background:#f2f5f6;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#102d40;color:#fff}.bound{max-width:1270px;margin:auto;padding:0 30px}header .bound,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header .bound{height:60px}header strong{font-size:15px;letter-spacing:1.6px}header b{margin:0 16px;color:#7494a5}header span{color:#d4e6ec}button,.btn{border:1px solid #bacbd1;border-radius:6px;padding:9px 15px;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#173849;background:white;cursor:pointer;white-space:nowrap}button:hover,.btn:hover{filter:brightness(.96)}button:disabled{opacity:.55;cursor:default}.quiet{padding:5px;background:none;color:#046d68;border:none}.ghost{color:white;border:1px solid #648896;background:none}.main{color:white;background:#046d68;border-color:#046d68}#title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58vw}h1{font-size:25px;letter-spacing:-.65px;margin:0 0 3px}h2{font-size:16px;letter-spacing:-.2px;margin:0}p{margin:0}.tiny,small{font-size:12.5px;color:#526c79}.title{padding:22px 0 18px}.cols{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(440px,1fr);gap:18px}section{background:#fff;border:1px solid #d3dee3;border-radius:10px;overflow:hidden;min-width:0}.line{border-bottom:1px solid #dce5e9;padding:14px 20px;min-height:54px}.left{display:flex;flex-direction:column}.drawing{flex:1;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(#d8e2e6 .82px,transparent 1px);background-size:16px 16px;padding:4px 8px}.drawing svg{display:block;width:100%;max-height:535px;min-height:325px}.legend{border-top:1px solid #dee7eb;padding:13px 18px;font-size:12px;color:#506776;display:flex;gap:16px;flex-wrap:wrap}.legend b{color:#b44711}.legend span{color:#0267ad}.tag{color:#08726b;letter-spacing:.65px;text-transform:uppercase;font-weight:700;font-size:11px}.value{font:600 14px ui-monospace,Menlo,monospace}.right{padding:0 20px 16px}.right .line{padding:14px 0}.fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:15px 0 10px}label,.clab{display:block;color:#3c5667;font-weight:500;font-size:12.5px}input,select{margin-top:5px;width:100%;border-radius:5px;background:#fff;color:#102d40;font:500 14px ui-monospace,Menlo,monospace;border:1px solid #c0cfd5;padding:8px 7px;min-width:0;min-height:36px}input:focus,button:focus-visible,select:focus{outline:2px solid #04766c;outline-offset:1px}input.edit,select.edit{background:#fff4df;border-color:#d68933}input:invalid{border-color:#be4114}.tag.edit{color:#994317}.table{display:grid;grid-template-columns:31px repeat(3,minmax(0,1fr)) 74px;align-items:center;gap:8px;margin:6px 0}.table button{padding:5px 0;color:#aa4514;background:#ffebdc;border:none}.table input,.table select{margin:0}.table input{padding-right:1px}input[type=number]{appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bendtext{font-size:12px;color:#486270;margin-top:10px}.rule{height:1px;background:#dbe4e7;margin:16px 0}.preview{display:grid;grid-template-columns:1fr 112px;gap:14px;margin:9px 0 10px}#material{font-family:inherit}.message{margin-top:14px;padding:10px 13px;border-left:3px solid #b8671e;color:#8d4307;background:#fff5e8;font-size:12.5px}.accepted{background:#e4f4ee;color:#075f4c;border-color:#0e8469}.actions{margin:17px 0 0;display:flex;justify-content:flex-end;gap:9px}.footer{margin-top:14px;padding-bottom:22px;color:#526b78;font-size:12.5px}summary{cursor:pointer;color:#285266;font-weight:600}.footer p{margin-top:7px;max-width:900px}#errors{color:#853e13;background:#fff0df;padding:10px 15px;margin-bottom:12px}#changes{font-size:12.5px;line-height:1.6;margin-top:9px;color:#945008;overflow-wrap:anywhere}.hole input{padding:5px 2px}.hole{margin:7px 0;display:grid;grid-template-columns:31px repeat(3,1fr);gap:11px;align-items:end}.hole span{font-size:12px;padding-bottom:7px}details{margin-top:12px}button[hidden],[hidden]{display:none!important}
+*{box-sizing:border-box}body{margin:0;color:#102d40;background:#f2f5f6;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#102d40;color:#fff}.bound{max-width:1270px;margin:auto;padding:0 30px}header .bound,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header .bound{height:60px}header strong{font-size:15px;letter-spacing:1.6px}header b{margin:0 16px;color:#7494a5}header span{color:#d4e6ec}button,.btn{border:1px solid #bacbd1;border-radius:6px;padding:9px 15px;font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#173849;background:white;cursor:pointer;white-space:nowrap}button:hover,.btn:hover{filter:brightness(.96)}button:disabled{opacity:.55;cursor:default}.quiet{padding:5px;background:none;color:#046d68;border:none}.ghost{color:white;border:1px solid #648896;background:none}.main{color:white;background:#046d68;border-color:#046d68}#title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58vw}h1{font-size:25px;letter-spacing:-.65px;margin:0 0 3px}h2{font-size:16px;letter-spacing:-.2px;margin:0}p{margin:0}.tiny,small{font-size:12.5px;color:#526c79}.title{padding:22px 0 18px}.cols{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(440px,1fr);gap:18px}section{background:#fff;border:1px solid #d3dee3;border-radius:10px;overflow:hidden;min-width:0}.line{border-bottom:1px solid #dce5e9;padding:14px 20px;min-height:54px}.left{display:flex;flex-direction:column}.drawing{flex:1;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(#d8e2e6 .82px,transparent 1px);background-size:16px 16px;padding:4px 8px}.drawing svg{display:block;width:100%;max-height:535px;min-height:325px}.legend{border-top:1px solid #dee7eb;padding:13px 18px;font-size:12px;color:#506776;display:flex;gap:16px;flex-wrap:wrap}.legend b{color:#b44711}.legend span{color:#0267ad}.value{font:600 14px ui-monospace,Menlo,monospace}.right{padding:0 20px 16px}.right .line{padding:14px 0}.fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:15px 0 10px}label,.clab{display:block;color:#3c5667;font-weight:500;font-size:12.5px}input,select{margin-top:5px;width:100%;border-radius:5px;background:#fff;color:#102d40;font:500 14px ui-monospace,Menlo,monospace;border:1px solid #c0cfd5;padding:8px 7px;min-width:0;min-height:36px}input:focus,button:focus-visible,select:focus{outline:2px solid #04766c;outline-offset:1px}input.edit,select.edit{background:#fff4df;border-color:#d68933}input:invalid{border-color:#be4114}.table{display:grid;grid-template-columns:31px repeat(3,minmax(0,1fr)) 74px;align-items:center;gap:8px;margin:6px 0}.table button{padding:5px 0;color:#aa4514;background:#ffebdc;border:none}.table input,.table select{margin:0}.table input{padding-right:1px}input[type=number]{appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.bendtext{font-size:12px;color:#486270;margin-top:10px}.rule{height:1px;background:#dbe4e7;margin:16px 0}.preview{display:grid;grid-template-columns:1fr 112px;gap:14px;margin:9px 0 10px}#material{font-family:inherit}.message{margin-top:14px;padding:10px 13px;border-left:3px solid #b8671e;color:#8d4307;background:#fff5e8;font-size:12.5px}.accepted{background:#e4f4ee;color:#075f4c;border-color:#0e8469}.actions{margin:17px 0 0;display:flex;justify-content:flex-end;gap:9px}.footer{margin-top:14px;padding-bottom:22px;color:#526b78;font-size:12.5px}summary{cursor:pointer;color:#285266;font-weight:600}#errors{color:#853e13;background:#fff0df;padding:10px 15px;margin-bottom:12px}#changes{font-size:12.5px;line-height:1.6;margin-top:9px;color:#945008;overflow-wrap:anywhere}.hole input{padding:5px 2px}.hole{margin:7px 0;display:grid;grid-template-columns:31px repeat(3,1fr);gap:11px;align-items:end}.hole span{font-size:12px;padding-bottom:7px}details{margin-top:12px}button[hidden],[hidden]{display:none!important}
 @media(max-width:930px){.bound{padding:0 16px}.cols{grid-template-columns:1fr}.drawing svg{max-height:395px}header b,header span{display:none}.title{flex-wrap:wrap}#title{max-width:90vw}.right{padding:0 14px 15px}.line{padding:12px}.btn,button{padding:9px}.table{gap:5px;grid-template-columns:26px repeat(3,1fr) 64px}.actions{flex-wrap:wrap}.table input,.table select{font-size:12px;padding:4px}.fields{gap:5px}.legend{gap:10px}.title h1{font-size:22px}}
-.loadPanel{margin-top:18px}.loadBody{padding:16px 20px 19px}.loadPanel select{font-family:inherit}.loadPanel input,.loadPanel select{display:block}#loadCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:14px;margin-top:14px}.loadCard{border:1px solid #d8e2e7;border-radius:8px;padding:14px;min-width:0}.stock{display:grid;grid-template-columns:1.25fr .85fr 3fr;align-items:end;gap:15px;margin:14px 0}.limits{padding:9px 14px;background:#edf4f7;color:#22485c;border-radius:6px}.limits strong{font-weight:650}.limits small{display:block;margin-top:3px}.pill{background:#fff1d8;color:#8e4c08;font-size:12px;font-weight:700;letter-spacing:.55px;padding:4px 9px;border-radius:4px}.pill.REJECT{background:#fbe7e4;color:#9e2817}.pill.PASS{background:#dff3e9;color:#06634c}.pickers,.ratings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:12px 0}.ratings:has(.holder:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}.check{display:flex;align-items:flex-start;gap:9px;margin-top:10px}.check input{flex:none;margin:1px 0;min-height:0;width:16px;height:16px;accent-color:#046d68}.loadCard .message{margin-top:12px;font-size:13px;overflow-wrap:anywhere}.loadCard .message.bad{background:#fff0ec;border-color:#b53719;color:#81220e}.calc{font-weight:600;color:#1f4357;margin-top:12px}.notes{margin-top:5px}.decision{padding:16px 0 7px;flex-wrap:wrap}.decision p{font-weight:600;flex:1;min-width:min(100%,310px)}.scroll{overflow-x:auto}table{font-size:13px;white-space:nowrap;border-collapse:collapse;width:100%;margin:10px 0}td,th{padding:8px;text-align:right;border-bottom:1px solid #e3ebee}td:first-child,th:first-child{text-align:left}th{background:#eef4f6;color:#36556a;font-size:12px}td:nth-last-child(-n+2){font-weight:650}tr.heavy{background:#fff8eb}tr.match{background:#dcf3ee}.loadPanel .tag{flex-shrink:0}#instruction{max-width:880px}
-@media(max-width:890px){.stock{grid-template-columns:1fr 1fr}.limits{grid-column:1/-1}.loadBody{padding:12px}.loadCard{padding:11px}.ratings,.pickers{gap:8px}.loadPanel input,.loadPanel select{font-size:13px}.decision button{width:100%}}
+.loadPanel{margin-top:18px}.loadBody{padding:16px 20px 19px}.loadPanel select{font-family:inherit}.loadPanel input,.loadPanel select{display:block}.limits{padding:9px 14px;background:#edf4f7;color:#22485c;border-radius:6px}.check{display:flex;align-items:flex-start;gap:9px;margin-top:10px}.check input{flex:none;margin:1px 0;min-height:0;width:16px;height:16px;accent-color:#046d68}.loadCard .message{margin-top:12px;font-size:13px;overflow-wrap:anywhere}.loadCard .message.bad{background:#fff0ec;border-color:#b53719;color:#81220e}.scroll{overflow-x:auto}table{font-size:13px;white-space:nowrap;border-collapse:collapse;width:100%;margin:10px 0}td,th{padding:8px;text-align:right;border-bottom:1px solid #e3ebee}td:first-child,th:first-child{text-align:left}th{background:#eef4f6;color:#36556a;font-size:12px}td:nth-last-child(-n+2){font-weight:650}tr.heavy{background:#fff8eb}tr.match{background:#dcf3ee}
+@media(max-width:890px){.loadBody{padding:12px}.loadPanel input,.loadPanel select{font-size:13px}}
 #boxViews{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid #dce5e9}
 #boxViews button{padding:6px 11px}#boxViews .active{background:#046d68;border-color:#046d68;color:white}
 #boxViews small{margin-left:auto}.boxList{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0;color:#284d5f;font-size:13px}
-#boxHint{padding:13px 18px;color:#79401e;background:#fff6ec}#boxTable{margin:13px 0 0}
+#boxTable{margin:13px 0 0}
 @media(max-width:600px){header .bound{height:auto;min-height:60px;flex-wrap:wrap;gap:6px;padding:10px}header .row{gap:5px;flex-wrap:wrap}.drawing svg{min-height:230px}#boxViews small{margin:0}#boxViews button{padding:5px 9px}}
-.motion{margin-top:18px}.motion .row{flex-wrap:wrap;gap:8px}.mPad{padding:16px 20px;font-size:13px}.mGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:12px;margin:14px 0}.motion details p{margin:10px 0;color:#45616f}.motion textarea{display:block;width:100%;font:13px ui-monospace,monospace;margin-top:6px;border:1px solid #c0cfd5;border-radius:5px;padding:9px}.mOrder{min-width:min(310px,100%)}.mTop{margin:1px 0 9px}#mResult>.mTop{margin:15px 0}.mScroll{overflow:auto}#mMatrix{display:grid;grid-template-columns:100px repeat(5,1fr) 115px;min-width:690px;gap:4px}#mMatrix span{font-size:11px;color:#506874;text-transform:uppercase;padding:5px;letter-spacing:.6px;font-weight:650;text-align:center}#mMatrix button{font-size:11.5px;border:1px solid transparent;padding:8px 4px;background:#e5f1f3;color:#23596a;font-weight:700}#mMatrix button.active{border:1px solid #102d40;box-shadow:inset 0 0 0 1px #102d40}#mMatrix .HIT,.motion .BLOCKED{background:#fbe2db;color:#a52e13}#mMatrix .NEAR,#mMatrix .CONTACT,.motion .REVIEW{background:#fff1d6;color:#90520a}#mMatrix .mLabel{background:#f4f7f8;color:#314d5b;border-radius:4px}.mPlot{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(310px,1fr);gap:17px;margin:17px 0}.mView{background:#f3f7f8;padding:13px 16px;border-radius:7px}.mView button{padding:3px 9px;font-size:17px}.mView select{width:auto;margin:0;min-height:30px;padding:4px;font-size:12px}.mView svg{display:block;width:100%}.mView input{flex:1;padding:0;margin:0;accent-color:#046d68}.mView output{width:39px;text-align:right}.mData .message{margin:0 0 9px}.mData p{margin:6px 0}.mData ul{padding-left:17px;margin:5px 0}.mData li{margin:3px 0}.mData dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0}.mData dd{text-align:right;margin:0;font-weight:600}.mData dt{color:#506874}.mData .red{color:#a52e13}.motion a{color:#046d68}#mOptions{line-height:1.55;background:#f4f8f9;border-radius:6px;padding:12px 14px}#mControls .tiny{max-width:990px}#mTime{cursor:ew-resize}#mBadge{white-space:nowrap}#crs{background:#ddf2ef;color:#085953;border-color:#9ec9c3}#mCounts{flex:1;padding-top:16px}.mData{min-width:0;overflow-wrap:anywhere}
+.motion{margin-top:18px}.motion .row{flex-wrap:wrap;gap:8px}.mPad{padding:16px 20px;font-size:13px}.mGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:12px;margin:14px 0}.motion textarea{display:block;width:100%;font:13px ui-monospace,monospace;margin-top:6px;border:1px solid #c0cfd5;border-radius:5px;padding:9px}.mOrder{min-width:min(310px,100%)}.mTop{margin:1px 0 9px}#mResult>.mTop{margin:15px 0}.mScroll{overflow:auto}#mMatrix{display:grid;grid-template-columns:100px repeat(5,1fr) 115px;min-width:690px;gap:4px}#mMatrix span{font-size:11px;color:#506874;text-transform:uppercase;padding:5px;letter-spacing:.6px;font-weight:650;text-align:center}#mMatrix button{font-size:11.5px;border:1px solid transparent;padding:8px 4px;background:#e5f1f3;color:#23596a;font-weight:700}#mMatrix button.active{border:1px solid #102d40;box-shadow:inset 0 0 0 1px #102d40}#mMatrix .HIT,.motion .BLOCKED{background:#fbe2db;color:#a52e13}#mMatrix .NEAR,#mMatrix .CONTACT,.motion .REVIEW{background:#fff1d6;color:#90520a}#mMatrix .mLabel{background:#f4f7f8;color:#314d5b;border-radius:4px}.mPlot{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(310px,1fr);gap:17px;margin:17px 0}.mView{background:#f3f7f8;padding:13px 16px;border-radius:7px}.mView button{padding:3px 9px;font-size:17px}.mView select{width:auto;margin:0;min-height:30px;padding:4px;font-size:12px}.mView svg{display:block;width:100%}.mView input{flex:1;padding:0;margin:0;accent-color:#046d68}.mView output{width:39px;text-align:right}.mData .message{margin:0 0 9px}.mData p{margin:6px 0}.mData ul{padding-left:17px;margin:5px 0}.mData li{margin:3px 0}.mData dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0}.mData dd{text-align:right;margin:0;font-weight:600}.mData dt{color:#506874}.mData .red{color:#a52e13}.motion a{color:#046d68}#mOptions{line-height:1.55;background:#f4f8f9;border-radius:6px;padding:12px 14px}#mControls .tiny{max-width:990px}#mTime{cursor:ew-resize}#mBadge{white-space:nowrap}#crs{background:#ddf2ef;color:#085953;border-color:#9ec9c3}#mCounts{flex:1;padding-top:16px}.mData{min-width:0;overflow-wrap:anywhere}
 @media(max-width:900px){.mPlot{grid-template-columns:1fr}.mPad{padding:13px}.mView{padding:9px}.mOrder{width:100%}#mCounts{padding-top:0}}@media(max-width:680px){header .bound{height:auto;flex-wrap:wrap;padding:10px 14px;gap:9px}header .row{flex-wrap:wrap;gap:6px}header button{font-size:12px;padding:7px 8px}.mView strong{font-size:12px}.mPad .row button{font-size:12px}}
 #mSheets{padding-top:15px}#mSheets .row{justify-content:flex-start;flex-wrap:wrap}#mSheets h2{margin-right:auto}#mPages{overflow:auto}.bendPage{width:970px;background:#fff;border:1px solid #c7d4da;padding:18px 20px;margin:14px auto;color:#132f41;font-size:12px;line-height:1.36;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sheetHead,.sheetName,.sheetFields>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.sheetHead{padding:8px 12px;background:#153245;color:white;font-size:11px;letter-spacing:.65px}.sheetHead b+b{color:#ffdfb8}.sheetName{font-size:21px;font-weight:730;border-bottom:2px solid #19394c;padding:12px 0 9px}.sheetName span{color:#a24316;font-size:12px}.sheetCols{display:grid;grid-template-columns:1.38fr 1fr;gap:21px;margin-top:13px}.sheetFigs{display:grid;grid-template-columns:1fr 1fr;gap:9px}.sheetFigs figure{font-size:11px;margin:0;background:#f2f6f7;padding:7px 9px;font-weight:650}.sheetFigs svg{display:block;width:100%;margin-top:4px}.sheetCols p{margin:10px 0}.sheetChecks{margin-top:10px}.sheetChecks>div{display:grid;grid-template-columns:74px 96px auto;border-top:1px solid #d8e1e5;padding:4px 0;font-size:11.5px}.sheetChecks strong{color:#a44013}.sheetFields>b{display:block;padding:7px 9px;background:#164150;color:white}.sheetFields>div{padding:5px 3px;border-bottom:1px solid #dce5ea;min-height:27px}.sheetFields>div b{text-align:right;max-width:65%;overflow-wrap:anywhere}.sheetNotes{background:#fff2df;padding:8px 11px;border-left:3px solid #a44013;margin-top:10px;font-size:11.5px}
@@ -32,63 +32,134 @@
 .fingerSearch .row{justify-content:flex-start;gap:10px 18px}.fingerSearch .check{margin:0;align-items:center;font-size:13px}#fingerCount{color:#155554;margin-right:auto}
 .motion .fingerSearch p{margin:6px 0 0}#fingerSummary{padding:9px 0;line-height:1.55;font-weight:550;color:#19394a}
 #fingerPreview table{margin-bottom:8px;background:white;width:100%;border-collapse:collapse}#fingerPreview th,#fingerPreview td{padding:6px 10px;font-size:12px;text-align:left;white-space:nowrap;border-bottom:1px solid #d8e2e7}
+.brand{display:flex;align-items:center}.brand svg{margin-right:11px}
+#examples{display:flex;gap:6px;align-items:center}#examples span{font-size:12px;margin-right:6px}
+#examples button{background:transparent;color:#eef6f9;border-color:#587382;padding:7px 12px;font-size:12px}
+#examples button:hover{background:#25485b}
+h3{font-size:14px;margin:0 0 8px;font-weight:650}
+#ratings{border-top:1px solid #dce5e9;padding:15px 0 0;margin:0}
+.motionBottom{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-bottom:4px}
+.motionBottom>div{background:#f3f7f9;padding:14px;border-radius:6px}
+.motionBottom h3{margin:0 0 8px}.fingerInputs .row h3{margin:0}.fingerInputs .row{margin-bottom:12px}
+.motionBottom #fingerFit{padding:5px 10px;margin:0;font-size:12px}
+.fRow{margin-top:4px}.fRow b{font-size:12px}.fRow input{margin:0}
+#profileField textarea{min-height:152px;line-height:1.5}
+#fingerLog{margin:18px 0}#mToggle{margin-top:10px}
+@media(max-width:760px){.motionBottom{grid-template-columns:1fr}header .bound{height:auto;min-height:60px;flex-wrap:wrap;gap:6px;padding:10px 14px}#examples button{font-size:11px;padding:6px 8px}header .row{flex-wrap:wrap}}
+@media(max-width:540px){header .row{display:contents}#examples{order:3;width:100%}#examples button{flex:1}}
+#empty{display:grid;place-items:center;min-height:calc(100svh - 60px);padding:28px 18px 10vh;background:radial-gradient(#d4e0e4 .9px,transparent 1px) center/20px 20px}
+@media(max-width:540px){#empty{min-height:calc(100svh - 80px)}}
+#drop{width:min(540px,100%);display:grid;justify-items:center;padding:54px 12px 58px;border:1.5px dashed #9db5bf;background:#ffffffec;border-radius:14px}
+#drop svg{margin-bottom:20px}#drop h1{font-size:25px}#drop p{color:#526c79;margin-top:3px}#browse{padding:12px 30px;margin-top:23px;font-size:14px}
+#drop.dragging{border-color:#046d68;background:#e8f8f6}
+#errors{margin:16px 0 0;border-radius:7px}
+#workspace{padding-bottom:20px}.title>div{min-width:0;flex:1}.title h1{overflow-wrap:anywhere}
+.stock{display:grid;align-items:end;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0}.stock label{grid-column:span 2}.stock label:nth-child(-n+2){grid-column:span 3}
+.loadBody{padding-top:0}.loadPanel details{border-top:1px solid #dce5e9;padding-top:12px;margin:0 0 12px}
+#loadCards{display:block;margin:0}.loadCard{display:grid;min-width:0;grid-template-columns:1.05fr 1.5fr 1.5fr 1.05fr 1fr 1.28fr;gap:6px 14px;align-items:center;border:0;border-top:1px solid #e4eaed;padding:14px 0;border-radius:0}
+.loadCard:first-child{border-top:0}.loadCard small,.loadCard strong{display:block}.loadCard strong{font-size:14px}.loadCard small{margin-top:4px}.loadCard .message{grid-column:1/-1;margin:4px 0 0}
+.loadCard select,.stock select,.toolRate input{font:500 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.loadCard button{padding:0;font-size:12px}.toolRate{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:12px;align-items:center;margin:12px 0}
+.loadBody .limits{font-size:13px;padding:8px 12px}
+.mPad{padding-top:12px}#mSetup{margin:0}#mControls{padding-bottom:8px}
+#fingerFitNote:empty,#mCompareText:empty,#changes:empty,#mOptions:empty{display:none}
+@media(max-width:930px){.loadCard{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.toolRate{grid-template-columns:1fr 1fr}.brand svg{margin-right:7px}}
+@media(max-width:600px){.loadCard{grid-template-columns:repeat(2,minmax(0,1fr))}.brand strong{font-size:13px;letter-spacing:.7px}.brand svg{width:21px}.title{gap:6px}#title{font-size:18px;max-width:100%}.stock input,.stock select{padding:6px;font-size:12px}.footer>.row{display:block}#drop{padding:36px 10px}.loadPanel h2{font-size:14px}.loadPanel .line{gap:5px}.line .quiet{font-size:12px;padding:4px 0}}
 </style></head><body>
-<header><div class="bound"><div><strong>TITAN 25T</strong><b>/</b><span>Part review</span></div><div class="row"><button id="sample" class="ghost">Channel</button><button id="box" class="ghost">Example box</button><button id="crs">0.120″ CRS box</button><button id="load">Open STEP…</button><input id="pick" type="file" accept=".stp,.step" hidden></div></div></header>
-<main class="bound"><div class="row title"><div><h1 id="title"></h1><p id="info" class="tiny"></p></div><div class="tag" id="state">Review dimensions</div></div>
-<div hidden role="alert" id="errors"></div>
+<header><div class="bound">
+<div class="brand"><svg width="29" height="26" viewBox="0 0 32 28" fill="none" stroke="#ffad68" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h28M5 9l11 14L27 9M16 3v11"/></svg><strong>TITAN 25T</strong><b>/</b><span>Part review</span></div>
+<div class="row">
+<div id="examples" role="group" aria-label="Examples"><span>Examples</span>
+<button id="sample">Channel</button><button id="box">Example box</button><button id="crs">0.120″ CRS box</button>
+</div>
+<button id="load" hidden>Open STEP</button>
+<input id="pick" type="file" accept=".stp,.step" hidden>
+</div></div></header>
+<div class="bound"><div hidden role="alert" id="errors"></div></div>
+<div id="empty">
+<div id="drop">
+<svg viewBox="0 0 106 82" width="104" height="80" stroke="#215a6c" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+<path d="M9 47 50 25 96 46 55 69Z" fill="#dbebe9"/>
+<path d="M9 47V24L50 3v22Z" fill="#f4fafa"/>
+<path d="M55 69V46L96 24v22Z" fill="#b4d6d5"/>
+<path d="M9 47 50 25M55 69 96 46" stroke="#c65a21" stroke-dasharray="4 3"/>
+</svg>
+<h1>Open a STEP file</h1>
+<p>Drop a .step or .stp file here</p>
+<button id="browse" class="main">Choose file</button>
+</div>
+</div>
+<main class="bound" id="workspace" hidden>
+<div class="row title"><div><h1 id="title"></h1><p id="info" class="tiny"></p></div><button class="quiet" id="closePart">Close part ×</button></div>
 <div class="cols">
-<section class="left"><div class="line"><h2 id="previewTitle">Flat preview</h2><span class="value" id="span"></span></div>
-<div id="boxViews" hidden><button id="view0">Flat</button><button id="view1">B1</button><button id="view2">B2</button><button id="view3">B3</button><button id="view4">B4</button><small>Illustrative fold order</small></div>
+<section class="left"><div class="line"><h2 id="drawingTitle">Flat pattern</h2><span class="value" id="span"></span></div>
+<div id="boxViews" hidden><button id="view0">Flat</button><button id="view1">B1</button><button id="view2">B2</button><button id="view3">B3</button><button id="view4">B4</button></div>
 <div class="drawing" id="svg"></div>
-<p class="tiny" id="boxHint" hidden></p><div class="legend" id="legend"><b>– – &nbsp; Bend centerline</b><span>━ &nbsp; Flange edge</span>Face A up &nbsp; · &nbsp; Inches</div></section>
+<div class="legend" id="legend"><b>– – &nbsp; Bend centerline</b><span>━ &nbsp; Flange edge</span>Face A up &nbsp; · &nbsp; Inches</div></section>
 <section class="right"><div class="line"><h2>Formed dimensions</h2><button id="reset" class="quiet">Restore model</button></div>
 <div id="dims"></div><div id="boxTable" hidden></div><div class="rule"></div>
-<h2>Flat calculation</h2>
-<div class="preview"><label>Grade / temper or material ID<input id="material" maxlength="70" placeholder="Unassigned" autocomplete="off"></label><label>Preview K-factor<input type="number" min="0" max="1" step="any" id="k" required value="0.400"></label></div>
+<h2>Material</h2>
+<div class="stock">
+<label>Stock class<select id="family"></select></label>
+<label>Grade / temper<input id="material" maxlength="70" autocomplete="off"></label>
+<label>Nominal (in)<input id="nominal" type="number" min="0" step="any" autocomplete="off"></label>
+<label>Tensile (ksi)<input id="tensile" type="number" min="0" step="any"></label>
+<label>K-factor<input type="number" min="0" max="1" step="any" id="k" required></label>
+</div>
 <p class="tiny" id="offsets"></p>
 <div id="changes"></div>
-<div id="msg" class="message" role="status"></div>
-<div class="actions"><button id="save" hidden>Save draft (.json)</button><button id="accept" class="main">Accept all dimensions</button></div></section></div>
+<div id="msg" class="message" role="alert" hidden></div>
+<div class="actions"><button id="save" hidden>Save review (.json)</button><button id="passed" class="main" hidden disabled>Save tonnage pass</button><button id="accept" class="main">Accept dimensions</button></div></section></div>
+<section class="loadPanel">
+<div class="line"><h2>Tooling &amp; tonnage</h2><button id="mTools" class="quiet">Apply P2 + D5 to all</button></div>
+<div class="loadBody">
+<div id="loadCards"></div>
+<div id="ratings"><h3>Tool ratings</h3>
+<div id="toolList"></div>
+</div>
+<details id="chart"><summary>Machine limits by stock thickness</summary>
+<div class="scroll"><table><thead><tr><th>Stock</th><th>Thickness (in)</th><th>V (in)</th><th>OEM length (in)</th><th>OEM tons at length</th><th>Shop length (in)</th><th>Shop ceiling (tons)</th></tr></thead><tbody id="capacityRows"></tbody></table></div>
+</details>
+<div class="limits" id="limits"></div>
+</div></section>
 <section class="motion" id="motion">
-<div class="line"><h2>3D clearance study</h2><span id="mBadge" class="pill">READY</span></div>
+<div class="line"><h2>3D clearance</h2><button class="main" id="mRun">Check all orders</button></div>
 <div class="mPad">
-<div class="row mTop"><p id="mInfo" role="status">Screen the part against the brake, installed tooling and fingers.</p><div class="row"><button id="mTools">Use P2 + D5 on all bends</button><button class="main" id="mRun">Check all orders</button></div></div>
-<details id="mSetup"><summary>Motion inputs and tool profiles</summary>
+<div id="mSetup"><h3>Motion inputs (in)</h3>
 <div id="mControls">
-<p class="tiny">Inches unless marked. Trial values model motion only. Check the installed tools and stop positions before relying on any result. Set punches and dies per bend under Tonnage review.</p>
+
 <div class="mGrid">
 <label>Springback (°)<input type="number" id="mSpring" step="any" min="0" max="20"></label>
 <label>Start gap<input type="number" id="mStart" step="any" min="0"></label>
-<label>Additional retract<input type="number" id="mExtra" step="any" min="0" placeholder="To model opening"></label>
+<label><span id="extraLabel">Extra retract</span><input type="number" id="mExtra" step="any" min="0"></label>
 <label>Withdrawal lift<input type="number" id="mLift" step="any" min="0"></label>
 <label>Review margin<input type="number" id="mBuffer" step="any" min="0"></label>
 <label>Finger centers ±<input type="number" id="mHalf" step="any" min="0"></label>
 <label>Finger projection E<input type="number" id="mProjection" step="any" min="0"></label>
-<label>Installed D1 + H1 height<input type="number" id="mHeight" step="any" min="0" placeholder="Unknown"></label>
+<label id="heightField"><span id="heightLabel">D1 body height</span><input type="number" id="mHeight" step="any" min="0"></label>
 <label>D5 reference V<select id="mV"><option value="1.024">1.024 · Guide</option><option value="0.984">0.984 · Listing</option></select></label>
 <label>Nose orientation<select id="mReverse"><option value="0">As drawn</option><option value="1">Mirrored</option></select></label>
-<label>Trial P2 section (in)<input type="number" id="mTrial" min="0.001" step="any" placeholder="Owned only"></label>
+<label id="trialField">Extra P2 section<input type="number" id="mTrial" min="0" step="any"></label>
 <label>Angular step<select id="mStep"><option value="2">2°</option><option value="1">1°</option><option value="0.5">0.5°</option></select></label>
 </div>
-<details class="fingerInputs"><summary>Finger positions by bend</summary>
-<p>Inches from bed center as seen by the operator. Left is negative, right is positive. Leave a cell blank to use the shared defaults above. E measures from the front of each block to its lower stop. Both projections match. A position stays with its bend when the sequence changes.</p>
+<div class="motionBottom"><div id="fingerInputs" class="fingerInputs"><div class="row"><h3>Finger positions by bend (in)</h3><button id="fingerFit" type="button">Fit one setup</button></div>
+
 <div class="fRow"><b>ID</b><b>Left center</b><b>Right center</b><b>E, both</b></div>
-<div class="fRow" id="fingerRow1"><b>B1</b><input type="number" step="any" aria-label="B1 left" id="fingerB1left" placeholder="Default"><input type="number" step="any" aria-label="B1 right" id="fingerB1right" placeholder="Default"><input type="number" step="any" aria-label="B1 projection" id="fingerB1projection" placeholder="Default"></div>
-<div class="fRow" id="fingerRow2"><b>B2</b><input type="number" step="any" aria-label="B2 left" id="fingerB2left" placeholder="Default"><input type="number" step="any" aria-label="B2 right" id="fingerB2right" placeholder="Default"><input type="number" step="any" aria-label="B2 projection" id="fingerB2projection" placeholder="Default"></div>
-<div class="fRow" id="fingerRow3"><b>B3</b><input type="number" step="any" aria-label="B3 left" id="fingerB3left" placeholder="Default"><input type="number" step="any" aria-label="B3 right" id="fingerB3right" placeholder="Default"><input type="number" step="any" aria-label="B3 projection" id="fingerB3projection" placeholder="Default"></div>
-<div class="fRow" id="fingerRow4"><b>B4</b><input type="number" step="any" aria-label="B4 left" id="fingerB4left" placeholder="Default"><input type="number" step="any" aria-label="B4 right" id="fingerB4right" placeholder="Default"><input type="number" step="any" aria-label="B4 projection" id="fingerB4projection" placeholder="Default"></div>
-<button id="fingerFit" type="button">Fit one setup and clear overrides</button>
-<p id="fingerFitNote" role="status"></p></details>
-<label>Optional punch section for a common punch across all moves
-<textarea rows="3" id="mProfile" maxlength="10000" spellcheck="false" placeholder="One row per height, from tip to seat. Enter Z, front Y, rear Y in inches."></textarea></label>
-<p class="tiny">Use ascending Z, starting at 0. Y is positive toward the gauge. The tip is at Y = 0. Seat heights are P1 4.098, P2 3.744, P3 4.531, P4 4.059 and P5 4.610. The section is uniform across the punch length.</p>
-</div><button id="mReset" class="quiet">Restore trial inputs</button></details>
-<p class="message" id="mNote" role="status">Load the 0.120 in CRS box above to see the complete study, or select centered tooling for your part.</p>
+<div class="fRow" id="fingerRow1"><b>B1</b><input type="number" step="any" aria-label="B1 left" id="fingerB1left"><input type="number" step="any" aria-label="B1 right" id="fingerB1right"><input type="number" step="any" aria-label="B1 projection" id="fingerB1projection"></div>
+<div class="fRow" id="fingerRow2"><b>B2</b><input type="number" step="any" aria-label="B2 left" id="fingerB2left"><input type="number" step="any" aria-label="B2 right" id="fingerB2right"><input type="number" step="any" aria-label="B2 projection" id="fingerB2projection"></div>
+<div class="fRow" id="fingerRow3"><b>B3</b><input type="number" step="any" aria-label="B3 left" id="fingerB3left"><input type="number" step="any" aria-label="B3 right" id="fingerB3right"><input type="number" step="any" aria-label="B3 projection" id="fingerB3projection"></div>
+<div class="fRow" id="fingerRow4"><b>B4</b><input type="number" step="any" aria-label="B4 left" id="fingerB4left"><input type="number" step="any" aria-label="B4 right" id="fingerB4right"><input type="number" step="any" aria-label="B4 projection" id="fingerB4projection"></div>
+<p id="fingerFitNote" role="alert"></p></div>
+<div id="profileField"><h3>Punch section (in)</h3>
+<label>Height, front Y, rear Y (in)<textarea rows="6" id="mProfile" maxlength="10000" spellcheck="false"></textarea></label>
+</div></div>
+</div><button id="mReset" class="quiet">Reset motion inputs</button></div>
+<p class="message" id="mNote" role="alert" hidden></p>
 <div id="mResult" hidden>
 <div class="mTop row"><label class="mOrder">Bend order<select id="mOrder"></select></label><div class="tiny" id="mCounts"></div><button id="mPreview">Bend sheets</button><button id="mExport">Save study (.json)</button></div>
 <div class="mScroll"><div id="mMatrix" role="group" aria-label="Select a bend and phase"></div></div>
 <div id="mFingersNow"></div>
-<details id="fingerLog" open><summary>Finger changes in bend order · inches</summary>
+<div id="fingerLog"><h3>Finger changes in bend order · inches</h3>
 <div class="fingerSearch">
 <div class="row">
 <strong id="fingerCount"></strong>
@@ -96,7 +167,6 @@
 <label class="check"><input id="fingerUnlock" type="checkbox">Allow changes to per-bend entries</label>
 <button id="fingerSeek" type="button">Minimize finger shifts</button>
 </div>
-<p class="tiny">One shift means one pause to adjust either or both fingers, including projection E. Initial setup and powered X/R moves are excluded. Preview before applying.</p>
 <div id="fingerSuggestion" hidden>
 <p id="fingerSummary" role="status"></p>
 <div class="mScroll" id="fingerPreview"></div>
@@ -105,59 +175,27 @@
 </div>
 </div>
 <div class="mScroll" id="mFingersTable"></div>
-<p class="tiny">Manual settings compare consecutive bends with the part removed. Powered X is depth and R is height. Confirm the stop reference and tool datum before insertion. The model checks installed positions only.</p></details>
+</div>
 <div class="mPlot">
 <div class="mView">
 <div class="row"><strong id="mTitle"></strong><div class="row"><button id="mPlay" type="button">Play order</button><button id="mPrev" aria-label="Previous phase">‹</button><button id="mNext" aria-label="Next phase">›</button><select aria-label="Projection" id="mView"><option value="iso">3D view</option><option value="side">Side</option><option value="front">Front</option><option value="wide">Whole brake</option></select></div></div>
 <div id="mSvg"></div>
 <div class="row"><label for="mTime">Phase</label><input type="range" id="mTime" min="0" max="1000" value="0" step="1"><output id="mPct"></output></div>
-<p class="tiny" id="mReadout"></p><p class="tiny">Drag the 3D view to orbit. Select a contact to jump to it.</p>
+<p class="tiny" id="mReadout"></p>
 </div>
 <div class="mData">
 <div id="mFind"></div>
 <div id="mMove"></div>
 </div></div>
-<details id="mDimensions"><summary>Compare a different outside dimension with owned tools</summary>
-<div class="row"><label>Box dimension<select id="mDimAxis"><option value="outsideY">Outside Y</option><option value="outsideX">Outside X</option></select></label>
-<label>Trial dimension (in)<input id="mDimValue" type="number" step="any" min="0" placeholder="e.g. 6.500"></label><button id="mDimCompare">Check alternate box</button></div>
-<p id="mCompareText" role="status"></p></details><div id="mOptions"></div><button class="quiet" id="mToggle">Compare with a hypothetical 5.500 in P2 section</button>
+<div id="mDimensions"><h3>Compare box dimensions</h3>
+<div class="row"><label>Dimension<select id="mDimAxis"><option value="outsideY">Outside Y</option><option value="outsideX">Outside X</option></select></label>
+<label>Trial dimension (in)<input id="mDimValue" type="number" step="any" min="0"></label><button id="mDimCompare">Check alternate box</button></div>
+<p id="mCompareText" role="status"></p></div><div id="mOptions"></div><button class="quiet" id="mToggle">Try an extra 5.500 in P2 section</button>
 </div>
-<details id="mRules"><summary>How to read the study</summary>
-<p>The review uses the supplied machine STEP, its 7.4803 in opening in the saved pose and the shop travel diagram. X along the bed in this viewer is lateral. The BendControl X axis is depth. The stop reference is the lower edge flush at die top. The fingers stay fixed during forming.</p>
-<p>Hit means a modeled overlap. Gauge flags overlap of the rising edge with a fixed stop. Both prevent release. Near flags a small separating-axis gap. No hit applies only to the geometry and poses tested. Ordinary seating and forming tangencies are expected. Axis gaps indicate separation on one axis, not measured surface distances.</p>
-<p>Linear slides use swept solids. Bending, recovery and leveling use angular samples. The sheet follows a constant neutral arc and rotates on the shoulders. After opening, the part pivots on the front shoulder and exits toward the operator. Transfers assume free space in front of the brake. End sections, tool shoulders, frame and gauge shapes are simplified. Side arcs use enclosing slices. Holes are filled.</p>
-<p>Tool heights, nominal angles and openings use the project catalog. Punch necks and body widths are trial shapes unless a contour is supplied. D5 has two published openings. D1 needs the installed holder height. Changes to die V do not redesign the imported radius. Check the formed radius and K-factor separately.</p>
-<p>Only one centered station is modeled. No operator, supports, deflection, other installed stations or shop obstacles are included. This study cannot authorize production or issue machine commands.</p>
-</details>
 </div></section>
-<div id="mSheets" hidden><div class="row"><h2>Selected order &nbsp; / &nbsp; Draft sheets</h2><button id="mClose">Back to study</button><button class="main" id="mPrint">Print / Save PDF</button></div><div id="mPages"></div></div>
+<div id="mSheets" hidden><div class="row"><h2>Bend sheets</h2><button id="mClose">Back to study</button><button class="main" id="mPrint">Print / Save PDF</button></div><div id="mPages"></div></div>
 
-<section class="loadPanel">
-<div class="line"><h2>Tonnage review</h2><strong id="loadState" role="status" class="pill">HOLD</strong></div>
-<div class="loadBody">
-<p class="tiny">Air bending only &nbsp;·&nbsp; US short tons &nbsp;·&nbsp; Check each stroke separately. The 20% reduction applies to every material if either nominal or reviewed thickness reaches 0.375 in.</p>
-<div class="stock">
-<label>Stock class<select id="family"><option value="">Select class…</option></select></label>
-<label>Nominal stock (in)<input id="nominal" type="number" min="0" step="any" autocomplete="off" placeholder="e.g. 0.375"></label>
-<div class="limits" id="limits"></div>
-</div>
-<details id="chart"><summary>Machine limits by stock thickness</summary>
-<div class="scroll"><table><thead><tr><th>Stock</th><th>Thickness (in)</th><th>V (in)</th><th>OEM length (in)</th><th>OEM tons at length</th><th>Shop length (in)</th><th>Shop ceiling (tons)</th></tr></thead><tbody id="capacityRows"></tbody></table></div>
-<p class="tiny">Langmuir air-bend examples use the listed openings. We keep the material and thickness length cap even with a different die. The actual setup needs its own BendControl result. No interpolation. The 20% reduction applies once to each applicable limit.</p>
-</details>
-<div class="rule"></div>
-<p class="tiny" id="inventoryNote"></p>
-<p class="tiny" id="instruction">Enter the grade and temper above. In BendControl, use Create Bend with the reviewed thickness, angle, full bend length and tools. Copy Calculated Bend Tonnage for each bend. Leave unknown ratings blank.</p>
-<div id="loadCards"></div>
-<div class="row decision"><p id="outcome" aria-live="polite"></p><button class="main" id="passed" disabled>Save tonnage pass</button></div>
-<p class="tiny">This check covers planned loads only. Calibration, tooling compatibility and full motion clearance remain separate. Production release is disabled.</p>
-</div></section>
-<div class="footer"><div class="row"><details><summary>Supported parts and measurement conventions</summary>
-<p>Local prototype for one sheet-metal solid. Simple open-top boxes need four equal-height 90° walls, one inside radius, full edges, square open corners at the base tangencies and no cutouts. Other parts can have one or two full-length parallel bends. Supports simple angles, channels and Z profiles with rectangular panels and optional round holes through the web. Use analytic STEP with planar end faces, circular arcs and inch or metric units. Files stay on this device.</p>
-<p>Box dimensions are outside dimensions. B1 and B2 run along the original long edges. B3 and B4 run along the short edges. Flat size gives the bounds of a cross-shaped outline. Orange marks the latest fold in a fixed part view. The 3D study below has its own order selector and machine views.</p>
-<p>For one bend the longer straight panel is the web. B1 is the shorter straight flange in the original model. Its inside face defines Face A. The lower edge is the B1 edge. Bend IDs stay fixed after editing. Angles are finished included angles. A straight length excludes the curved bend. Hole locations are measured from the left edge and the B1 web tangent.</p>
-<p>The preview uses one K-factor for all bends. Editing a field keeps the other straight lengths and hole coordinates fixed. Accepting records the reviewed dimensions only. This tool does not change the STEP file or generate BendControl moves or production flats. Use the motion study to screen alternative orders.</p></details>
-<button id="demoFile" class="quiet">Save example STEP</button></div></div>
+<div class="footer"><div class="row"><button id="demoFile" class="quiet">Download example STEP</button></div></div>
 </main>
 <script>
 // Read the end sections of an analytic, uniform extrusion. All working distances are in inches.
@@ -426,7 +464,7 @@ function evaluateBend(stock,bend,setup={},limits=machineLimits(stock.family,stoc
   const failures=[],pending=[],notes=[];
   const {t,nominal,family}=stock;
   const width=stock.kind==='box'?bend.engagedLength:stock.width;
-  const {punch,die,tons,position,ratings={},source,verified}=setup;
+  const {punch,die,tons,position,ratings={},source,tonnageSource}=setup;
   const p=known(punchProfiles,punch),catalog=known(dieProfiles,die),
     d=die==='D5'&&setup.referenceV===.984?{...catalog,v:.984}:catalog,h=d?.holder?known(holderProfiles,d.holder):null;
   if(!positive(width)||!positive(t)||!positive(nominal))pending.push('Confirm nominal stock, part thickness and engaged length.');
@@ -436,8 +474,8 @@ function evaluateBend(stock,bend,setup={},limits=machineLimits(stock.family,stoc
   if(width>limits.maxLength)failures.push('Length exceeds the '+limits.maxLength+' in shop limit.');
   if(!limits.rows.length)notes.push('No matching chart row. No length or force inferred from nearby stock.');
   else if(d&&!limits.rows.some(r=>r.v===d.v))notes.push('Different V from the chart. Use the actual BendControl calculation.');
-  if(!positive(tons))pending.push('Enter Calculated Bend Tonnage from BendControl.');
-  if(positive(tons)&&tons>limits.total)failures.push('Required '+tons+' tons exceeds '+limits.total+' tons.');
+  if(!positive(tons)||tonnageSource!=='BendControl')pending.push('BendControl tonnage required.');
+  if(positive(tons)&&tons>limits.total)failures.push('Required '+Number(tons.toFixed(4))+' tons exceeds '+limits.total+' tons.');
   if(!['center','offset'].includes(position))pending.push('Specify load position.');
   if(position==='offset'&&positive(tons)&&tons>limits.perRam)
     failures.push('Over '+limits.perRam+' tons requires a centered load.');
@@ -447,7 +485,7 @@ function evaluateBend(stock,bend,setup={},limits=machineLimits(stock.family,stoc
   const ramBound=positive(tons)&&['center','offset'].includes(position)?tons/(position==='center'?2:1):null;
   const lineLoad=positive(tons)&&positive(width)?12*tons/width:null;
   // The machine result is independent of available tools.
-  const machineStatus=verdict(failures,(!d||!p||verified!==true)?['Unconfirmed setup']:pending);
+  const machineStatus=verdict(failures,(!d||!p)?['Incomplete setup']:pending);
   if(!p||!d)pending.push('Select both tools.');
   const largestV=Math.max(...Object.values(dieProfiles).map(profile=>profile.v));
   const supportedSpan=profile=>Math.min(profile.span,profile.holder?holderProfiles[profile.holder].span:Infinity);
@@ -464,7 +502,7 @@ function evaluateBend(stock,bend,setup={},limits=machineLimits(stock.family,stoc
     if(!positive(ratings[key]))pending.push(name+' rating missing.');
     else if(lineLoad!==null&&lineLoad>ratings[key])failures.push(name+' exceeds '+ratings[key]+' tons/ft.');
   }
-  if(!nonempty(source)||verified!==true)pending.push('Document ratings and verify the setup and calculation.');
+  if(!nonempty(source))pending.push('Documented tool ratings required.');
   return {bendId:bend.id,angle:bend.angle,engagedLength:width,setup,machineStatus,
     effectiveV:d?.v??null,holder:d?.holder??null,ramBound,lineLoad,
     forceMargin:positive(tons)?limits.total-tons:null,
@@ -485,56 +523,132 @@ function reviewLoads(stock,bends,setups){
 // END TITAN TONNAGE REVIEW
 function options(table){
   return Object.entries(table).map(([id,p])=>'<option value="'+id+'">'+
-    (typeof p==='string'?p:p.name+(p.v?' · '+p.v.toFixed(3)+' in':''))+'</option>').join('');
+    (typeof p==='string'?p:id+' · '+(p.v?p.v.toFixed(3)+' in':p.name))+'</option>').join('');
 }
-function setupCard(b){
-  const k=b.id;
-  const number=(suffix,label,place='')=>'<label'+(suffix==='holder'?' class="holder" hidden id="'+k+'hl"':'')+'>'+label+
-     '<input type="number" autocomplete="off" step="any" min="0" id="'+k+suffix+'" placeholder="'+place+'"></label>';
-  const select=(suffix,label,items)=>'<label>'+label+'<select id="'+k+suffix+'"><option value="">Select…</option>'+options(items)+'</select></label>';
-  return '<div class="loadCard"><div class="row"><strong id="'+k+'head">'+k+'</strong><span class="pill" id="'+k+'state"></span></div>'+
-    '<div class="pickers">'+select('punch','Punch',punchProfiles)+select('die','Die (D5 follows motion inputs)',{...dieProfiles,D5:{name:'25 mm acute'}})+
-    select('position','Load position',{center:'Centered',offset:'Off center'})+number('tons','BendControl total (tons)')+'</div>'+
-    '<p class="tiny">Manufacturer limits in US tons per foot of engaged length</p><div class="ratings">'+
-    number('punchRate','Punch')+number('dieRate','Die')+number('holder','Holder')+'</div>'+
-    '<label>Rating sources and installation restrictions<input id="'+k+'source" maxlength="400" autocomplete="off" placeholder="Drawing or data sheet, section, conditions"></label>'+
-    '<label class="check"><input id="'+k+'verified" type="checkbox" autocomplete="off">I verified the BendControl inputs and the manufacturer ratings, minimum engaged lengths, support and mounting for this setup.</label>'+
-    '<div class="calc" id="'+k+'calc"></div><div class="message" id="'+k+'why"></div><p class="tiny notes" id="'+k+'notes"></p></div>';
+// The air-bend estimate is a planning input, independent of a BendControl reading.
+// See documents/BOX-01_CRS120_draft.json, planningOnly. No chart interpolation.
+const stockPresets={
+  mild:['CRS · A1008',60],al6061:['6061-T6',45],stainless:['304 annealed',75],other:['Custom',60]
+};
+function setStock(family){
+  $('family').value=family;
+  const [material,tensile]=stockPresets[family];
+  $('material').value=material;
+  $('tensile').value=String(tensile);
 }
+// Keep explicit material labels on single-solid exports. Never infer stock
+// from file names, product names, or unrelated STEP descriptions.
+function loadStock(raw){
+  const labels=new Set();
+  const metadata=raw.replace(/\/\*[\s\S]*?\*\//g,'');
+  const designation=/#\d+\s*=\s*(?:MATERIAL_DESIGNATION\s*\(|DESCRIPTIVE_REPRESENTATION_ITEM\s*\(\s*'material(?: name)?'\s*,)\s*'((?:''|[^'])+)'/gi;
+  for(const [,label] of metadata.matchAll(designation)){
+    const grade=label.replace(/''/g,"'").trim();
+    if(grade&&!/^(?:unknown|unspecified|none|default)$/i.test(grade))labels.add(grade);
+  }
+  if(!labels.size)return setStock('mild');
+  const grade=labels.size===1?[...labels][0]:'Mixed materials';
+  const family=/\b6061[\s-]*T6\b/i.test(grade)?'al6061':
+    /\b(?:304L?|stainless)\b/i.test(grade)?'stainless':
+    /\b(?:CRS|A1008|mild steel|cold[- ]rolled steel)\b/i.test(grade)?'mild':'other';
+  setStock(family);
+  $('material').value=grade;
+}
+function estimateTons(t,width,v,ksi){
+  return [t,width,v,ksi].every(positive)?575*t*t/v*(ksi/60)*width/12:null;
+}
+const effectiveOpening=die=>die==='D5'?+$('mV').value:dieProfiles[die].v;
+function startingDie(part,b){
+  const width=b.engagedLength??part.width;
+  const choices=['D5','D1C','D1D'];
+  return choices.find(d=>dieProfiles[d].span>=width&&effectiveOpening(d)>=8*part.t)??'D1D';
+}
+function setupCard({id:k}){
+  const select=(suffix,label,items)=>'<label>'+label+'<select id="'+k+suffix+'">'+options(items)+'</select></label>';
+  return '<div class="loadCard"><div><strong id="'+k+'head"></strong><small id="'+k+'length"></small></div>'+
+    select('punch','Punch',punchProfiles)+select('die','Die',dieProfiles)+
+    select('position','Load position',{center:'Centered',offset:'Off center'})+
+    '<label><span id="'+k+'basis"></span><input id="'+k+'tons" type="number" min="0" step="any" autocomplete="off" title="Enter BendControl tons or clear to recalculate"></label>'+
+    '<div><strong id="'+k+'line"></strong><small id="'+k+'ram"></small>'+
+    '<button type="button" class="quiet" hidden id="'+k+'auto">Use estimate</button></div>'+
+    '<div class="message bad" id="'+k+'why" hidden></div></div>';
+}
+// Langmuir's approximate punch capacities, not certified limits.
+// https://forum.langmuirsystems.com/t/tooling-information/44189/2
+const punchEstimates={P1:44,P2:26,P3:15,P4:20,P5:13};
+const enteredLimits=new Set();
+const tools={...punchProfiles,...dieProfiles,...holderProfiles};
+function ratingRow(id){
+  return '<div class="toolRate" id="'+id+'row"><strong>'+id+' · '+tools[id].name+'</strong>'+
+    '<span id="'+id+'required"></span><label><span id="'+id+'limitLabel"></span><input id="'+id+'rate" inputmode="decimal" autocomplete="off"></label>'+
+    '<label>Source &amp; restrictions<input id="'+id+'source" maxlength="400" autocomplete="off"></label></div>';
+}
+function resetRating(id){
+  enteredLimits.delete(id);
+  const rate=$(id+'rate'),source=$(id+'source');
+  rate.value=String(punchEstimates[id]??'Unrated');
+  source.value=punchEstimates[id]?'Langmuir estimate':'No source';
+  rate.defaultValue=rate.value;source.defaultValue=source.value;
+  rate.onfocus=source.onfocus=e=>e.target.select();
+}
+function readRating(id){
+  const rate=$(id+'rate'),source=$(id+'source');
+  const n=Number(rate.value),reference=source.value.trim();
+  const basis=!positive(n)?'unrated':enteredLimits.has(id)?'entered':'estimate';
+  $(id+'limitLabel').textContent=(basis==='estimate'?'Est. limit':'Limit')+' (tons/ft)';
+  const documented=reference!==source.defaultValue&&nonempty(reference);
+  return {limit:positive(n)?n:null,basis,reference:documented?reference:null};
+}
+let manualNominal=false;
+const manualTons=new Set();
 function resetLoads(){
-  $('family').value='';$('nominal').value='';
+  manualTons.clear();
+  $('nominal').value=String(Number(initial.t.toPrecision(10)));
   $('loadCards').innerHTML=initial.bends.map(setupCard).join('');
-}
-function invalidateLoads(){
+  $('toolList').innerHTML=Object.keys(tools).map(ratingRow).join('');
+  for(const id of Object.keys(tools))resetRating(id);
   for(const b of initial.bends){
-    $(b.id+'tons').value='';$(b.id+'verified').checked=false;
+    const k=b.id;
+    $(k+'punch').value='P2';
+    $(k+'die').value=startingDie(initial,b);
+    $(k+'position').value='center';
+    $(k+'auto').onclick=()=>{manualTons.delete(k);closeSheets();renderReview()};
+    $(k+'tons').onfocus=e=>e.target.select();
+    $(k+'tons').onblur=()=>{
+      if($(k+'tons').value===''){manualTons.delete(k);renderReview()}
+    };
   }
 }
 function setupChanged(e){
-  invalidateMotion();
-  const id=e.target.id;
-  for(const {id:k} of initial.bends){
-    if(!id.startsWith(k))continue;
-    const suffix=id.slice(k.length);
-    if(suffix!=='verified')$(k+'verified').checked=false;
-    if(['die','punch','position'].includes(suffix))$(k+'tons').value='';
-    if(['die','punch'].includes(suffix)){
-      $(k+suffix+'Rate').value='';$(k+'source').value='';
-      if(suffix==='die')$(k+'holder').value='';
-    }
+  const {id}=e.target,k=id.slice(0,2);
+  if(id===k+'tons'){
+    manualTons.add(k);closeSheets();
+  }else{
+    if(id===k+'punch')customMotion.delete('mProfile');
+    manualTons.delete(k);invalidateMotion();
   }
   renderReview();
 }
 function setupValues(k){
-  const val=f=>$(k+f).value, num=f=>Number.isFinite($(k+f).valueAsNumber)?$(k+f).valueAsNumber:null;
-  const die=val('die'),holder=known(dieProfiles,die)?.holder;
-  $(k+'hl').hidden=!holder;
-  return {punch:val('punch'),die,referenceV:die==='D5'?+$('mV').value:known(dieProfiles,die)?.v??null,position:val('position'),tons:num('tons'),
-          ratings:{punch:num('punchRate'),die:num('dieRate'),holder:holder?num('holder'):null},
-          source:val('source').trim(),verified:$(k+'verified').checked===true};
-}
-function badge(id,status){
-  $(id).className='pill '+status;$(id).textContent=status;
+  const punch=$(k+'punch').value,die=$(k+'die').value,holder=dieProfiles[die].holder;
+  const referenceV=effectiveOpening(die);
+  const bend=working.bends.find(b=>b.id===k);
+  const automatic=!manualTons.has(k);
+  const input=$(k+'tons');
+  const tons=automatic?flat&&estimateTons(working.t,bend.engagedLength??working.width,referenceV,$('tensile').valueAsNumber):input.valueAsNumber;
+  if(automatic)input.value=positive(tons)?fmt(tons,3):'';
+  $(k+'basis').textContent=automatic?(bend.angle===90?'Est. tons':'90° est. tons'):'BendControl tons';
+  $(k+'auto').hidden=automatic;
+  const ratings={punch:null,die:null,holder:null},ratingDetails={},refs=[];
+  for(const [type,id] of Object.entries({punch,die,holder})){
+    if(!id)continue;
+    const detail=readRating(id);
+    ratingDetails[type]=detail;
+    ratings[type]=detail.limit;
+    if(detail.basis==='entered'&&detail.reference)refs.push(id+' · '+detail.reference);
+  }
+  return {punch,die,referenceV,position:$(k+'position').value,tons:positive(tons)?tons:null,
+    tonnageSource:automatic?'estimate':'BendControl',ratings,ratingDetails,source:refs.length===(holder?3:2)?refs.join(' / '):''};
 }
 function chartRows(limits){
   $('capacityRows').innerHTML=capacityRows.map(r=>{
@@ -544,43 +658,50 @@ function chartRows(limits){
   }).join('');
 }
 function renderReview(){
-  $('passed').disabled=true;
   const n=$('nominal').valueAsNumber;
   const stock={grade:$('material').value.trim(),family:$('family').value,nominal:positive(n)?n:null,
-               t:flat?working.t:null,width:flat?(working.width??null):null,example:demo,kind:working.kind};
-  const review=reviewLoads(stock,working.bends,working.bends.map(b=>setupValues(b.id)));
+               tensileKsi:$('tensile').valueAsNumber,t:flat?working.t:null,width:flat?(working.width??null):null,example:demo,kind:working.kind};
+  const setups=working.bends.map(b=>setupValues(b.id));
+  const review=reviewLoads(stock,working.bends,setups);
   const l=review.limits;
   chartRows(l);
-  $('limits').innerHTML='<strong>'+l.total+' tons total &nbsp;·&nbsp; '+l.perRam+' per ram &nbsp;·&nbsp; '+l.maxLength+' in maximum</strong>'+
-    '<small>'+(l.percent===80?'20% reduction':'Standard limits')+' &nbsp;·&nbsp; '+
-    (!stock.nominal||!stock.family||!flat?'Preliminary until stock and geometry are complete':l.rows.length?'Reference V '+l.rows.map(r=>r.v).join(' / ')+' in':'General width only · unlisted stock')+'</small>';
+  $('limits').textContent='Machine limits  ·  '+l.total+' tons total  ·  '+l.perRam+' per ram  ·  '+l.maxLength+' in maximum'+(l.percent===80?'  ·  20% reduction':'');
+  const required=new Map();
   for(const r of review.results){
     const k=r.bendId;
-    $(k+'head').textContent=k+(flat?'   ·   '+Number(r.engagedLength.toPrecision(10))+' in   ·   '+Number(r.angle.toPrecision(7))+'°':'   ·   Check dimensions');
-    badge(k+'state',r.status);
-    $(k+'calc').textContent='Machine '+r.machineStatus+(r.lineLoad===null?'':'   ·   '+[
-      Number(r.lineLoad.toPrecision(7))+' tons/ft',
-      r.ramBound===null?'':Number(r.ramBound.toPrecision(7))+' tons/ram '+(r.setup.position==='center'?'planned':'bound'),
-      Number(Math.abs(r.forceMargin).toPrecision(7))+(r.forceMargin<0?' tons over':' tons remaining')
-    ].filter(Boolean).join('   ·   '));
-    $(k+'why').className='message '+(r.status==='PASS'?'accepted':r.status==='REJECT'?'bad':'');
-    $(k+'why').textContent=r.failures.length?r.failures.join(' '):r.pending.length?
-      (!r.setup.die&&!r.setup.punch?'Choose a punch and die to review this bend.':r.pending.join(' ')):'Planned force and tool loads within the entered ratings.';
-    $(k+'notes').textContent=(r.setup.die==='D5'?'D5 V '+fmt(r.effectiveV)+' in. ':'')+r.notes.join(' ');
+    $(k+'head').textContent=k+(flat?'  ·  '+Number(r.angle.toPrecision(7))+'°':'');
+    $(k+'length').textContent=flat?fmt(r.engagedLength,4)+' in':'';
+    $(k+'line').textContent=r.lineLoad===null?'—':fmt(r.lineLoad,3)+' tons/ft';
+    $(k+'ram').textContent=r.ramBound===null?'':fmt(r.ramBound,3)+' tons/ram'+(r.setup.position==='offset'?' max':'');
+    $(k+'why').hidden=!flat||!r.failures.length;
+    $(k+'why').textContent=r.failures.join(' ');
+    for(const id of [r.setup.punch,r.setup.die,r.holder].filter(Boolean)){
+      required.set(id,Math.max(required.get(id)??0,r.lineLoad??0));
+    }
   }
-  badge('loadState',review.status);
+  for(const id of Object.keys(tools)){
+    $(id+'row').hidden=!required.has(id);
+    if(required.has(id))$(id+'required').textContent=required.get(id)?fmt(required.get(id),3)+' tons/ft peak':'—';
+  }
+  refreshMotionDefaults(setups);
   const ok=!!(accepted&&flat&&review.status==='PASS');
-  $('passed').disabled=!ok;
-  $('save').hidden=!accepted||!flat||!!ok;
-  $('outcome').textContent=review.status==='REJECT'?'Part rejected. Revise every failed bend and repeat the review.':
-    review.status==='HOLD'?('Review on hold. '+(review.pending.join(' ')||'Complete every bend before saving a passed review.')):
-    !ok?'Accept the reviewed dimensions to save the tonnage result.':'All bends passed tonnage review. Production checks remain open.';
+  $('passed').hidden=$('passed').disabled=!ok;
+  $('save').hidden=!accepted||!flat||ok;
+  $('accept').hidden=accepted;
   return review;
 }
-$('inventoryNote').textContent='Planning assumption · All '+Object.values(toolingInventory.segments).flat().length+' pieces received. P1, P2 and D1 span '+toolSpan('P1')+' in each. P3, P5 and D5 span '+toolSpan('P3')+' in each. The motion study selects available sections for each centered setup.';
-$('family').innerHTML='<option value="">Select class…</option>'+options(familyNames);
-for(const id of ['family','nominal'])$(id).addEventListener('input',()=>{invalidateMotion();invalidateLoads();renderReview()});
+$('family').innerHTML=options(familyNames);
+for(const id of ['family','nominal','tensile'])$(id).addEventListener('input',()=>{
+  if(id==='nominal')manualNominal=true;
+  if(id==='family')setStock($('family').value);
+  manualTons.clear();closeSheets();renderReview();
+});
 $('loadCards').addEventListener('input',setupChanged);
+$('toolList').addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id.endsWith('rate'))enteredLimits.add(id.slice(0,-4));
+  closeSheets();renderReview();
+});
 function saveReview(wantPass){
   if(!accepted||!flat)return;
   const review=renderReview(),pass=review.status==='PASS';
@@ -608,8 +729,7 @@ function assign(key,value){
 let boxStage=0;
 function boxForm(p){
  const html=[['Outside X','outsideX'],['Outside Y','outsideY'],['Outside height','height'],['Thickness','t'],['Inside radius','r']].map(([label,key])=>'<label>'+label+field(label,key,p[key])+'</label>').join('');
- $('dims').innerHTML='<div class="fields">'+html+'<label>All four bends<input aria-label="Bend angles" readonly value="90° up"></label></div>'+
-   '<p class="bendtext">Open corners • Equal walls • Dimensions in inches</p>';
+ $('dims').innerHTML='<div class="fields">'+html+'<label>All four bends<input aria-label="Bend angles" readonly value="90° up"></label></div>';
 }
 function showBoxStage(i){
  boxStage=i;
@@ -618,8 +738,7 @@ function showBoxStage(i){
 function drawBox(f){
  const box=boxStage>0;
  $('legend').hidden=box;
- $('boxHint').hidden=!box;
- if(box)$('boxHint').textContent='Orange shows B'+boxStage+' folded up. Example order only. Motion and tooling clearance are unverified.';
+ $('drawingTitle').textContent=box?'Folded box':'Flat pattern';
  for(let i=0;i<=4;i++)$('view'+i).classList.toggle('active',i===boxStage);
  $('svg').innerHTML=box?foldedBox(f,working.t,boxStage):boxPattern(f);
 }
@@ -705,8 +824,8 @@ function initForm(){
  boxStage=0;
  const isBox=p.kind==='box';
  $('boxViews').hidden=$('boxTable').hidden=!isBox;
- $('boxHint').hidden=true;$('legend').hidden=false;
- $('previewTitle').textContent=isBox?'Box preview':'Flat preview';
+ $('legend').hidden=false;
+ $('drawingTitle').textContent='Flat pattern';
  if(isBox){boxForm(p);return}
  let html='<div class="fields">'+[['Thickness','t'],['Bend length','width'],['Straight web','web']].map(([lbl,key])=>'<label>'+lbl+field(lbl,key,p[key])+'</label>').join('')+'</div>';
  html+='<div class="table clab"><span>ID</span><span>Angle (°)</span><span>Inside R</span><span>Straight leg</span><span>Direction</span></div>';
@@ -716,8 +835,8 @@ function initForm(){
   const id='d'+fields.length; fields.push({label:b.id+' direction',id,key:key+'dir',base:b.dir,value:b.dir,unit:''});
   html+='<select aria-label="'+b.id+' direction" id="'+id+'"><option '+(b.dir==='Up'?'selected':'')+'>Up</option><option '+(b.dir==='Down'?'selected':'')+'>Down</option></select></div>';
  });
- html+='<p class="bendtext">Angles are included angles. Straight lengths end at bend tangencies.</p>';
- if(p.holes.length)html+='<details><summary>Web holes ('+p.holes.length+')</summary><p class="tiny">X from the left edge. Y from the B1 tangent toward the web.</p>'+p.holes.map((h,i)=>'<div class="hole"><span>H'+(i+1)+'</span>'+[['X','x'],['Y','y'],['Diameter','r']].map(([lbl,k])=>'<label>'+lbl+field('H'+(i+1)+' '+lbl,'holes.'+i+'.'+k,k==='r'?2*h[k]:h[k])+'</label>').join('')+'</div>').join('')+'</details>';
+
+ if(p.holes.length)html+='<div><h3>Web holes ('+p.holes.length+')</h3><p class="tiny">X from the left edge. Y from the B1 tangent toward the web.</p>'+p.holes.map((h,i)=>'<div class="hole"><span>H'+(i+1)+'</span>'+[['X','x'],['Y','y'],['Diameter','r']].map(([lbl,k])=>'<label>'+lbl+field('H'+(i+1)+' '+lbl,'holes.'+i+'.'+k,k==='r'?2*h[k]:h[k])+'</label>').join('')+'</div>').join('')+'</div>';
  $('dims').innerHTML=html;
  $('dims').querySelectorAll('button').forEach(btn=>btn.onclick=()=>$('d'+btn.dataset.angle).focus());
 }
@@ -771,38 +890,81 @@ function update(){
   if(!(working.baseX>0&&working.baseY>0&&working.bends[0].leg>0))valid=false;
  }
  if(working.holes.some((h,i)=>h.r>=Math.min(h.x,h.y,working.web-h.y,working.width-h.x)||working.holes.slice(0,i).some(o=>Math.hypot(o.x-h.x,o.y-h.y)<=o.r+h.r)))valid=false;
+ if(!manualNominal&&positive(working.t))$('nominal').value=String(Number(working.t.toPrecision(10)));
  $('changes').textContent=changed.length?changed.map(d=>d.label+'  '+(typeof d.original==='number'?fmt(d.original,5):d.original)+' → '+d.edited).join('   ·   '):'';
- $('state').textContent=accepted?'Dimensions accepted':changed.length?'Edited dimensions':'From STEP';
- $('state').classList.toggle('edit',!accepted&&changed.length>0);
- $('accept').textContent=accepted?'Accepted ✓':changed.length?'Accept revised dimensions':'Accept all dimensions';
- $('accept').disabled=!valid||accepted;$('save').hidden=!accepted;
- $('msg').classList.toggle('accepted',accepted);
- $('msg').textContent=!valid?(working.kind==='box'?'Check the inputs. Each wall and both straight base lengths must be positive. K must be between 0 and 1.':'Check the dimensions, hole clearance and K-factor before accepting.'):accepted?'Geometry accepted. Review the loads below. A draft retains geometry and all outstanding checks.':'Preview only. The K-factor is illustrative. Acceptance covers geometry only.';
- if(!valid){flat=null;$('boxTable').textContent='';$('boxHint').hidden=true;$('legend').hidden=true;$('span').textContent='Check inputs';$('svg').textContent='Flat preview paused';$('offsets').textContent='';renderReview();return}
+ $('accept').textContent=changed.length?'Accept revised dimensions':'Accept dimensions';
+ $('accept').disabled=!valid||accepted;
+ $('msg').hidden=valid;
+ $('msg').textContent=valid?'':working.kind==='box'?'Check the wall height, base lengths and K-factor.':'Check the dimensions, hole clearance and K-factor.';
+ if(!valid){flat=null;$('boxTable').textContent='';$('legend').hidden=true;$('span').textContent='Check inputs';$('svg').textContent='';$('offsets').textContent='';renderReview();return}
  flat=develop(working,$('k').valueAsNumber);$('legend').hidden=false;draw(flat);
  $('span').textContent=(flat.kind==='box'?'Flat · ':'')+fmt(flat.width)+' × '+fmt(flat.depth)+' in';
  $('offsets').textContent=flat.kind==='box'?'Per wall • Bend allowance '+fmt(flat.bends[0].ba,5)+' in · Edge to centerline '+fmt(flat.bends[0].d,5)+' in · Square corner removal '+fmt(flat.arm,5)+' in per side.':'Edge to bend centerline   •   '+flat.bends.map(b=>b.id+'   '+fmt(b.d)+' in').join('     /     ');renderReview();
 }
-function loadPart(raw,filename,example){
- try{
-   const p=readPart(raw);initial=p;stepFilename=filename;demo=example||raw.replace(/\r/g,'').trim()===boxText.trim();accepted=false;
-   $('errors').hidden=true;
-   $('title').textContent=filename;
-   $('info').textContent=(demo?'Example part   ·   ':'')+p.bends.length+' bend'+(p.bends.length===1?'':'s')+'   ·   '+p.holes.length+' web hole'+(p.holes.length===1?'':'s')+'   ·   STEP in '+p.sourceUnit+'   ·   Display in inches';
-   resetMotionInputs();clearMotion();$('material').value='';$('k').value='0.400';initForm();resetLoads();update()
- }catch(err){$('errors').hidden=false;$('errors').textContent=filename+' could not be loaded. '+(err instanceof TypeError?'Unsupported STEP topology.':err.message)+' The previous model remains open.'}
+let fileRequest=0;
+function clearPart(){
+ ++fileRequest;
+ clearMotion();
+ initial=working=flat=stepFilename=acceptTime=null;
+ accepted=demo=manualNominal=false;
+ fields.length=0;changed=[];manualTons.clear();
+ for(const id of ['dims','loadCards','toolList','svg','mSvg','mMatrix','mOrder','mFingersTable','mFingersNow','mMove','mFind','mOptions','boxTable'])$(id).innerHTML='';
+ $('title').textContent=$('info').textContent=$('errors').textContent='';
+ $('errors').hidden=$('load').hidden=$('workspace').hidden=true;
+ $('empty').hidden=false;
+ $('pick').value='';
+}
+function loadError(message){
+ $('errors').hidden=false;
+ $('errors').textContent=message;
+}
+function loadPart(raw,filename,example=false){
+ ++fileRequest;
+ let p;
+ try{p=readPart(raw)}
+ catch(err){loadError(filename+' could not be loaded. '+(err instanceof TypeError?'Unsupported STEP topology.':err.message));return}
+ clearPart();
+ initial=p;stepFilename=filename;
+ const normalized=raw.replace(/\r/g,'').trim();
+ demo=example||[boxText,crsText,sampleText].some(data=>normalized===data.trim());
+ $('title').textContent=filename;
+ $('info').textContent=p.bends.length+' bend'+(p.bends.length===1?'':'s')+(p.holes.length?' · '+p.holes.length+' holes':'')+' · Inches';
+ $('demoFile').hidden=!example;
+ $('demoFile').onclick=example?()=>download(filename,raw,'model/step'):null;
+ $('chart').open=false;
+ loadStock(raw);
+ $('k').value=example&&raw!==crsText?'0.400':'0.410';
+ initForm();resetMotionInputs();resetLoads();update();
+ $('empty').hidden=true;
+ $('load').hidden=$('workspace').hidden=false;
+ globalThis.scrollTo?.(0,0);
+}
+async function openFile(file){
+ if(!file)return;
+ const request=++fileRequest;
+ if(!/\.(step|stp)$/i.test(file.name))return loadError('Choose a .step or .stp file.');
+ if(file.size>=12e6)return loadError('Choose a STEP file smaller than 12 MB.');
+ let text;
+ try{text=await file.text()}catch{
+   if(request===fileRequest)loadError('Could not read '+file.name+'.');
+   return;
+ }
+ if(request===fileRequest)loadPart(text,file.name);
 }
 function download(fname,text,mime){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=fname;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-$('load').onclick=()=>$('pick').click();
-$('pick').onchange=async e=>{let file=e.target.files[0];if(!file)return;e.target.value='';if(file.size>=12e6){$('errors').hidden=false;$('errors').textContent='Use a file below 12 MB. The previous model remains open.';return}loadPart(await file.text(),file.name,false)};
+$('browse').onclick=$('load').onclick=()=>{$('pick').click()};
+$('pick').onchange=e=>{const file=e.target.files[0];e.target.value='';openFile(file)};
+$('closePart').onclick=clearPart;
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('dragging')};
+$('drop').ondragleave=()=>$('drop').classList.remove('dragging');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('dragging');openFile(e.dataTransfer.files[0])};
 for(let i=0;i<=4;i++)$('view'+i).onclick=()=>showBoxStage(i);
 $('box').onclick=()=>loadPart(boxText,'BOX-01.step',true);
 $('sample').onclick=()=>loadPart(sampleText,'DEMO-01_A.step',true);
-$('demoFile').onclick=()=>stepFilename==='BOX-01_CRS120.step'&&demo?download('BOX-01_CRS120.step',crsText,'model/step'):initial.kind==='box'?download('BOX-01.step',boxText,'model/step'):download('DEMO-01_A.step',sampleText,'model/step');
-$('reset').onclick=()=>{invalidateMotion();accepted=false;initForm();invalidateLoads();update()};
-for(let el of [$('dims'),$('material'),$('k')])el.addEventListener('input',()=>{invalidateMotion();accepted=false;invalidateLoads();update()});
+$('reset').onclick=()=>{invalidateMotion();accepted=false;initForm();manualTons.clear();update()};
+for(let el of [$('dims'),$('material'),$('k')])el.addEventListener('input',()=>{invalidateMotion();accepted=false;manualTons.clear();update()});
 $('accept').onclick=()=>{if(!flat)return;acceptTime=new Date().toISOString();accepted=true;update()};
 $('save').onclick=()=>saveReview(false);
 $('passed').onclick=()=>saveReview(true);
@@ -1005,18 +1167,23 @@ const Motion=(()=>{
    }
    return o.reverse?lines.map(([z,y,u])=>[z,-u,-y]):lines;
  }
+ function station(punch,die,dieHeight){
+   const [H,A]=punchSpec[punch];
+   const D=dieProfiles[die].holder?(dieHeight??60/25.4):die==='D2'?3.004:1.862;
+   return {H,A,D,maxGap:7.480315-H-D};
+ }
  function context(p,f,setups,opts,i,done){
    const o=inputs(opts),b=f.bends[i],box=p.kind==='box',s=setups[i],d=known(dieProfiles,s?.die);
-   if(!b||!d||!known(punchSpec,s.punch))throw Error('Choose a punch and die for every move in Tonnage review.');
+   if(!b||!d||!known(punchSpec,s.punch))throw Error('Choose a punch and die for every bend in Tooling & tonnage.');
    if(s.position!=='center')throw Error('Select centered loads for the motion model. Offset installations need their own location.');
    const L=box?b.engagedLength:p.width,W=box?(i<2?f.baseY:f.baseX):p.web;
    const stops=fingerTargets(o,b.id);
    o.projection=stops.projection;
    const punch=span(s.punch,L,o.trial),die=span(d.holder?'D1':s.die,L),holder=d.holder&&die?span('H1',die.total):null;
    if(!punch||!die||d.holder&&!holder)throw Error(b.id+' requires more continuous tool length than the selected inventory provides.');
-   const [H,A]=punchSpec[s.punch],V=s.die==='D5'?o.opening:d.v;
-   const D=d.holder?(o.dieHeight??60/25.4):s.die==='D2'?3.004:1.862,da=d.holder?85:s.die==='D2'?35:30;
-   const maxGap=7.480315-H-D,jog=p.t+o.start,open=o.extra===null?maxGap:jog+o.extra;
+   const {H,A,D,maxGap}=station(s.punch,s.die,o.dieHeight);
+   const V=s.die==='D5'?o.opening:d.v,da=d.holder?85:s.die==='D2'?35:30;
+   const jog=p.t+o.start,open=o.extra===null?maxGap:jog+o.extra;
    const turn=180-b.angle,peak=turn+o.spring;
    if(peak>=179.9||turn<.001||b.ba/(peak*rad)-(b.ba/(turn*rad)-b.r)<=0)
      throw Error(b.id+' has a collapsed or unsupported overbend. Check its angle, radius and recovery.');
@@ -1484,7 +1651,7 @@ const Motion=(()=>{
    }
    throw Error((reason||'No setup fits.')+' No changes applied.');
  }
- return {planFingers,optimizeFingers,sharedSetup,fingerPlan,transfer,resizeStudy,contactInterval,inputs,contour,context,span,analyze,pose,prism,rect,separation,translatedSweep,phases,punchSpec,defaultInputs};
+ return {station,planFingers,optimizeFingers,sharedSetup,fingerPlan,transfer,resizeStudy,contactInterval,inputs,contour,context,span,analyze,pose,prism,rect,separation,translatedSweep,phases,punchSpec,defaultInputs};
 })();
 
 
@@ -1606,6 +1773,7 @@ $('mDimCompare').onclick=()=>{
  }catch(e){$('mCompareText').textContent=e.message}
 };
 for(const id of ['mDimAxis','mDimValue'])$(id).addEventListener('input',()=>{
+ if(id==='mDimAxis')$('mDimValue').value=fmt(working[$('mDimAxis').value],4);
  if(currentStudy)currentStudy.comparison=null;displayComparison();
 });
 
@@ -1617,7 +1785,7 @@ function manualText(plan){
  const word=(x,axis)=>axis+' '+fingerNum(Math.abs(x),6)+' in '+(x>0?'right':'left');
  const details=[delta.left?word(delta.left,'L'):'',delta.right?word(delta.right,'R'):'',
    delta.projection?'Both E '+fingerSigned(delta.projection)+' in':''].filter(Boolean);
- const label=a.action==='SET BOTH'?'INITIAL SET':a.action;
+ const label=a.action==='SET BOTH'?'INITIAL SET':a.action==='HOLD'?'Check spacing':a.action;
  return {label,details:details.join(' · ')||(!plan.from?'Set both centers and projection E':'No manual relocation')};
 }
 function axisText(plan){
@@ -1625,11 +1793,11 @@ function axisText(plan){
  return a.action+' · X '+fmt(a.x,5)+' / R 0.000'+(a.deltaX?' · ΔX '+fingerSigned(a.deltaX):'')+(a.zero?' · '+a.zero:'');
 }
 function fingerStatus(plan){
- if(plan.status==='BLOCKED')return 'HOLD · '+plan.issues.join('. ');
+ if(plan.status==='BLOCKED')return plan.issues.join('. ');
  if(plan.manual.verifyAfterInvalid)return 'Re-establish positions after invalid prior setup.';
  if(plan.events.length)return 'Review finger contact during forming.';
  if(plan.status==='REVIEW')return 'Edge margin below review buffer.';
- return 'Modeled positions only.';
+ return '';
 }
 function stopSketch(plan){
  const a=plan.manual,half=plan.width/2;
@@ -1679,7 +1847,7 @@ $('fingerSeek').onclick=()=>{
    const gauge=r.moves.some(m=>m.fingers.events.length);
    $('fingerSummary').textContent='Current · '+shiftCount(s.before)+'   /   '+(unchanged?'Already at minimum':'Proposed')+
      ' · '+shiftCount(s.relocations)+'   /   '+proposed+'   /   '+s.ordersCompared+' order'+(s.ordersCompared===1?'':'s')+' checked. '+
-     (r.blocked?'BLOCKED · Finger plan only. Other conflicts or limits remain. ':'Review only. ')+
+     (r.blocked?'Other conflicts remain. ':'')+
      (gauge?'Forming contact with fixed fingers remains flagged. ':'')+
      (s.allowEdits&&plan.report!==report?'Applying replaces per-bend entries.':'');
    $('fingerPreview').innerHTML='<table><thead><tr><th>Before</th><th>Manual action</th><th>Left center</th><th>Right center</th><th>E, both</th></tr></thead><tbody>'+
@@ -1690,7 +1858,7 @@ $('fingerSeek').onclick=()=>{
    fingerProposal=plan;
    $('fingerApply').textContent=unchanged?'Record result in study':'Use in study';
    $('fingerApply').hidden=false;
- }catch(e){$('fingerSummary').textContent='HOLD · '+e.message}
+ }catch(e){$('fingerSummary').textContent=e.message}
 };
 $('fingerApply').onclick=()=>{
  if(!fingerProposal||!selection||selection.r.key!==fingerProposal.summary.sourceOrder)return;
@@ -1698,7 +1866,7 @@ $('fingerApply').onclick=()=>{
  const comparison=currentStudy.comparison;
  const identical=currentStudy.report===report;
  clearMotion();clearFingerOverrides();
- $('mHalf').value=String(o.half);$('mProjection').value=String(o.projection);
+ $('mHalf').value=String(o.half);$('mProjection').value=String(o.projection);syncFingers();
  for(const [id,row] of Object.entries(o.fingers??{}))for(const [key,x] of Object.entries(row))
    $('finger'+id+key).value=String(x);
  displayStudy(report,setups,summary);
@@ -1710,7 +1878,7 @@ $('fingerApply').onclick=()=>{
 function fingerSchedule(r,selected){
  const n=r.moves.some(m=>m.fingers.status==='BLOCKED')?null:r.relocations;
  const optimized=currentStudy.optimization?.order===r.key;
- $('fingerCount').textContent=(optimized?'Search applied · ':'')+(n===null?'HOLD · Check finger setup':shiftCount(n));
+ $('fingerCount').textContent=(optimized?'Search applied · ':'')+(n===null?'Check finger setup':shiftCount(n));
  $('mFingersNow').innerHTML=fingerBanner(r.moves[selected].fingers);
  $('mFingersTable').innerHTML='<table><thead><tr><th>Before insertion</th><th>Manual fingers</th><th>Centers L / R</th><th>Both E</th><th>Powered backgauge</th></tr></thead><tbody>'+
   r.moves.map((m,i)=>{
@@ -1727,61 +1895,95 @@ function readFingerOverrides(){
    for(const k of ['left','right','projection']){
      const el=$('finger'+b.id+k);
      if(el.validity.badInput)throw Error('Check '+b.id+' finger '+k+'.');
-     if(el.value!=='')row[k]=el.valueAsNumber;
+     if(el.value!==''&&el.value!==el.defaultValue)row[k]=el.valueAsNumber;
    }
    if(Object.keys(row).length)rows[b.id]=row;
  }
  return rows;
 }
-function clearFingerOverrides(){
- for(let i=1;i<=4;i++){
-   $('fingerRow'+i).hidden=i>initial.bends.length;
-   for(const k of ['left','right','projection'])$('fingerB'+i+k).value='';
+function syncFingers(reset=false){
+ const half=$('mHalf').valueAsNumber,projection=$('mProjection').valueAsNumber;
+ for(const b of initial.bends){
+   for(const [key,value] of Object.entries({left:-half,right:half,projection})){
+     const input=$('finger'+b.id+key);
+     if(!Number.isFinite(value))continue;
+     const inherit=reset||input.value===input.defaultValue||input.value==='';
+     input.defaultValue=String(value);
+     if(inherit)input.value=input.defaultValue;
+   }
  }
+}
+function clearFingerOverrides(){
+ for(let i=1;i<=4;i++)$('fingerRow'+i).hidden=i>initial.bends.length;
+ syncFingers(true);
  $('fingerFitNote').textContent='';
 }
+$('fingerInputs').addEventListener('focusout',e=>{
+ if(e.target.id.startsWith('fingerB')&&e.target.value==='')syncFingers();
+});
 $('mFingersTable').addEventListener('click',e=>{
  const n=e.target.dataset.finger;if(n!==undefined&&selection)focusMotion(+n,-1);
 });
 $('fingerFit').onclick=()=>{
  try{
   const best=Motion.sharedSetup(working,flat,$('mHalf').valueAsNumber,$('mProjection').valueAsNumber,$('mBuffer').valueAsNumber);
-  clearFingerOverrides();$('mHalf').value=String(best.half);$('mProjection').value=String(best.projection);
-  invalidateMotion();$('fingerFitNote').textContent='Shared candidate · ±'+fingerNum(best.half,6)+' in, E '+fingerNum(best.projection,6)+' in. Check all orders to review contact.';
+  $('mHalf').value=String(best.half);$('mProjection').value=String(best.projection);clearFingerOverrides();
+  invalidateMotion();
  }catch(e){$('fingerFitNote').textContent=e.message}
 };
-const mFields={start:'mStart',extra:'mExtra',spring:'mSpring',lift:'mLift',buffer:'mBuffer',half:'mHalf',projection:'mProjection',dieHeight:'mHeight',trial:'mTrial'};
+const mFields={start:'mStart',spring:'mSpring',lift:'mLift',buffer:'mBuffer',half:'mHalf',projection:'mProjection'};
+const customMotion=new Set();
 function resetMotionInputs(){
+ customMotion.clear();
  $('fingerAll').checked=false;$('fingerUnlock').checked=false;
+ for(const [key,id] of Object.entries(mFields))$(id).value=String(Motion.defaultInputs[key]);
+ $('mV').value='1.024';$('mReverse').value='0';$('mStep').value='2';$('mView').value='iso';
+ $('mTrial').value='0';$('mHeight').value=fmt(60/25.4,6);
  clearFingerOverrides();
- for(const [key,id] of Object.entries(mFields))$(id).value=String(Motion.defaultInputs[key]??'');
- $('mV').value='1.024';$('mReverse').value='0';$('mStep').value='2';$('mProfile').value='';$('mView').value='iso';
+}
+function refreshMotionDefaults(setups){
+ const punches=new Set(setups.map(s=>s.punch));
+ $('heightField').hidden=!setups.some(s=>dieProfiles[s.die].holder);
+ $('trialField').hidden=!punches.has('P2');
+ $('profileField').hidden=punches.size!==1;
+ if($('trialField').hidden)$('mTrial').value='0';
+ if($('heightField').hidden)customMotion.delete('mHeight');
+ if(!customMotion.has('mHeight'))$('mHeight').value=fmt(60/25.4,6);
+ $('heightLabel').textContent=customMotion.has('mHeight')?'D1 + H1 height':'D1 body only (in)';
+ if(!customMotion.has('mExtra')){
+   const height=customMotion.has('mHeight')?$('mHeight').valueAsNumber:null;
+   const retracts=setups.map(s=>Motion.station(s.punch,s.die,height).maxGap-working.t-$('mStart').valueAsNumber);
+   const min=Math.min(...retracts);
+   $('mExtra').value=Number.isFinite(min)?fmt(Math.max(0,min),6):'';
+   $('extraLabel').textContent=new Set(retracts).size>1?'Auto retract (min)':'Auto retract';
+ }else $('extraLabel').textContent='Extra retract';
+ if(!customMotion.has('mProfile')){
+   $('mProfile').value=punches.size===1?Motion.contour(setups[0].punch,Motion.defaultInputs)
+     .map(row=>row.map(n=>Number(fmt(n,6))).join(' ')).join('\n'):'';
+ }
 }
 function motionParams(){
  const out={};
- for(const [key,id] of Object.entries(mFields)){
-   const el=$(id);
-   out[key]=el.value===''&&!el.validity.badInput?null:el.valueAsNumber;
- }
- return Motion.inputs({...out,fingers:readFingerOverrides(),opening:+$('mV').value,reverse:$('mReverse').value==='1',profile:$('mProfile').value});
+ for(const [key,id] of Object.entries(mFields))out[key]=$(id).valueAsNumber;
+ out.extra=customMotion.has('mExtra')?$('mExtra').valueAsNumber:null;
+ out.dieHeight=customMotion.has('mHeight')?$('mHeight').valueAsNumber:null;
+ out.trial=Number($('mTrial').value)===0?null:$('mTrial').valueAsNumber;
+ out.profile=customMotion.has('mProfile')?$('mProfile').value:'';
+ return Motion.inputs({...out,fingers:readFingerOverrides(),opening:+$('mV').value,reverse:$('mReverse').value==='1'});
 }
-function clearMotion(msg){
- stopReplay();
+function clearMotion(msg=''){
+ stopReplay();replayPointer=null;orbit=[.56,.39];
  dismissFingers();
  currentStudy=null;selection=null;closeSheets();
- $('mResult').hidden=true;$('mInfo').textContent='Screen the part against the brake, installed tooling and fingers.';
- $('mNote').textContent=msg||'Set the tools below or use the P2 + D5 shortcut. Motion checks run independently of tonnage approval.';
- badge('mBadge','READY');
+ $('mResult').hidden=true;
+ $('mNote').textContent=msg;$('mNote').hidden=!msg;
 }
 function useCommonTools(){
  for(const {id} of initial.bends){
-   for(const [suffix,value] of [['punch','P2'],['die','D5'],['position','center']]) {
-     const el=$(id+suffix);
-     if(el.value!==value){
-       el.value=value;
-       if(suffix!=='position')$(id+suffix+'Rate').value='';
-       $(id+'tons').value='';$(id+'verified').checked=false;$(id+'source').value='';$(id+'holder').value='';
-     }
+   if($(id+'punch').value!=='P2'||$(id+'die').value!=='D5'||$(id+'position').value!=='center'){
+     manualTons.delete(id);
+     if($(id+'punch').value!=='P2')customMotion.delete('mProfile');
+     $(id+'punch').value='P2';$(id+'die').value='D5';$(id+'position').value='center';
    }
  }
  renderReview();runMotion();
@@ -1793,20 +1995,19 @@ function runMotion(){
    const setups=working.bends.map(({id})=>setupValues(id));
    const report=Motion.analyze(working,flat,setups,motionParams(),+$('mStep').value);
    displayStudy(report,setups);
- }catch(e){clearMotion(e.message);badge('mBadge','HOLD')}
+ }catch(e){clearMotion(e.message)}
 }
 function displayStudy(report,setups,optimization=null){
    $('mDimensions').hidden=working.kind!=='box';
-   $('mDimAxis').value='outsideY';$('mDimValue').value='';$('mCompareText').textContent='';
+   $('mDimAxis').value='outsideY';$('mDimValue').value=working.kind==='box'?fmt(working.outsideY,4):'';$('mCompareText').textContent='';
    currentStudy={report,setups,optimization};
    const rows=report.results,n=rows.filter(r=>r.blocked).length;
-   $('mOrder').innerHTML=rows.map(r=>'<option value="'+r.key+'">'+r.order.map(i=>'B'+(i+1)).join(' → ')+'   ·   '+r.state+'</option>').join('');
+   $('mOrder').innerHTML=rows.map(r=>'<option value="'+r.key+'">'+r.order.map(i=>'B'+(i+1)).join(' → ')+(r.blocked?' · '+r.blocked+' blocked':'')+'</option>').join('');
    $('mOrder').value=optimization?.order??rows[0].key;
    const trial=report.params.trial;
-   $('mInfo').textContent=(trial===null?'Owned tooling':'Hypothetical P2 + '+fmt(trial)+' in')+'   ·   '+report.uniqueMoves+' distinct moves   ·   '+report.stepDeg+'° samples';
-   $('mCounts').textContent=n+' of '+rows.length+' orders blocked by interference or limits. '+(rows.length-n)+' remain for review.';
+   $('mCounts').textContent=n+' of '+rows.length+' orders blocked'+(trial===null?'':' · Extra P2 '+fmt(trial)+' in');
    $('mToggle').hidden=!setups.some(s=>s.punch==='P2');
-   $('mToggle').textContent=trial===null?'Compare with an extra 5.500 in P2 section (hypothetical)':'Return to owned tooling';
+   $('mToggle').textContent=trial===null?'Try an extra 5.500 in P2 section':'Return to owned tooling';
    $('mResult').hidden=false;
    chooseOrder();
 }
@@ -1827,10 +2028,6 @@ function focusMotion(row,col,playing=false){
  fingerSchedule(r,row);
  displayComparison();
  const trial=report.params.trial!==null;
- badge('mBadge',r.state==='BLOCKED'?'BLOCKED':'REVIEW');
- $('mNote').textContent=(trial?'Trial only. This P2 section is outside inventory. ':'')+
-   (r.blocked?r.blocked+' of '+r.moves.length+' moves blocked in this order. ':'No other interference or limit violation flagged. Check gauge contact and margins. ')+
-   'Select a phase to inspect it. Tool profiles and paths are provisional. No production release.';
  $('mMatrix').innerHTML=['Move',...Motion.phases,'Outside turn'].map(s=>'<span>'+s+'</span>').join('')+
  r.moves.map((m,i)=>'<span class="mLabel">'+(i+1)+'  /  '+m.id+(m.constraints.length?' • LIMIT':'')+'</span>'+
    m.checks.map((z,j)=>'<button type="button" class="'+z.state+(row===i&&col===j?' active':'')+'" data-move="'+i+'" data-phase="'+j+'" aria-pressed="'+(row===i&&col===j)+'" aria-label="'+m.id+' '+z.phase+' '+z.state+'">'+(z.state==='SAMPLED'?'No hit':z.state==='CONTACT'?'Gauge':z.state==='HIT'?'Hit':'Near')+'</button>').join('')+
@@ -1854,15 +2051,14 @@ function focusMotion(row,col,playing=false){
    ['Lower stop X / R',fmt(tt.contactX,5)+' / 0.000 in'],
    ['Finger edge margins L / R',move.fingers.contactMargins.map(x=>fmt(x)).join(' / ')+' in'],
    ['Turn before insertion',(move.flip?'Flip • ':'')+move.clockwise+'° CW'],
-   ['Feed / withdrawal',fmt(move.feed)+' / '+fmt(move.withdrawal)+' in']
+   ['Feed / withdrawal',fmt(move.feed)+' / '+fmt(move.withdrawal)+' in'],
+   ['Outside turn · park / radius',fmt(move.park)+' / '+fmt(move.turnRadius)+' in']
  ];
  $('mMove').innerHTML='<dl>'+lines.map(([l,v])=>'<dt>'+l+'</dt><dd>'+v+'</dd>').join('')+'</dl>'+
-   '<p class="tiny">Web center parks '+fmt(move.park)+' in toward the operator for the outside turn. Allow free space for a '+fmt(move.turnRadius)+' in radius.</p>'+
    [...move.constraints,...move.warnings].map(s=>'<p class="tiny red">'+s+'.</p>').join('');
  const m=move.sideMargins;
  $('mOptions').innerHTML='<b>'+move.id+' &nbsp; / &nbsp; Punch ends</b> &nbsp; '+
-  (m.length?m.map(x=>x.wall+' on '+x.end+' &nbsp; '+fmt(Math.abs(x.margin))+' in '+(x.margin<0?'projected overlap':'projected gap')).join(' &nbsp; · &nbsp; '):'No adjacent wall has been formed.')+
-  '<br>Load review remains separate. Gauge contact includes the sheet edge rolling against a fixed finger. The colored model shows the selected instant.';
+  (m.length?m.map(x=>x.wall+' on '+x.end+' &nbsp; '+fmt(Math.abs(x.margin))+' in '+(x.margin<0?'projected overlap':'projected gap')).join(' &nbsp; · &nbsp; '):'No adjacent wall has been formed.');
  $('mPrev').disabled=!row&&col===-1;$('mNext').disabled=row===r.moves.length-1&&col===4;
  showPose(hit?.at);
 }
@@ -1891,7 +2087,7 @@ $('mTools').onclick=useCommonTools;
 $('mToggle').onclick=()=>{
  if(!selection)return;
  const {r,row,col}=selection;
- $('mTrial').value=currentStudy.report.params.trial===null?'5.500':'';
+ $('mTrial').value=currentStudy.report.params.trial===null?'5.500':'0';
  runMotion();
  if(currentStudy){$('mOrder').value=r.key;focusMotion(row,col)}
 };
@@ -1915,21 +2111,39 @@ for(const [id,d] of [['mPrev',-1],['mNext',1]])$(id).onclick=()=>{
  const n=selection.row*6+selection.col+1+d;
  if(n>=0&&n<selection.r.moves.length*6)focusMotion(Math.floor(n/6),n%6-1);
 };
-function invalidateMotion(){if(currentStudy)clearMotion('Inputs changed. Check all orders again to refresh the study.')}
+function invalidateMotion(){clearMotion()}
 function openingChanged(){
- for(const {id} of initial.bends)if($(id+'die').value==='D5'){
-   $(id+'tons').value='';$(id+'verified').checked=false;
-   $(id+'dieRate').value='';$(id+'source').value='';
+ resetRating('D5');
+ for(const {id} of initial.bends){
+   const die=$(id+'die'),selected=die.value;
+   if(selected==='D5')manualTons.delete(id);
+   die.innerHTML=options({...dieProfiles,D5:{...dieProfiles.D5,v:+$('mV').value}});
+   die.value=selected;
  }
- renderReview();
 }
-$('mControls').addEventListener('input',e=>{$('fingerFitNote').textContent='';invalidateMotion();if(e.target.id==='mV')openingChanged()});
-$('mReset').onclick=()=>{const prev=$('mV').value;resetMotionInputs();invalidateMotion();if(prev!=='1.024')openingChanged()};
+$('mControls').addEventListener('input',e=>{
+ const {id}=e.target;
+ $('fingerFitNote').textContent='';invalidateMotion();
+ if(id==='mHalf'||id==='mProjection')syncFingers();
+ if(['mProfile','mHeight','mExtra'].includes(id))customMotion.add(id);
+ if(id==='mV')openingChanged();
+ renderReview();
+});
+$('mControls').addEventListener('focusout',e=>{
+ const {id,value,validity}=e.target;
+ if(value!==''||validity?.badInput)return;
+ if(id==='mTrial')$('mTrial').value='0';
+ if(customMotion.delete(id))renderReview();
+});
+$('mReset').onclick=()=>{
+ const prev=$('mV').value;resetMotionInputs();invalidateMotion();
+ if(prev!=='1.024')openingChanged();
+ renderReview();
+};
 $('crs').onclick=()=>{
  loadPart(crsText,'BOX-01_CRS120.step',true);
  if(!$('errors').hidden)return;
- $('k').value='0.410';$('material').value='CRS · A1008 estimate only';$('family').value='mild';$('nominal').value='0.120';
- update();useCommonTools();$('motion').scrollIntoView?.({block:'start'});
+ runMotion();
 };
 
 // Printable per-move sheets are generated from the selected sequence.
@@ -1944,7 +2158,7 @@ function makeSheets(){
  const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const o=report.params,trial=o.trial!==null;
  const short=name=>name.length<44?name:name.slice(0,40)+'…';
- const name=escape(short(stepFilename)),grade=escape(short($('material').value.trim()||'OPEN'));
+ const name=escape(short(stepFilename)),grade=escape(short($('material').value.trim()||familyNames[$('family').value]));
  $('mPages').innerHTML=r.moves.map((move,n)=>{
    const a=move.setup,ctx=Motion.context(working,flat,setups,o,move.index,move.priorMask),b=ctx.b;
    const diagram=(ph,time,view,mode,tag)=>motionDiagram(Motion.pose(ctx,ph,time),view,mode,'crop'+n+tag);
@@ -1957,18 +2171,19 @@ function makeSheets(){
      ['Die',a.die+' · '+a.dieSections.join(' + ')+' in · V '+fmt(a.V)],
      ['Holder',a.holderSections.length?'H1 · '+a.holderSections.join(' + ')+' in':'None'],
      ['Material',grade],['Stock / bend width',fmt(working.t,4)+' / '+fmt(ctx.L,4)+' in'],
-     ['Target included angle',fmt(b.angle,2)+'°'],['Angle compensation','OPEN'],
-     ['Start / extra retract','OPEN / OPEN'],['BendControl tons',src.setup.tons??'OPEN'],
-     ['Load review',src.status],['Backgauge / override','Modeled on / off'],
+     ['Target included angle',fmt(b.angle,2)+'°'],['Springback',fmt(o.spring,2)+'°'],
+     ['Start / extra retract',fmt(o.start,4)+' / '+fmt(ctx.open-ctx.jog,4)+' in'],
+     [src.setup.tonnageSource==='estimate'?(b.angle===90?'Estimated tons':'90° estimate (tons)'):'BendControl tons',positive(src.setup.tons)?fmt(src.setup.tons,3):'Unavailable'],
+     ['Line load',positive(src.lineLoad)?fmt(src.lineLoad,3)+' tons/ft':'Unavailable'],
      ['Stop reference','Lower edge · flush'],['X / R model only',fmt(b.d,5)+' / 0.000 in'],
-     ['Jog speed / clamp','OPEN / OPEN'],['Zero reference','X at die center · R at top']
+     ['Zero reference','X at die center · R at top']
    ];
    const checks=move.checks.map(k=>{
      const e=k.worst;
      return '<div><b>'+k.phase+'</b><strong>'+(k.state==='SAMPLED'?'NO HIT':k.state)+'</strong><span>'+(e?e.part+' × '+e.obstacle+' · '+fmt(-e.axisGap,4)+' in':'')+'</span></div>';
    }).join('');
-   return '<div class="bendPage"><div class="sheetHead"><b>TITAN 25T &nbsp; / &nbsp; '+name+'</b><b>HOLD &nbsp; / &nbsp; DO NOT CUT, PROGRAM OR RUN</b></div>'+
-    '<div class="sheetName">'+code+' &nbsp; / &nbsp; '+(b.side||'Flange')+' &nbsp; · &nbsp; '+(move.blocked?'BLOCKED':'REVIEW')+
+   return '<div class="bendPage"><div class="sheetHead"><b>TITAN 25T &nbsp; / &nbsp; '+name+'</b><b>PLANNING ONLY</b></div>'+
+    '<div class="sheetName">'+code+' &nbsp; / &nbsp; '+(b.side||'Flange')+(move.blocked?' &nbsp; · &nbsp; Conflict':'')+
     '<span>'+(trial?'HYPOTHETICAL P2 + '+fmt(o.trial)+' in':'OWNED TOOLING')+' &nbsp; / &nbsp; '+(n+1)+' OF '+r.moves.length+'</span></div>'+
     fingerBanner(move.fingers,true)+
     '<div class="sheetCols"><div><div class="sheetFigs"><figure>Before · gauge the orange flange'+diagram(0,1,'iso','part','a')+'</figure>'+
@@ -1978,9 +2193,9 @@ function makeSheets(){
     '<figure>'+(worst?worst.phase+' · red marks overlap':'Full forming pose')+diagram(worst?move.checks.indexOf(worst):2,worst?.worst.at??1,'iso','risk','d')+'</figure></div>'+
     '<div class="sheetChecks">'+checks+'</div></div>'+
     '<div class="sheetFields"><b>BendControl &nbsp; / &nbsp; planning values</b>'+fields.map(([l,v])=>'<div><span>'+l+'</span><b>'+v+'</b></div>').join('')+'</div></div>'+
-    '<div class="sheetNotes"><b>Study only</b> &nbsp; K '+fmt($('k').valueAsNumber)+' · inside R '+fmt(b.r,5)+' in · springback '+fmt(o.spring,2)+'° · '+report.stepDeg+'° sampling · loads '+loads.status+'. '+
-    escape([...move.constraints,...move.warnings][0]||'Check profiles and motion.')+
-    '<br><b>'+(n+1<r.moves.length?'After removal → '+r.moves[n+1].id+' · '+manualText(r.moves[n+1].fingers).label:'After removal · End of order')+'</b> &nbsp; Provisional geometry. OPEN fields need verification.</div></div>';
+    '<div class="sheetNotes">K '+fmt($('k').valueAsNumber)+' · inside R '+fmt(b.r,5)+' in · springback '+fmt(o.spring,2)+'° · '+report.stepDeg+'° sampling. '+
+    escape([...src.failures,...move.constraints,...move.warnings][0]||'')+
+    '<br><b>'+(n+1<r.moves.length?'After removal → '+r.moves[n+1].id+' · '+manualText(r.moves[n+1].fingers).label:'After removal · End of order')+'</b></div></div>';
  }).join('');
  $('mSheets').hidden=false;$('mSheets').scrollIntoView?.({block:'start'});
 }
@@ -1989,5 +2204,5 @@ $('mClose').onclick=()=>{closeSheets();$('motion').scrollIntoView?.({block:'star
 $('mPrint').onclick=()=>{if(!$('mSheets').hidden)window.print()};
 
 
-$('box').click();
+clearPart();
 </script></body></html>

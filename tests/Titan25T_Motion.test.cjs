@@ -13,7 +13,7 @@ function stub(id,value=''){
     click(){if(!this.disabled)this.onclick()},
     set innerHTML(s){
       this.content=s;
-      if(id==='dims'||id==='loadCards'){
+      if(id==='dims'||id==='loadCards'||id==='toolList'){
         for(const m of s.matchAll(/ id="(\w+)"/g))stub(m[1]);
         for(const m of s.matchAll(/<input [^>]*id="(d\d+)" [^>]*value="([^"]*)"/g))stub(m[1],m[2]);
         for(const m of s.matchAll(/<select [^>]*id="(d\d+)">([\s\S]+?)<\/select>/g))stub(m[1],m[2].includes('selected>Up')?'Up':'Down');
@@ -165,7 +165,7 @@ test('Finger table, overrides, automatic fit, print and export agree and clear o
  assert.equal(pages.split('printFinger').length,5);
  assert.match(pages,/B1 → B2/);assert.match(pages,/After removal → B2 · MOVE LEFT/);
  assert.doesNotMatch(pages,/undefined|NaN|Infinity/);
- get('fingerFit').click();assert.equal(get('fingerB2left').value,'');
+ get('fingerFit').click();assert.equal(+get('fingerB2left').value,-Number(get('mHalf').value));
  assert.equal(api.motionExport(),null);get('sample').click();assert.equal(get('fingerRow3').hidden,true);
 });
 
@@ -272,7 +272,7 @@ test('UI previews changes without mutating the study, invalidates stale proposal
  get('fingerSeek').click();get('fingerApply').click();
  const m=api.motionExport();
  assert.equal(m.fingerOptimization.order,'2134');assert.equal(m.status,'BLOCKED');
- assert.equal(m.relocations,0);assert.equal(get('fingerB2left').value,'');
+ assert.equal(m.relocations,0);assert.equal(+get('fingerB2left').value,-Number(get('mHalf').value));
  get('mPreview').click();
  assert.match(get('mPages').content,/After removal → B1 · KEEP BOTH/);
  get('fingerSeek').click();get('mControls').handlers.input({target:get('mHalf')});

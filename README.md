@@ -2,6 +2,11 @@
 
 Use [titan25t.com](https://titan25t.com) or open
 [Titan25T_Part_Review.html](Titan25T_Part_Review.html) directly in a browser.
+The planner opens empty. Drop in a STEP file, choose one from disk, or
+select an example. The planner fills in editable starting values and uses
+cold-rolled mild steel when the file has no material label. Only **Machine
+limits by stock thickness** expands and collapses.
+
 STEP processing, motion studies and file exports run locally in the browser.
 See [README.txt](README.txt) for the planner instructions and document index.
 

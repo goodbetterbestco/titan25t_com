@@ -14,13 +14,30 @@ Titan25T project documents
 3D CLEARANCE STUDY    /    14 DEC 2026
 
 Titan25T_Part_Review.html
-  Open the standalone file in a browser. Select 0.120″ CRS box to load
+  Choose a STEP file, drop it on the opening screen or pick an example.
+  Close part returns to the empty screen. Files stay on the device.
+  Selecting 0.120″ CRS box loads
   the 8 × 6 × 1.5 in example with K = 0.410 and centered P2 / D5 tooling.
-  This is a job estimate. The permanent material records are unchanged.
+  The original channel and box examples keep their reference K of 0.400.
 
-  To screen another supported STEP, review its dimensions and K-factor.
-  Choose a centered setup for each bend in Tonnage review or use the
-  P2 + D5 shortcut. Choose Check all orders. There are 24 orders for a
+  Submit one solid with analytic planar faces and circular bends, in
+  inches or metric units. Boxes must have four equal-height 90° walls,
+  a common inside radius, full edges, square open corners at the base
+  tangencies and no cutouts. Dimensions are outside dimensions. B1 and
+  B2 follow the longer base edges. B3 and B4 follow the shorter edges.
+  The flat dimensions give the bounds of the cross-shaped outline.
+
+  Angles, channels and Z sections can have one or two parallel full
+  bends and round web holes. For an angle the longer panel is the web.
+  B1 is the original shorter flange. Its inside face defines Face A.
+  Straight lengths exclude arcs. Angles are finished included angles.
+  Hole X starts at the left edge and Y at the B1 web tangent.
+
+  Check formed dimensions, material and K-factor. One K applies to all
+  bends. Accept dimensions records the geometry for the review export.
+  Edits leave the original STEP file unchanged. Under Tooling & tonnage,
+  choose centered tooling or use Apply P2 + D5 to all. Check all orders
+  runs the clearance study. There are 24 orders for a
   box, two for a channel or Z, and one for an angle. The original Flat
   and B1–B4 tabs show fixed reference geometry in nominal order.
 
@@ -40,16 +57,16 @@ Titan25T_Part_Review.html
   two solids. Percentages refer to phase progress. Rotational checks use
   discrete positions and can miss contact between samples.
 
-  Compare a different outside dimension with owned tools runs all orders
-  for a separate box and uses the current K, radius and motion settings.
+  Under Compare box dimensions, Check alternate box runs all orders for
+  a separate box using the current K, radius and motion settings.
   It leaves the original part, selected order and tonnage data unchanged.
   The saved motion study includes the comparison until the inputs change.
 
-  Bend sheets previews the selected sequence with one page per bend.
+  Bend sheets creates one page per bend in the selected sequence.
   Print / Save PDF uses landscape US Letter. Each page shows the incoming
   flange and formed state, its rotation from the previous position, the
-  installed spans, the five phase results and draft BendControl fields.
-  OPEN means there is no verified entry. Save study exports all order
+  installed spans, five phase results and planning values. Estimated
+  tonnage is labeled separately. Save study exports all order
   summaries and the selected order's details without accepting geometry.
   Geometry drafts also retain the current study when available.
 
@@ -69,13 +86,13 @@ BACKGAUGE FINGERS    /    BEFORE EACH INSERTION
   distance and direction describe its travel. MOVE BOTH gives both
   changes. RESET BOTH E changes both projections. Read the powered X
   depth and R height separately, including any datum reminder.
-  HOLD flags a finger setup problem. VERIFY BOTH follows an invalid
+  Check spacing flags a finger setup problem. VERIFY BOTH follows an invalid
   setup. Only the installed positions are modeled. The path taken to
   reposition a finger and access to its lock are outside the study.
 
-  Under Motion inputs and tool profiles, open Finger positions by bend.
-  Enter absolute targets or leave cells blank to use shared defaults.
-  Fit one setup and clear overrides replaces all individual settings
+  Finger positions by bend shows the shared values in every row.
+  Edit any individual target or clear it to resume following the shared
+  value. Fit one setup replaces all individual settings
   with a shared candidate if one fits edge widths, the review buffer,
   the 7/16 in minimum gap and modeled X travel. Run Check all orders
   again to assess contact. Targets stay with their bend ID. Choosing
@@ -84,7 +101,7 @@ BACKGAUGE FINGERS    /    BEFORE EACH INSERTION
 MINIMIZE FINGER SHIFTS
 
   Run Check all orders and select a bend order. Under Finger changes in
-  bend order, choose Minimize finger shifts. The preview compares the
+  bend order, choose Minimize finger shifts. The search compares the
   current and proposed shift counts, order and positions. Use in study
   updates the inputs, replay, sheets and exports. Record result in study
   stores a matching result. Dismiss leaves the study as it was.
@@ -92,7 +109,7 @@ MINIMIZE FINGER SHIFTS
   The search keeps the selected order and any per-bend entries by
   default. Check Compare all bend orders to consider a new sequence.
   Check Allow changes to per-bend entries to let the search replace
-  them. Blank cells are free to vary. The shared settings are preferences.
+  them. Inherited values are free to vary. Shared settings are preferences.
   Change an input and repeat the motion check to start a new search.
 
   One shift means one pause between bends to move either or both
@@ -131,14 +148,27 @@ READING THE RESULTS
   end conflicts and caution counts. Fewer finger relocations break a tie.
   There is no automatic release.
 
-  Choose Motion inputs and tool profiles to change the angular increment,
+  Use Motion inputs to change the angular increment,
   recovery, start gap, additional retract, exit lift, finger projection E,
   lateral centers, installed D1 + H1 height, D5 opening or punch contour.
-  A blank retract models return to the saved STEP pose. No trial value is
-  a suggested controller setting. Changing D5 opening clears affected
+  Auto retract returns to the saved STEP pose. For mixed setups the
+  field shows the smallest automatic retract. Each move uses its own
+  opening until you enter a shared value. Clear the field to restore
+  automatic calculation. Changing the D5 opening clears affected
   force and rating evidence. The imported radius remains a design input.
   The hypothetical P2 section is available once in any single setup and
   can be reused between moves. It never changes the owned inventory.
+
+  The model uses the saved 7.4803 in machine opening and one centered
+  station. Viewer X runs along the bed. BendControl X measures depth.
+  The lower stop is flush at die top and stays fixed during forming.
+  The sheet rotates on the shoulders with a constant neutral arc and
+  exits toward the operator. Turns assume free space in front. Axis
+  gaps measure separation along a test axis. The model fills web holes
+  and simplifies tools, frame and gauge. The punch section is an
+  approximation until edited. D1 shows bare body height until a measured
+  installed D1 + H1 height is supplied. Operators, supports, deflection,
+  other stations and shop obstacles are outside the study.
 
 BOX-01    /    0.120 IN COLD-ROLLED STEEL
 
@@ -246,10 +276,26 @@ documents/Titan25T_Tonnage_Review.pdf
   load. A chart entry alone cannot qualify a setup.
 
 Titan25T_Part_Review.html
-  Open locally. Review the formed STEP dimensions, enter stock details
-  and check each bend against BendControl and documented tool ratings.
-  Tool dimensions use the manufacturer values. Field checks can follow.
-  The reference chart adds no material records.
+  New imports start at K = 0.410. The planner reads simple STEP material
+  designations and descriptive Material labels. The fallback is cold-
+  rolled mild steel (CRS A1008, 60 ksi). Nominal thickness follows model
+  thickness until edited. The class presets, tensile strength and K are
+  editable assumptions for this job. Check them against the stock.
+  Only Machine limits by stock thickness expands and collapses.
+
+  Starting force uses the 90° air-bend estimate from the BOX-01 CRS
+  draft. In inches and short tons it is 575 × thickness² ÷ die opening
+  × (tensile ksi ÷ 60) × engaged length ÷ 12. For other angles it still
+  represents a 90° bend. Enter BendControl tons in the same field.
+  Clear it or choose Use estimate to resume calculation. Relevant part,
+  material and setup changes discard superseded readings.
+
+  Enter a limit and source once for each tool in use. The starting
+  punch limits are Langmuir estimates. Die and holder limits without
+  documented values show Unrated. Estimates cannot qualify a setup.
+  The saved draft retains the per-tool sources and the basis for each
+  load. No entry updates permanent material records or issues commands.
+  https://forum.langmuirsystems.com/t/tooling-information/44189/2
 
   REJECT means an exceeded limit. HOLD means missing evidence or an
   example part. Either blocks a passed export. A draft keeps the reasons.
