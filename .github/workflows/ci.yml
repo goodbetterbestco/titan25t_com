@@ -1,0 +1,78 @@
+name: Titan CI and deployment
+on:
+  push:
+    branches: [titan25t_com_development, titan25t_com_staging, titan25t_com_production]
+  pull_request:
+    branches: [titan25t_com_development, titan25t_com_staging, titan25t_com_production]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: titan-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Test planner and build both Workers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  deploy:
+    needs: check
+    if: >-
+      github.event_name == 'push' && github.repository == 'goodbetterbestco/titan25t_com' &&
+      (github.ref_name == 'titan25t_com_staging' || github.ref_name == 'titan25t_com_production')
+    runs-on: ubuntu-latest
+    env:
+      TARGET: ${{ github.ref_name == 'titan25t_com_staging' && 'staging' || 'production' }}
+    steps:
+      - name: Require the same commit to have passed the previous branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          previous=titan25t_com_development
+          if [[ "$TARGET" == production ]]; then previous=titan25t_com_staging; fi
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/branches/$GITHUB_REF_NAME" --jq .commit.sha)" = "$GITHUB_SHA"
+          runs="$repo/actions/runs?branch=$previous&event=push&head_sha=$GITHUB_SHA"
+          status=$(gh api "$runs" --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")][0].conclusion')
+          if [[ "$status" != success ]]; then
+            echo "::error::$GITHUB_SHA must pass $previous before promotion"
+            exit 1
+          fi
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Deploy custom domain
+        run: npx --no-install wrangler deploy --config wrangler.apex.toml --env "$TARGET" --message "$GITHUB_SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify the live planner and access policy
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ env.TARGET == 'staging' && secrets.CF_ACCESS_CLIENT_ID || '' }}
+          CF_ACCESS_CLIENT_SECRET: ${{ env.TARGET == 'staging' && secrets.CF_ACCESS_CLIENT_SECRET || '' }}
+        run: |
+          for attempt in {1..30}; do
+            if node scripts/smoke.mjs "$TARGET"; then exit 0; fi
+            sleep 10
+          done
+          exit 1

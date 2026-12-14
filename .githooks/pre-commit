@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+# Test the index, even when the working tree has a partially staged change.
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+cd "$snapshot"
+node --test tests/*.test.cjs
+node scripts/build.mjs

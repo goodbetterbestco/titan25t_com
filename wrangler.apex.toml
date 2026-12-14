@@ -1,0 +1,23 @@
+"$schema" = "./node_modules/wrangler/config-schema.json"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# Worker custom domains only. No wildcard routes or public preview aliases.
+[env.staging]
+name = "staging_titan25t_com_apex"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "staging.titan25t.com", custom_domain = true }]
+
+[env.staging.assets]
+directory = "./dist"
+
+[env.production]
+name = "titan25t_com_apex"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "titan25t.com", custom_domain = true }]
+
+[env.production.assets]
+directory = "./dist"
