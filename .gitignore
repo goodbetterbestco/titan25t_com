@@ -1,3 +1,26 @@
 # macOS Finder metadata
 .DS_Store
 ._*
+
+# Windows Explorer metadata
+Thumbs.db
+Desktop.ini
+
+# Local editor settings and backup files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Node dependencies, diagnostics and test coverage
+node_modules/
+npm-debug.log*
+/coverage/
+.nyc_output/
