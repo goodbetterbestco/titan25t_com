@@ -7,8 +7,8 @@ See [README.txt](README.txt) for the planner instructions and document index.
 
 ## Development
 
-Use Node 22.19 or newer, Git and the authenticated GitHub CLI. Work on
-`titan25t_com_development`. The existing `main` branch has no deployment role.
+Use Node 22.19 or newer, Git and the authenticated GitHub CLI. Work on the
+default branch, `titan25t_com_development`.
 
 ```sh
 git switch titan25t_com_development
