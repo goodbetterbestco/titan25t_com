@@ -1,0 +1,49 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Run the real offline sheet. Only the DOM and display clock are simulated.
+const src = fs.readFileSync(path.join(__dirname, '..', 'Titan25T_Part_Review.html'), 'utf8');
+const [markup, script] = src.split('<script>');
+const page = script.split('</script>')[0];
+const elements = new Map();
+function get(id) {
+  assert.ok(elements.has(id), 'Missing element ' + id);
+  return elements.get(id);
+}
+function element(id) {
+  return {
+    id, style: {}, attrs: {}, rows: [],
+    setAttribute(key, value) { this.attrs[key] = String(value); },
+    click() { this.onclick(); },
+    set innerHTML(value) {
+      this.content = value;
+      if (id === 'moves') {
+        this.rows = Array.from(value.matchAll(/data-move="(\d+)"/g), ([, move]) =>
+          Object.assign(element('row'), { dataset: { move }, closest() { return this; } }));
+      }
+    },
+    querySelectorAll(selector) {
+      assert.equal(selector, '.bend');
+      return this.rows;
+    },
+  };
+}
+for (const [, id] of markup.matchAll(/ id="(\w+)"/g)) elements.set(id, element(id));
+const document = { getElementById: get, addEventListener(name, fn) { this[name] = fn; } };
+const pending = new Map();
+let serial = 0;
+function nextFrame(fn) { pending.set(++serial, fn); return serial; }
+function tick(now) {
+  assert.equal(pending.size, 1);
+  const [id, fn] = pending.entries().next().value;
+  pending.delete(id);
+  fn(now);
+}
+const api = new Function('document', 'requestAnimationFrame', 'cancelAnimationFrame', page + `
+  return {Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry,
+          machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory,
+          loadPart, openFile, loadStock, planPart, bendRows, setupChanges, frameAt,
+          poseFor, bendMs, showFrame, get job(){return job}, get elapsed(){return elapsed}};
+`)(document, nextFrame, id => pending.delete(id));
+module.exports = { src, api, get, document, pending, tick };

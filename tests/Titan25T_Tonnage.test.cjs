@@ -1,29 +1,5 @@
-const fs=require('node:fs'), assert=require('node:assert/strict'), path=require('node:path');
-// Run with node --test. Exercise the script from the actual offline review file.
-const file='Titan25T_Part_Review.html';
-const src=fs.readFileSync([path.join(__dirname,'..',file),path.join(__dirname,file)].find(f=>fs.existsSync(f)),'utf8');
-const page=src.split('<script>')[1].split('</script>')[0];
-const map={},get=id=>{assert.ok(map[id],"missing element "+id);return map[id]};
-function stub(id,value=''){
- return map[id]={
-    id,value,hidden:false,disabled:false,checked:false,handlers:{},classList:{toggle(){}},querySelectorAll(){return[]},
-    addEventListener(n,f){this.handlers[n]=f},
-    get validity(){return {valid:this.value!==''&&!(Number(this.value)<0)&&!(id==='k'&&Number(this.value)>1)}},
-    get valueAsNumber(){return this.value===''?NaN:Number(this.value)},
-    click(){if(!this.disabled)this.onclick()},
-    set innerHTML(s){
-      this.content=s;
-      if(id==='dims'||id==='loadCards'||id==='toolList'){
-        for(const m of s.matchAll(/ id="(\w+)"/g))stub(m[1]);
-        for(const m of s.matchAll(/<input [^>]*id="(d\d+)" [^>]*value="([^"]*)"/g))stub(m[1],m[2]);
-        for(const m of s.matchAll(/<select [^>]*id="(d\d+)">([\s\S]+?)<\/select>/g))stub(m[1],m[2].includes('selected>Up')?'Up':'Down');
-      }
-    }
- };
-}
-for(const m of src.split('<script>')[0].matchAll(/ id="(\w+)"/g))stub(m[1]);
-const test=require('node:test');
-const api=new Function('document',page+'\nreturn {Motion,crsText,develop,motionExport,readPart,boxText,machineLimits,capacityRows,evaluateBend,reviewLoads,loadPart,sampleText,renderReview,saveReview,openFile,readFingerOverrides,intercept:fn=>download=fn};')({getElementById:get});
+const assert=require('node:assert/strict'), test=require('node:test');
+const {src,get,api}=require('./bend-sheet.cjs');
 const {machineLimits,capacityRows,evaluateBend,reviewLoads}=api;
 // Synthetic fixtures for the code paths. These are not usable material or tool records.
 const sheet={family:'mild',nominal:.125,t:.120,width:12,grade:'TEST ONLY'};
@@ -118,15 +94,10 @@ test('Every stroke must pass, no summing successive bends or approving the examp
   assert.equal(reviewLoads(sheet,[],[]).status,'HOLD');
   assert.equal(reviewLoads({...sheet,example:true},two,[tool,tool]).status,'HOLD');
 });
-function enter(id,value,parent=id){
-  const target=get(id);
-  target.value=String(value);
-  get(parent).handlers.input({target});
-}
 test('Startup, failed imports and closing leave the planner empty, with one expandable chart',async()=>{
   assert(get('workspace').hidden&&!get('empty').hidden);
   assert.equal(get('title').textContent,'');
-  assert.equal(api.motionExport(),null);
+  assert.equal(api.job,null);
   assert.deepEqual(src.match(/<details[^>]*>/g),['<details id="chart">']);
   await api.openFile({name:'bad.step',text:async()=>''});
   assert(!get('errors').hidden&&get('workspace').hidden);
@@ -136,7 +107,7 @@ test('Startup, failed imports and closing leave the planner empty, with one expa
   assert.equal(get('title').textContent,'BOX-01.step');
   get('closePart').click();
   assert(get('workspace').hidden&&!get('empty').hidden);
-  assert.equal(get('loadCards').content,'');
+  for(const id of ['drawing','moves','setup'])assert.equal(get(id).content,'');
   assert.equal(get('title').textContent,'');
   let finish;
   const late=api.openFile({name:'late.step',text:()=>new Promise(resolve=>{finish=resolve})});
@@ -144,138 +115,72 @@ test('Startup, failed imports and closing leave the planner empty, with one expa
   assert.equal(get('title').textContent,'DEMO-01_A.step');
   get('closePart').click();
 });
-test('A new job starts with CRS, calculated loads, visible inherited finger values and no attestations',async()=>{
+test('STEP import prepares a read-only bend sheet with automatic estimates and no approvals',async()=>{
   await api.openFile({name:'Part.STP',text:async()=>api.crsText});
   assert.equal(get('title').textContent,'Part.STP');
-  assert.equal(get('material').value,'CRS · A1008');
-  assert.equal(get('family').value,'mild');
-  assert.equal(get('k').value,'0.410');
-  assert.equal(get('nominal').value,'0.12');
-  assert.equal(get('tensile').value,'60');
-  assert.doesNotMatch(get('loadCards').content,/checkbox|verified|hold|preview/i);
-  const review=api.renderReview();
-  assert.equal(review.status,'HOLD');
-  for(const r of review.results){
+  const {stock,loads,rows,flat}=api.job;
+  assert.equal(stock.grade,'CRS · A1008');
+  assert.equal(stock.family,'mild');
+  almost(stock.nominal,.120);almost(stock.tensileKsi,60);
+  almost(flat.bends[0].d,1.3823824633);
+  assert.match(get('info').textContent,/CRS · A1008.*0\.120″ thick.*4 bends/);
+  assert.match(get('setup').content,/Est. peak load/);
+  assert.equal(loads.status,'HOLD');
+  for(const r of loads.results){
     assert.equal(r.setup.punch,'P2');assert.equal(r.setup.die,'D5');
     assert.equal(r.setup.position,'center');
     assert.equal(r.setup.tonnageSource,'estimate');
-    assert.ok(Math.abs(r.setup.tons-8.0859375*r.engagedLength/12)<1e-8);
-    assert.equal(r.setup.ratings.die,null);
-    assert.equal(get('finger'+r.bendId+'projection').value,'3.4375');
+    almost(r.setup.tons,8.0859375*r.engagedLength/12);
+    assert.equal(r.status,'HOLD');
+    assert.ok(r.pending.includes('Die rating missing.'));
   }
-  assert.deepEqual(api.readFingerOverrides(),{});
-  assert.equal(get('mExtra').value,'1.674315');
-  assert.equal(get('mProfile').value.split('\n').length,6);
-  enter('fingerB2left',-2,'mControls');
-  enter('mHalf',1.7,'mControls');
-  assert.equal(get('fingerB1left').value,'-1.7');
-  assert.equal(get('fingerB2left').value,'-2');
-  assert.deepEqual(api.readFingerOverrides(),{B2:{left:-2}});
-  enter('d3',.10,'dims');
-  assert.equal(+get('nominal').value,.10);
-  enter('nominal',.125);enter('d3',.11,'dims');
-  assert.equal(+get('nominal').value,.125);
-  enter('family','al6061');
-  assert.equal(get('material').value,'6061-T6');
-  assert.equal(get('tensile').value,'45');
-  get('box').click();
-  assert.equal(get('family').value,'mild');
-  assert.equal(+get('nominal').value,.06);
-  assert.deepEqual(api.readFingerOverrides(),{});
+  assert.equal(rows.length,4);
+  const markup=src.split('<script>')[0];
+  assert.deepEqual(markup.match(/<input[^>]*>/g),['<input id="pick" type="file" accept=".stp,.step" hidden>']);
+  assert.doesNotMatch(markup,/<select|<textarea|contenteditable|Accept dimensions|Check all orders|Compare box dimensions|Apply P2/);
+  assert.doesNotMatch(get('moves').content,/blocked orders|tonnage approved|clearance checked/i);
 });
-test('Explicit STEP stock labels survive import, and new jobs reset material fields',()=>{
+test('STEP stock labels survive import and new jobs reset material assumptions',()=>{
   const tagged=label=>api.sampleText.replace('DATA;', 'DATA;\n#99990='+label+';');
   api.loadPart(tagged("MATERIAL_DESIGNATION('Aluminum 6061-T6',#1)"),'stock.step');
-  assert.equal(get('family').value,'al6061');
-  assert.equal(get('material').value,'Aluminum 6061-T6');
-  assert.equal(get('tensile').value,'45');
+  assert.equal(api.job.stock.family,'al6061');
+  assert.equal(api.job.stock.grade,'Aluminum 6061-T6');
+  assert.equal(api.job.stock.tensileKsi,45);
   api.loadPart(tagged("DESCRIPTIVE_REPRESENTATION_ITEM('Material','AISI 304')"),'stock.step');
-  assert.equal(get('family').value,'stainless');
-  assert.equal(get('material').value,'AISI 304');
+  assert.equal(api.job.stock.family,'stainless');
+  assert.equal(api.job.stock.grade,'AISI 304');
   api.loadPart(api.sampleText,'304.step');
-  assert.equal(get('family').value,'mild');
-  assert.equal(get('material').value,'CRS · A1008');
+  assert.equal(api.job.stock.family,'mild');
+  assert.equal(api.job.stock.grade,'CRS · A1008');
 });
-test('Estimated limits cannot qualify a setup, and partial references survive in a draft',()=>{
-  api.loadPart(api.sampleText.replace('Open CASCADE Shape Model','Custom model'),'test.step');
-  for(const k of ['B1','B2'])enter(k+'tons',4,'loadCards');
-  enter('D5rate',10,'toolList');enter('D5source','synthetic die','toolList');
-  enter('P2source','synthetic punch','toolList');
-  const review=api.renderReview();
-  assert.equal(review.status,'HOLD');
-  for(const r of review.results){
-    assert.equal(r.setup.ratingDetails.die.reference,'synthetic die');
-    assert.equal(r.setup.ratingDetails.punch.basis,'estimate');
-    assert.equal(r.setup.source,'');
-  }
-  enter('P2rate',10,'toolList');
-  assert.equal(api.renderReview().status,'PASS');
-  enter('mV','0.984','mControls');
-  const changed=api.renderReview().results[0].setup;
-  assert.equal(changed.ratingDetails.die.basis,'unrated');
-  assert.equal(changed.ratingDetails.die.reference,null);
-  assert.equal(changed.tonnageSource,'estimate');
+test('Unrecognized stock cannot silently receive a passing fit or a peak load',()=>{
+  const raw=api.sampleText.replace('DATA;', "DATA;\n#99990=MATERIAL_DESIGNATION('Test alloy',#1);");
+  api.loadPart(raw,'unrecognized.step');
+  assert.equal(api.job.stock.family,'other');
+  assert.equal(api.job.loads.status,'HOLD');
+  assert.ok(api.job.rows.every(r=>r.why==='No load estimate for this material.'));
+  assert.doesNotMatch(get('setup').content,/peak load/);
+  assert.doesNotMatch(get('moves').content,/PASS/);
 });
-test('One reference per tool, manual readings and valid geometry are needed for a passing export',()=>{
-  const files=[];
-  api.intercept((name,text)=>files.push({name,data:JSON.parse(text)}));
-  function prepare(){
-    enter('material','TEST ONLY');enter('nominal',.0625);
-    for(const k of ['B1','B2']){
-      for(const [field,v] of Object.entries({punch:'P1',die:'D1A',position:'center',tons:4}))
-        enter(k+field,v,'loadCards');
-    }
-    for(const id of ['P1','D1A','H1']){
-      enter(id+'rate',10,'toolList');enter(id+'source','synthetic test','toolList');
-    }
-    get('accept').click();
-  }
-  get('sample').click();prepare();
-  assert.equal(api.renderReview().status,'HOLD');assert.ok(get('passed').disabled);
-  api.loadPart(api.sampleText.replace('Open CASCADE Shape Model','Custom model'),'test.step',false);
-  assert.ok(+get('B1tons').value>0);assert.ok(+get('nominal').value>0);
-  prepare();assert.equal(api.renderReview().status,'PASS');get('passed').click();
-  assert.equal(files.length,1);assert.equal(files[0].data.tonnageApproved,true);
-  enter('B2tons',26,'loadCards');assert.equal(api.renderReview().status,'REJECT');
-  assert.ok(get('passed').disabled);api.saveReview(true);assert.equal(files.length,1);
-  get('save').click();assert.match(files[1].name,/_draft.json$/);
-  assert.equal(files[1].data.tonnageApproved,false);
-  assert.equal(files[1].data.tonnageReview.results[1].status,'REJECT');
-  for(const {data} of files)assert.ok(data.geometryAccepted&&!data.productionReleased&&!data.clearanceChecked);
-  enter('B1die','D5','loadCards');
-  const reset=api.renderReview().results[0].setup;
-  assert.equal(reset.tonnageSource,'estimate');assert.ok(reset.tons>0);
-  assert.equal(reset.ratings.die,null);assert.equal(reset.ratings.holder,null);
-  assert.equal(get('B2tons').value,'26');
-  prepare();enter('d0',.375,'dims');
-  assert.ok(api.renderReview().results.every(r=>r.setup.tonnageSource==='estimate'));
-  assert.ok(get('passed').disabled);assert.match(get('limits').textContent,/20 tons/);
-  assert.equal(api.renderReview().status,'REJECT');
-  get('reset').click();prepare();enter('nominal',.375);
-  assert.ok(get('passed').disabled);
-  assert.equal(api.renderReview().results[0].setup.tonnageSource,'estimate');
+test('No continuous tooling leaves a drawing and reasons without fabricated motion',()=>{
+  const p=api.boxGeometry({...api.readPart(api.boxText),outsideX:42});
+  const job=api.planPart(p,api.loadStock(api.boxText),.41);
+  assert.equal(job.flat.outline.length,12);
+  assert.equal(job.loads.status,'REJECT');
+  assert.ok(job.rows.every(r=>r.why&&!r.ctx));
+  const rows=api.bendRows(job);
+  assert.equal(rows.match(/✕ FAIL/g).length,4);
+  assert.doesNotMatch(rows,/<svg|PASS|undefined/);
 });
-
-test('Box STEP, developed cross, four views and a geometry-only draft',()=>{
+test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   get('box').click();
   assert.equal(get('title').textContent,'BOX-01.step');
   assert.equal(get('errors').hidden,true);
-  assert.equal(get('span').textContent,'Flat · 10.750 × 8.750 in');
-  assert.match(get('svg').content,/FACE A UP/);
-  const views=new Set();
-  for(let i=0;i<=4;i++){
-    get('view'+i).click();
-    assert.doesNotMatch(get('svg').content,/undefined|NaN|Infinity/);
-    views.add(get('svg').content);
-  }
-  assert.equal(views.size,5);
-  const files=[];
-  api.intercept((name,text)=>files.push({name,data:JSON.parse(text)}));
-  get('accept').click();get('save').click();api.saveReview(true);
-  assert.equal(files.length,1);
-  const {name,data}=files[0],model=data.model,v=data.previewFlat;
-  assert.equal(name,'BOX-01_draft.json');
-  assert.equal(data.example,true);
+  assert.match(get('drawing').content,/10\.750 in/);
+  assert.match(get('drawing').content,/8\.750 in/);
+  assert.match(get('drawing').content,/FACE A UP/);
+  const {part:model,flat:v,loads}=api.job;
+  assert.equal(get('moves').rows.length,4);
   assert.deepEqual([model.outsideX,model.outsideY,model.height,model.t,model.r],[8,6,1.5,.06,.1]);
   assert.equal(v.outline.length,12);
   assert.ok(Math.abs(v.width-10.749557489045134)<1e-9&&Math.abs(v.depth-8.749557489045134)<1e-9);
@@ -288,9 +193,8 @@ test('Box STEP, developed cross, four views and a geometry-only draft',()=>{
     assert.ok(Math.abs(Math.hypot(x-u,y-w)-b.engagedLength)<1e-9);
     assert.ok(Math.abs(b.d-1.4373893722612838)<1e-9);
   }
-  assert.equal(data.tonnageReview.status,'HOLD');
-  assert.deepEqual(data.tonnageReview.results.map(r=>r.engagedLength),[7.68,7.68,5.68,5.68]);
-  assert.ok(data.geometryAccepted&&!data.tonnageApproved&&!data.calibrated&&!data.clearanceChecked&&!data.productionReleased);
+  assert.equal(loads.status,'HOLD');
+  assert.deepEqual(loads.results.map(r=>r.engagedLength),[7.68,7.68,5.68,5.68]);
 });
 test('Each box face gets its own length for inventory, line load and missing evidence',()=>{
   get('box').click();
@@ -311,26 +215,24 @@ test('Each box face gets its own length for inventory, line load and missing evi
   }
   assert.equal(reviewLoads({...stock,example:true},bends,adequate).status,'HOLD');
 });
-test('Box edits propagate to both opposite bends, invalidate loads and reject impossible walls',()=>{
+test('Reopening a different file resets dimensions, results, and diagrams',()=>{
   get('box').click();
-  const edit=(id,value)=>{get(id).value=String(value);get('dims').handlers.input({target:get(id)});};
-  get('accept').click();
-  enter('B4tons',3,'loadCards');edit('d1',7);
-  assert.equal(get('B4tons').value,'1.125');assert.equal(get('save').hidden,true);
-  assert.deepEqual(api.renderReview().results.map(r=>r.engagedLength),[7.68,7.68,6.68,6.68]);
-  edit('d2',.15);assert.ok(get('accept').disabled);
-  get('reset').click();assert.equal(get('span').textContent,'Flat · 10.750 × 8.750 in');
-  get('k').value='0.5';get('k').handlers.input();
-  assert.equal(get('span').textContent,'Flat · 10.768 × 8.768 in');
+  const old=api.job;
+  const wide=api.boxGeometry({...old.part,outsideY:7});
+  const revised=api.planPart(wide,old.stock,.4);
+  assert.deepEqual(revised.loads.results.map(r=>r.engagedLength),[7.68,7.68,6.68,6.68]);
+  assert.deepEqual(old.loads.results.map(r=>r.engagedLength),[7.68,7.68,5.68,5.68]);
   const broken=api.boxText.replace(/CYLINDRICAL_SURFACE\(([^,]+),([^,]+),[^)]+\)/,'CYLINDRICAL_SURFACE($1,$2,9.0)');
   assert.notEqual(broken,api.boxText);assert.throws(()=>api.readPart(broken),/Unsupported box/);
   get('sample').click();
-  assert.ok(get('boxViews').hidden);
-  assert.equal(get('span').textContent,'8.000 × 7.625 in');
+  assert.equal(get('moves').rows.length,2);
+  assert.doesNotMatch(get('moves').content,/Before B3|B4 after/);
+  almost(api.job.flat.width,8);almost(api.job.flat.depth,7.625);
+
 });
 
 test('All 40 segments counted once, including the shared four-way die',()=>{
-  const {segments}=api.renderReview().toolingInventory;
+  const {segments}=api.toolingInventory;
   assert.deepEqual(Object.keys(segments),['P1','P2','P3','P4','P5','D1','D2','D3','D4','D5','H1']);
   for(const id of ['P1','P2','D1'])assert.deepEqual(segments[id],[16,8,4,2,2,1]);
   for(const id of ['P3','P5','D5'])assert.deepEqual(segments[id],[8,4,2,1]);
@@ -400,7 +302,7 @@ test('Additional P2 section changes simulated coverage only, gauge and load chec
   }
   assert.equal(M.span('P2',5.42208).total,6);
   assert.equal(M.span('P4',5.42208),null);
-  assert.equal(Object.values(api.renderReview().toolingInventory.segments).flat().length,40);
+  assert.equal(Object.values(api.toolingInventory.segments).flat().length,40);
 });
 test('Motion is continuous across clamp, forming, recovery, lift and staging',()=>{
   const c=M.context(crs,crsFlat,centerP2,{},2,3);
@@ -443,38 +345,3 @@ test('Other supported parts, opposite directions, one bend, and D1 holder covera
   assert.deepEqual(out.results[0].moves[0].setup.holderSections,[6,6]);
   p.bends.pop();assert.equal(M.analyze(p,api.develop(p,.4),setups.slice(0,1)).results.length,1);
 });
-test('Motion UI exports both cases, prints current order, and discards stale studies',()=>{
-  const files=[];api.intercept((name,data)=>files.push({name,data:JSON.parse(data)}));
-  get('crs').click();
-  assert.match(get('mCounts').textContent,/24 of 24/);
-  assert.equal(api.motionExport().status,'BLOCKED');
-  for(const projection of ['front','side','wide','iso']){
-    get('mView').value=projection;get('mView').handlers.change();
-    assert.doesNotMatch(get('mSvg').content,/NaN|Infinity|undefined/);
-  }
-  get('mOrder').value='3412';get('mOrder').handlers.change();
-  get('mPreview').click();const pages=get('mPages').content;
-  assert.match(pages,/B3 .*1 OF 4/);
-  assert.equal(pages.split('PLANNING ONLY').length,5);
-  assert.doesNotMatch(pages,/NaN|Infinity|undefined|OPEN|HOLD/);
-  assert.match(pages,/Estimated tons/);
-  get('mExport').click();assert.equal(files[0].data.motion.selectedOrder,'3412');
-  get('mToggle').click();assert.equal(api.motionExport().status,'REVIEW');
-  get('mExport').click();assert.equal(files[1].data.motion.trialTool,true);assert.equal(files[1].data.motion.selectedOrder,'3412');
-  assert.equal(files[1].data.tonnageReview.status,'HOLD');
-  assert.ok(files.every(f=>!f.data.productionReleased&&!f.data.clearanceChecked));
-  get('mToggle').click();assert.equal(get('mTrial').value,'0');
-  assert.equal(api.motionExport().trialTool,false);
-  enter('B1tons',12,'loadCards');get('mV').value='0.984';
-  get('mControls').handlers.input({target:get('mV')});
-  assert.ok(+get('B1tons').value>5);assert.equal(api.renderReview().results[0].setup.tonnageSource,'estimate');
-  assert.equal(api.renderReview().results[0].effectiveV,.984);
-  assert.equal(api.motionExport(),null);assert.equal(get('mSheets').hidden,true);
-  get('mRun').click();assert.ok(api.motionExport());
-  get('d1').value='6.4';get('dims').handlers.input({target:get('d1')});
-  assert.equal(api.motionExport(),null);get('mExport').click();assert.equal(files.length,2);
-  get('mRun').click();get('B2die').value='D2';get('loadCards').handlers.input({target:get('B2die')});
-  assert.equal(api.motionExport(),null);get('mRun').click();assert.equal(api.motionExport(),null);assert.match(get('mNote').textContent,/continuous tool length/);
-  get('sample').click();assert.equal(get('mTrial').value,'0');assert.equal(get('mV').value,'1.024');
-});
-

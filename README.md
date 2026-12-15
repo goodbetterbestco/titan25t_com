@@ -1,14 +1,20 @@
-# Titan 25T part review
+# Titan 25T bend sheet
 
-Use [titan25t.com](https://titan25t.com) or open
-[Titan25T_Part_Review.html](Titan25T_Part_Review.html) directly in a browser.
-The planner opens empty. Drop in a STEP file, choose one from disk, or
-select an example. The planner fills in editable starting values and uses
-cold-rolled mild steel when the file has no material label. Only **Machine
-limits by stock thickness** expands and collapses.
+Open [Titan25T_Part_Review.html](Titan25T_Part_Review.html) in a browser.
+Drop in a STEP file, choose one from disk or select an example. The sheet
+automatically shows the flat pattern, starting setup and a fixed bend order.
+Change the source file and reopen it to revise the part. All processing
+runs locally in the browser.
 
-STEP processing, motion studies and file exports run locally in the browser.
-See [README.txt](README.txt) for the planner instructions and document index.
+Select a row to jump to its turn. Play runs five seconds per bend. Pause,
+scrub the timeline or drag the view to inspect the motion. Double-click the
+view to reset the camera. Print sheet keeps the orientation and before/after
+drawings. Only **Machine limits by stock thickness** expands and collapses.
+
+Each pass or failure describes modeled fit. The sheet assumes cold-rolled
+mild steel when a file has no material label. Loads are estimates and the
+sheet does not authorize machine operation. See [README.txt](README.txt)
+for model assumptions, limitations and the document index.
 
 ## Development
 

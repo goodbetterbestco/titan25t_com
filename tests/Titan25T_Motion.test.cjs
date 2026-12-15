@@ -1,29 +1,5 @@
-const fs=require('node:fs'), assert=require('node:assert/strict'), path=require('node:path');
-// Run with node --test. Exercise the script from the actual offline review file.
-const file='Titan25T_Part_Review.html';
-const src=fs.readFileSync([path.join(__dirname,'..',file),path.join(__dirname,file)].find(f=>fs.existsSync(f)),'utf8');
-const page=src.split('<script>')[1].split('</script>')[0];
-const map={},get=id=>{assert.ok(map[id],"missing element "+id);return map[id]};
-function stub(id,value=''){
- return map[id]={
-    id,value,hidden:false,disabled:false,checked:false,handlers:{},classList:{toggle(){}},querySelectorAll(){return[]},
-    addEventListener(n,f){this.handlers[n]=f},
-    get validity(){return {valid:this.value!==''&&!(Number(this.value)<0)&&!(id==='k'&&Number(this.value)>1)}},
-    get valueAsNumber(){return this.value===''?NaN:Number(this.value)},
-    click(){if(!this.disabled)this.onclick()},
-    set innerHTML(s){
-      this.content=s;
-      if(id==='dims'||id==='loadCards'||id==='toolList'){
-        for(const m of s.matchAll(/ id="(\w+)"/g))stub(m[1]);
-        for(const m of s.matchAll(/<input [^>]*id="(d\d+)" [^>]*value="([^"]*)"/g))stub(m[1],m[2]);
-        for(const m of s.matchAll(/<select [^>]*id="(d\d+)">([\s\S]+?)<\/select>/g))stub(m[1],m[2].includes('selected>Up')?'Up':'Down');
-      }
-    }
- };
-}
-for(const m of src.split('<script>')[0].matchAll(/ id="(\w+)"/g))stub(m[1]);
-const test=require('node:test');
-const api=new Function('document',page+'\nreturn {Motion,readPart,crsText,develop,boxGeometry,sampleText,motionExport,focusMotion,replayStep,showPose,intercept:fn=>download=fn};')({getElementById:get});
+const assert=require('node:assert/strict'), test=require('node:test');
+const {get,api,document,pending,tick}=require('./bend-sheet.cjs');
 const M=api.Motion,p=api.readPart(api.crsText),f=api.develop(p,.41);
 const tools=p.bends.map(()=>({punch:'P2',die:'D5',position:'center'}));
 const original=M.analyze(p,f,tools),row=original.results.find(r=>r.key==='1234');
@@ -87,21 +63,77 @@ test('Isolated size comparison uses the original inventory and preserves the sou
  assert.equal(M.span('P2',5.42208).total,6);
  assert.throws(()=>M.resizeStudy(p,f,tools,{},2,'outsideX',.4));
 });
-test('Orbit, staged playback, dimensions, study export and invalidation use the live UI',()=>{
+test('Four five-second bends progress continuously through every phase at display refresh rate',()=>{
  get('crs').click();
- for(let i=0;i<24;i++){
-   api.replayStep(i+.4);
-   assert.doesNotMatch(get('mSvg').content,/NaN|undefined|Infinity/);
-   assert.match(get('mSvg').content,/<polygon/);
+ const {rows}=api.job;
+ assert.equal(api.bendMs,5000);
+ assert.equal(get('seek').attrs['aria-valuemax'],'20');
+ assert.equal(get('time').textContent,'0:00 / 0:20');
+ const phases=new Set();
+ let last=-1;
+ for(let frame=0;frame<=1200;frame++){
+   const ms=frame*1000/60;
+   const {index,phase,u}=api.frameAt(ms,4);
+   assert.equal(index,Math.min(3,Math.floor(ms/5000)));
+   assert.ok(u>=0&&u<=1);
+   const position=index*6+phase+1+u;
+   assert.ok(position>last);last=position;
+   phases.add(index+':'+phase);
+   const pose=api.poseFor(rows[index],phase,u);
+   assert.equal(pose.active,rows[index].id);
+   assert.ok(pose.baseCenter.every(Number.isFinite));
  }
- api.replayStep(24);
- get('mDimValue').value='6.5';get('mDimAxis').value='outsideY';get('mDimCompare').click();
- assert.equal(api.motionExport().dimensionComparison.remaining,4);
- get('mDimValue').handlers.input();assert.equal(api.motionExport().dimensionComparison,null);
- const files=[];api.intercept((name,raw)=>files.push(JSON.parse(raw)));
- get('mExport').click();
- assert.equal(files[0].motion.status,'BLOCKED');assert.ok(!files[0].productionReleased);
- get('mControls').handlers.input({target:get('mStart')});assert.equal(api.motionExport(),null);
+ assert.equal(phases.size,24);
+ assert.deepEqual(api.frameAt(20000,4),{index:3,phase:4,u:1});
+ for(const [i,r] of rows.entries()){
+   const start=api.poseFor(r,-1,0),end=api.poseFor(r,-1,1);
+   near(start.tip,i?api.poseFor(rows[i-1],4,1).tip:r.ctx.open);
+   near(end.tip,api.poseFor(r,0,0).tip);
+   near(start.rotation,0);near(end.rotation,r.move.clockwise);
+ }
+});
+
+test('Playback follows elapsed time across dropped frames, pause, replay and closing',()=>{
+ get('crs').click();
+ get('play').click();tick(100);tick(350);tick(5100);
+ assert.equal(api.elapsed,5000);
+ assert.equal(get('phase').textContent,'B2 · Turn');
+ assert.equal(get('moves').rows[1].attrs['aria-current'],'step');
+ get('play').click();assert.equal(pending.size,0);
+ get('play').click();tick(9000);tick(9150);
+ assert.equal(api.elapsed,5150);
+ document.hidden=true;document.visibilitychange();
+ assert.equal(pending.size,0);
+ document.hidden=false;
+ get('play').click();tick(12000);tick(26851);
+ assert.equal(api.elapsed,20000);
+ assert.equal(get('time').textContent,'0:20 / 0:20');
+ assert.match(get('play').textContent,/Replay/);
+ assert.equal(pending.size,0);
+ get('play').click();assert.equal(api.elapsed,0);
+ tick(30000);tick(30200);
+ get('restart').click();assert.equal(api.elapsed,0);
+ assert.equal(pending.size,1);
+ get('closePart').click();assert.equal(pending.size,0);
+});
+
+test('Selecting a bend or scrubbing pauses playback and highlights only that row',()=>{
+ get('crs').click();get('play').click();
+ const moves=get('moves');
+ moves.onclick({target:moves.rows[2]});
+ assert.equal(pending.size,0);assert.equal(api.elapsed,10000);
+ assert.equal(get('phase').textContent,'B3 · Turn · FAIL');
+ assert.equal(get('phase').title,'Punch hits B1 and B2.');
+ const seek=key=>get('seek').onkeydown({key,preventDefault(){}});
+ seek('ArrowLeft');assert.equal(api.elapsed,9750);
+ assert.equal(get('phase').title,'');
+ assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','step','false','false']);
+ seek('End');seek('ArrowRight');assert.equal(api.elapsed,20000);
+ seek('Home');seek('ArrowLeft');assert.equal(api.elapsed,0);
+ get('sample').click();
+ assert.equal(get('time').textContent,'0:00 / 0:10');
+ assert.equal(get('seek').attrs['aria-valuemax'],'10');
+ assert.equal(moves.rows.length,2);
 });
 
 test('BOX-01 default fingers fit every edge in every sequence. CONTACT stays visible',()=>{
@@ -151,22 +183,17 @@ test('Shared setup, invalid gap and contact, X only and datum changes',()=>{
  const change=M.fingerPlan({...row.moves[1],setup:{...row.moves[1].setup,die:'D1C'}},row.moves[0]);
  assert.equal(change.powered.action,'RECHECK ZERO');
 });
-test('Finger table, overrides, automatic fit, print and export agree and clear on reload',()=>{
- get('crs').click();get('mOrder').value='1234';get('mOrder').handlers.change();
- assert.equal(get('mFingersTable').content.split('KEEP BOTH').length,4);
- assert.match(get('mFingersTable').content,/Recheck datum after die section change/);
- assert.match(get('mFingersTable').content,/3\.4375</);
- get('fingerB2left').value='-2';get('mControls').handlers.input({target:get('fingerB2left')});
- assert.equal(api.motionExport(),null);get('mRun').click();get('mOrder').value='1234';get('mOrder').handlers.change();
- assert.match(get('mFingersTable').content,/MOVE LEFT/);
- assert.equal(api.motionExport().moves[1].fingers.manual.delta.left,-.5);
- get('mPreview').click();
- const pages=get('mPages').content;
- assert.equal(pages.split('printFinger').length,5);
- assert.match(pages,/B1 → B2/);assert.match(pages,/After removal → B2 · MOVE LEFT/);
- assert.doesNotMatch(pages,/undefined|NaN|Infinity/);
- get('fingerFit').click();assert.equal(+get('fingerB2left').value,-Number(get('mHalf').value));
- assert.equal(api.motionExport(),null);get('sample').click();assert.equal(get('fingerRow3').hidden,true);
+test('Show the starting setup once and only the required changes between bends',()=>{
+ get('crs').click();
+ assert.match(get('setup').content,/Fingers L \/ R/);
+ assert.match(get('setup').content,/3\.4375″/);
+ const {rows}=api.job;
+ assert.deepEqual(rows.map(r=>r.changes.length),[0,0,2,0]);
+ assert.match(get('moves').content,/Before B3<.*P2 and D5.*4″ \+ 2″ each.*Recheck datum/);
+ assert.doesNotMatch(get('moves').content,/KEEP BOTH|3\.4375|Left finger|Right finger/);
+ const next=structuredClone(rows[1].move);
+ next.fingers.manual.left=-2;next.fingers.manual.delta.left=-.5;
+ assert.deepEqual(api.setupChanges(rows[0].move,next),['Left finger → -2″']);
 });
 
 test('The selected order has a provable zero minimum while contact and tooling blocks remain',()=>{
@@ -257,26 +284,20 @@ test('Shift count matches independent exhaustive partitions for irregular ranges
    assert.equal(plan.cost[0],best);
  }
 });
-test('UI previews changes without mutating the study, invalidates stale proposals, then applies to sheets and JSON',()=>{
- get('crs').click();get('fingerB2left').value='-1.6';get('mStep').value='2';
- get('mRun').click();get('mOrder').value='1234';get('mOrder').handlers.change();
- assert.equal(api.motionExport().relocations,2);
- get('fingerUnlock').checked=true;get('fingerSeek').click();
- assert.match(get('fingerSummary').textContent,/2 manual shifts.*0 manual shifts/);
- assert.match(get('fingerPreview').content,/KEEP BOTH/);
- assert.equal(get('fingerB2left').value,'-1.6');
- assert.equal(api.motionExport().fingerOptimization,null);
- get('mOrder').value='2134';get('mOrder').handlers.change();
- assert.equal(get('fingerSuggestion').hidden,true);
- get('fingerApply').click();assert.equal(api.motionExport().selectedOrder,'2134');
- get('fingerSeek').click();get('fingerApply').click();
- const m=api.motionExport();
- assert.equal(m.fingerOptimization.order,'2134');assert.equal(m.status,'BLOCKED');
- assert.equal(m.relocations,0);assert.equal(+get('fingerB2left').value,-Number(get('mHalf').value));
- get('mPreview').click();
- assert.match(get('mPages').content,/After removal → B1 · KEEP BOTH/);
- get('fingerSeek').click();get('mControls').handlers.input({target:get('mHalf')});
- assert.equal(api.motionExport(),null);assert.equal(get('fingerSuggestion').hidden,true);
+test('Top views, before and after images, and fit reasons stay in the chosen order',()=>{
+ get('crs').click();
+ const html=get('moves').content;
+ const {rows}=api.job;
+ assert.deepEqual(rows.map(r=>r.id),['B1','B2','B3','B4']);
+ assert.deepEqual(rows.map(r=>r.why),['','','Punch hits B1 and B2.','Punch hits B1 and B2.']);
+ assert.equal(html.match(/✓ PASS/g).length,2);assert.equal(html.match(/✕ FAIL/g).length,2);
+ assert.doesNotMatch(html,/undefined|NaN|Infinity/);
+ for(const [i,row] of rows.entries()){
+   const entry=html.split('data-move="')[i+1].split('</button>')[0];
+   assert.ok(entry.includes(row.move.clockwise+'° CW · Face '+row.move.materialFace+' up'));
+   for(const when of ['before','after'])assert.ok(entry.includes(row.id+' '+when+' bending'));
+   assert.equal(entry.match(/<svg/g).length,3);
+ }
 });
 test('A powered-only transition costs zero, and a modeled punch spanning the stops permits no lateral solution',()=>{
  const ch=api.readPart(api.sampleText),cf=api.develop(ch,.41),set=ch.bends.map(()=>({punch:'P2',die:'D1A',position:'center'}));

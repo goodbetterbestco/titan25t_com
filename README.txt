@@ -11,7 +11,7 @@ Project branches
 
 Titan25T project documents
 
-3D CLEARANCE STUDY    /    14 DEC 2026
+BEND SHEET    /    14 DEC 2026
 
 Titan25T_Part_Review.html
   Choose a STEP file, drop it on the opening screen or pick an example.
@@ -33,142 +33,54 @@ Titan25T_Part_Review.html
   Straight lengths exclude arcs. Angles are finished included angles.
   Hole X starts at the left edge and Y at the B1 web tangent.
 
-  Check formed dimensions, material and K-factor. One K applies to all
-  bends. Accept dimensions records the geometry for the review export.
-  Edits leave the original STEP file unchanged. Under Tooling & tonnage,
-  choose centered tooling or use Apply P2 + D5 to all. Check all orders
-  runs the clearance study. There are 24 orders for a
-  box, two for a channel or Z, and one for an angle. The original Flat
-  and B1–B4 tabs show fixed reference geometry in nominal order.
+  The sheet is read-only. Revise the STEP model and reopen it to
+  change the job. Check the file name, material and dimensions above
+  the sheet. See the stock assumptions below for unlabeled files.
 
-  Pick an order and select any move and phase in the matrix. A flagged
-  overlap opens at a witness position. Drag the Phase slider to inspect
-  other positions. Use 3D, side, front or whole-brake views. The phase
-  percentage is progress along a geometric path, not elapsed time.
+  The planner evaluates 24 orders for a box, two for a channel or Z
+  and one for an angle. It selects one order using the owned inventory
+  and shows the starting setup once. An amber strip identifies any
+  changes before the next bend. The bend IDs match the flat pattern.
 
-  Play order runs a geometric replay of each outside turn, feed, clamp,
-  bend, retraction and removal. Stop or scrub the phase to inspect it.
-  Select a turn in the rightmost column for the move into that bend.
-  Drag in the 3D view to change the camera. Re-select 3D to reset it.
+  In each top view, the gauge is at the top. Orange marks the active
+  flange. The left image shows how the part starts and the right shows
+  how it enters. CW means clockwise as seen from above. Before and
+  After show the part at insertion and after it returns to level.
 
-  Select a contact to show the deepest recorded overlap. For straight
-  travel, select an overlap interval to show its midpoint. These windows
-  come from clipping relative travel against the separating axes of the
-  two solids. Percentages refer to phase progress. Rotational checks use
-  discrete positions and can miss contact between samples.
+  Play runs the sequence at five seconds per bend. Each cycle includes
+  the turn, insertion, clamp, bend, retraction and removal. Playback
+  time is illustrative. Pause or drag the timeline to inspect a pose.
+  With the timeline focused, use the left and right arrows to move by
+  0.25 s, Home to return to the start or End to see the finished pose.
+  Select a bend to pause at its turn. Drag the view to orbit and
+  double-click it to reset. The replay button starts over.
 
-  Under Compare box dimensions, Check alternate box runs all orders for
-  a separate box using the current K, radius and motion settings.
-  It leaves the original part, selected order and tonnage data unchanged.
-  The saved motion study includes the comparison until the inputs change.
+  Print sheet uses landscape US Letter and keeps the bend drawings,
+  setup changes and fit results. The animation and chart are omitted.
 
-  Bend sheets creates one page per bend in the selected sequence.
-  Print / Save PDF uses landscape US Letter. Each page shows the incoming
-  flange and formed state, its rotation from the previous position, the
-  installed spans, five phase results and planning values. Estimated
-  tonnage is labeled separately. Save study exports all order
-  summaries and the selected order's details without accepting geometry.
-  Geometry drafts also retain the current study when available.
+SETUP AND MODELED FIT
 
-BACKGAUGE FINGERS    /    BEFORE EACH INSERTION
+  The starting setup lists centered punch and die sections. Finger
+  centers are signed distances in inches from bed center as viewed
+  by the operator. Negative is left and positive is right. E is the
+  common projection from the block front to the lower stop. Changes
+  show the new values. An omitted setting carries forward.
 
-  Read Finger changes in bend order for the selected sequence. Each
-  sheet shows the incoming setup at the top and the next action after
-  removal at the bottom. The replay highlights the current row.
+  When needed the planner searches for fewer manual shifts across all
+  orders. It favors fewer blocked bends and collisions over fewer
+  shifts. It rechecks changed positions using the same motion model.
+  The path of a manual adjustment and access to the locks are outside
+  the study.
 
-  INITIAL SET gives both finger centers in inches from bed center as
-  viewed by the operator. Negative is left and positive is right. E is
-  the common projection from the block front to the lower stop. Gap is
-  the clear distance between the two modeled 2 in fingers.
+  PASS means the model found no blocking issue for that bend. FAIL
+  gives a reason. The animation still illustrates failed bends so the
+  conflict can be inspected. Some parts cannot be simulated with the
+  available tooling. These show failure reasons without a replay.
 
-  KEEP BOTH means the manual positions carry over from the previous
-  bend. MOVE LEFT or MOVE RIGHT names the finger to move. The separate
-  distance and direction describe its travel. MOVE BOTH gives both
-  changes. RESET BOTH E changes both projections. Read the powered X
-  depth and R height separately, including any datum reminder.
-  Check spacing flags a finger setup problem. VERIFY BOTH follows an invalid
-  setup. Only the installed positions are modeled. The path taken to
-  reposition a finger and access to its lock are outside the study.
-
-  Finger positions by bend shows the shared values in every row.
-  Edit any individual target or clear it to resume following the shared
-  value. Fit one setup replaces all individual settings
-  with a shared candidate if one fits edge widths, the review buffer,
-  the 7/16 in minimum gap and modeled X travel. Run Check all orders
-  again to assess contact. Targets stay with their bend ID. Choosing
-  a different sequence recalculates every change and its direction.
-
-MINIMIZE FINGER SHIFTS
-
-  Run Check all orders and select a bend order. Under Finger changes in
-  bend order, choose Minimize finger shifts. The search compares the
-  current and proposed shift counts, order and positions. Use in study
-  updates the inputs, replay, sheets and exports. Record result in study
-  stores a matching result. Dismiss leaves the study as it was.
-
-  The search keeps the selected order and any per-bend entries by
-  default. Check Compare all bend orders to consider a new sequence.
-  Check Allow changes to per-bend entries to let the search replace
-  them. Inherited values are free to vary. Shared settings are preferences.
-  Change an input and repeat the motion check to start a new search.
-
-  One shift means one pause between bends to move either or both
-  fingers or adjust projection E. Initial setup, powered X/R moves
-  and datum checks do not count. The planner fits both 2 in fingers
-  on the active edge with the selected review margin and at least
-  7/16 in between them. It checks the frame, E limits, X/R travel
-  and interference at the same phases and resolution as the study.
-
-  For each order the planner looks for a shared setup first. If needed,
-  it uses dynamic programming to minimize changes across all bends.
-  Across orders it prioritizes fewer blocked bends, hit phases and punch
-  end conflicts before shift count. Ties favor fewer adjustments, less
-  travel and positions closer to the shared settings. A projection
-  change adjusts both fingers. The search keeps the current order
-  when all scores tie.
-
-  The minimum applies to the modeled ranges. The search rounds generated
-  range endpoints inward to six decimal places. It conservatively treats
-  a partial obstruction at block height as spanning the usable edge.
-  The five-phase check runs again for changed positions. Contact between
-  the rising edge and the fixed stops still needs review. A blocked order
-  remains marked BLOCKED even with zero shifts. The search never approves
-  production. Save study includes the applied result for its selected
-  order under fingerOptimization.
-
-READING THE RESULTS
-
-  Hit means a modeled overlap. Gauge is contact of the rotating active
-  edge with a fixed finger during forming. Near flags a separating-axis
-  gap inside the chosen review margin. No hit is limited to the tested
-  geometry and samples. The margin is a display threshold, not a
-  prescribed clearance. Contacts and uncertain results require review.
-  An invalid setup or overlap other than the flagged gauge contact blocks
-  the modeled order. Compare orders by blocked moves, hit phases, punch
-  end conflicts and caution counts. Fewer finger relocations break a tie.
-  There is no automatic release.
-
-  Use Motion inputs to change the angular increment,
-  recovery, start gap, additional retract, exit lift, finger projection E,
-  lateral centers, installed D1 + H1 height, D5 opening or punch contour.
-  Auto retract returns to the saved STEP pose. For mixed setups the
-  field shows the smallest automatic retract. Each move uses its own
-  opening until you enter a shared value. Clear the field to restore
-  automatic calculation. Changing the D5 opening clears affected
-  force and rating evidence. The imported radius remains a design input.
-  The hypothetical P2 section is available once in any single setup and
-  can be reused between moves. It never changes the owned inventory.
-
-  The model uses the saved 7.4803 in machine opening and one centered
-  station. Viewer X runs along the bed. BendControl X measures depth.
-  The lower stop is flush at die top and stays fixed during forming.
-  The sheet rotates on the shoulders with a constant neutral arc and
-  exits toward the operator. Turns assume free space in front. Axis
-  gaps measure separation along a test axis. The model fills web holes
-  and simplifies tools, frame and gauge. The punch section is an
-  approximation until edited. D1 shows bare body height until a measured
-  installed D1 + H1 height is supplied. Operators, supports, deflection,
-  other stations and shop obstacles are outside the study.
+  Fixed-stop contact during forming is flagged separately and needs
+  review. A modeled fit does not establish actual clearance or tool
+  capacity. Estimated loads cannot qualify a setup for production.
+  Historical studies and exports below document earlier comparisons.
 
 BOX-01    /    0.120 IN COLD-ROLLED STEEL
 
@@ -210,7 +122,8 @@ MODEL BASIS AND LIMITS
   neutral arc length, tilts both legs against the V shoulders and includes
   planned overbend, recovery and a pivot on the front shoulder. Angular
   samples can miss intermediate contacts. Side bends use enclosing arc
-  slices. Normal die support and intended forming tangencies are allowed.
+  slices. The sheet samples forming in steps of at most 2°.
+  Normal die support and intended forming tangencies are allowed.
   Axis gaps and overlaps are model diagnostics, not measured clearances.
 
   The part withdraws toward the operator before any reorientation. The
@@ -227,21 +140,15 @@ MODEL BASIS AND LIMITS
   Simulated finger positions replace the wide spacing in the saved pose.
 
   Tool angles and heights follow the project catalog. Body widths, necks,
-  tip shapes and V shoulders are approximations. A common punch contour
-  can be entered as Z, front Y, rear Y rows in inches, starting at the
-  tip and ending at its seating plane. Positive Y is rearward. The same
-  profile runs to both ends. Without installed D1 height the bare body
-  gives only an optimistic opening. D5 has conflicting catalog values.
-  Web holes are treated as filled. Only a single centered station is
-  modeled. There is no forming force solver, deformation or springback
-  calibration, machine control, automatic release or safety certification.
+  tip shapes and V shoulders are approximations. The replay shows
+  web holes but the clearance model treats them as filled. Without an
+  installed D1 height, the bare body gives only an optimistic opening.
+  D5 has conflicting catalog values. The sheet uses 1.024 in. Only a
+  single centered station is modeled. There is no forming force solver,
+  deformation or springback calibration, machine control, automatic
+  release or safety certification.
 
 BOX-01 DEMONSTRATION    /    11 DEC 2026
-
-Titan25T_Part_Review.html opens with the example box. Select Flat or B1
-through B4 to inspect the successive folds. Select Channel to return to
-the earlier example. The box views keep the part in a fixed orientation.
-These tabs show geometry only. Use the 3D study for machine motion.
 
 step_files/BOX-01.step
   Example solid, outside 8 x 6 x 1.5 in, thickness 0.060 in and inside
@@ -279,34 +186,21 @@ Titan25T_Part_Review.html
   New imports start at K = 0.410. The planner reads simple STEP material
   designations and descriptive Material labels. The fallback is cold-
   rolled mild steel (CRS A1008, 60 ksi). Nominal thickness follows model
-  thickness until edited. The class presets, tensile strength and K are
-  editable assumptions for this job. Check them against the stock.
-  Only Machine limits by stock thickness expands and collapses.
+  thickness. The sheet uses fixed assumptions. Check them against the
+  stock. Only Machine limits by stock thickness expands and collapses.
 
-  Starting force uses the 90° air-bend estimate from the BOX-01 CRS
+  The estimated load uses the 90° air-bend formula from the BOX-01 CRS
   draft. In inches and short tons it is 575 × thickness² ÷ die opening
   × (tensile ksi ÷ 60) × engaged length ÷ 12. For other angles it still
-  represents a 90° bend. Enter BendControl tons in the same field.
-  Clear it or choose Use estimate to resume calculation. Relevant part,
-  material and setup changes discard superseded readings.
-
-  Enter a limit and source once for each tool in use. The starting
-  punch limits are Langmuir estimates. Die and holder limits without
-  documented values show Unrated. Estimates cannot qualify a setup.
-  The saved draft retains the per-tool sources and the basis for each
-  load. No entry updates permanent material records or issues commands.
+  represents a 90° bend. Peak load is the largest individual estimate.
+  The starting punch limits are Langmuir estimates. The sheet has no
+  measured BendControl readings or documented die and holder ratings.
   https://forum.langmuirsystems.com/t/tooling-information/44189/2
-
-  REJECT means an exceeded limit. HOLD means missing evidence or an
-  example part. Either blocks a passed export. A draft keeps the reasons.
-  Only PASS on every bend allows a passed review after geometry acceptance.
-  Review files never authorize production. K-factor calibration and full
-  motion clearance remain separate checks.
 
 tests/Titan25T_Tonnage.test.cjs
 tests/Titan25T_Motion.test.cjs
   Run from the project root with node --test tests/*.test.cjs
-  This includes the motion, UI, export, STEP and load regression tests.
+  This includes the motion, playback, STEP, sheet and load regression tests.
 
 ORIGINAL DOCUMENT INDEX    /    ORIGINAL PACKAGE PATHS
 
