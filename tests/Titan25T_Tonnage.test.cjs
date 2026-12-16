@@ -123,7 +123,10 @@ test('STEP import prepares a read-only bend sheet with automatic estimates and n
   assert.equal(stock.family,'mild');
   almost(stock.nominal,.120);almost(stock.tensileKsi,60);
   almost(flat.bends[0].d,1.3823824633);
-  assert.match(get('info').textContent,/CRS · A1008.*0\.120″ thick.*4 bends/);
+  assert.match(get('info').textContent,/CRS · A1008.*0\.12″ thick.*8\.00″ × 6\.00″ × 1\.50″.*4 bends/);
+  assert.match(get('moves').content,/7\.42″/);
+  assert.match(get('drawing').content,/10\.53″/);
+  assert.match(get('capacityRows').content,/>0\.13<\/td><td>1\.00<\/td><td>33\.00</);
   assert.match(get('setup').content,/Est. peak load/);
   assert.equal(loads.status,'HOLD');
   for(const r of loads.results){
@@ -139,6 +142,16 @@ test('STEP import prepares a read-only bend sheet with automatic estimates and n
   assert.deepEqual(markup.match(/<input[^>]*>/g),['<input id="pick" type="file" accept=".stp,.step" hidden>']);
   assert.doesNotMatch(markup,/<select|<textarea|contenteditable|Accept dimensions|Check all orders|Compare box dimensions|Apply P2/);
   assert.doesNotMatch(get('moves').content,/blocked orders|tonnage approved|clearance checked/i);
+});
+test('Shop dimensions round to hundredths, gauge X/R to the nearest five thousandths',()=>{
+  assert.deepEqual([1,1.005,-1.005,-.0002,.125,3.4375].map(api.dim),
+    ['1.00″','1.01″','-1.01″','0.00″','0.13″','3.44″']);
+  assert.deepEqual([1.38238,1.3825,-1.3825,1.388,-.002,.875].map(api.gaugeDim),
+    ['1.380″','1.385″','-1.385″','1.390″','0.000″','0.875″']);
+  get('sample').click();
+  assert.match(get('drawing').content,/7\.63″/);
+  almost(api.job.flat.depth,7.625);
+  assert.match(get('moves').content,/X → 0\.875″/);
 });
 test('STEP stock labels survive import and new jobs reset material assumptions',()=>{
   const tagged=label=>api.sampleText.replace('DATA;', 'DATA;\n#99990='+label+';');
@@ -176,8 +189,8 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   get('box').click();
   assert.equal(get('title').textContent,'BOX-01.step');
   assert.equal(get('errors').hidden,true);
-  assert.match(get('drawing').content,/10\.750 in/);
-  assert.match(get('drawing').content,/8\.750 in/);
+  assert.match(get('drawing').content,/10\.75″/);
+  assert.match(get('drawing').content,/8\.75″/);
   assert.match(get('drawing').content,/FACE A UP/);
   const {part:model,flat:v,loads}=api.job;
   assert.equal(get('moves').rows.length,4);

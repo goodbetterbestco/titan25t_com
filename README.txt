@@ -16,7 +16,7 @@ BEND SHEET    /    14 DEC 2026
 Titan25T_Part_Review.html
   Choose a STEP file, drop it on the opening screen or pick an example.
   Close part returns to the empty screen. Files stay on the device.
-  Selecting 0.120″ CRS box loads
+  Selecting 0.12″ CRS box loads
   the 8 × 6 × 1.5 in example with K = 0.410 and centered P2 / D5 tooling.
   The original channel and box examples keep their reference K of 0.400.
 
@@ -55,10 +55,22 @@ Titan25T_Part_Review.html
   Select a bend to pause at its turn. Drag the view to orbit and
   double-click it to reset. The replay button starts over.
 
+  During replay, red marks the part surfaces involved in a modeled
+  collision at the displayed position. They return to their usual
+  colors as soon as they clear. Contact with the stops during forming
+  has its own message. FAIL applies to the entire bend, so it can stay
+  visible while the part is clear.
+
   Print sheet uses landscape US Letter and keeps the bend drawings,
   setup changes and fit results. The animation and chart are omitted.
 
 SETUP AND MODELED FIT
+
+  The sheet rounds dimensions to 0.01 in and backgauge X and R to
+  0.005 in. These display increments do not set part tolerances.
+  All calculations and fit checks use the original values. Hover over
+  the part summary or a machine limits row to see the stock thickness
+  before display rounding.
 
   The starting setup lists centered punch and die sections. Finger
   centers are signed distances in inches from bed center as viewed

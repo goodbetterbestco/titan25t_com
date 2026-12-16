@@ -44,6 +44,7 @@ const api = new Function('document', 'requestAnimationFrame', 'cancelAnimationFr
   return {Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry,
           machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory,
           loadPart, openFile, loadStock, planPart, bendRows, setupChanges, frameAt,
-          poseFor, bendMs, showFrame, get job(){return job}, get elapsed(){return elapsed}};
+          poseFor, bendMs, showFrame, dim, gaugeDim, facesFor, projectAt,
+          get job(){return job}, get elapsed(){return elapsed}};
 `)(document, nextFrame, id => pending.delete(id));
 module.exports = { src, api, get, document, pending, tick };

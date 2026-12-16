@@ -55,6 +55,43 @@ test('An overlap window contains a real simultaneous intersection and reported w
    }
  }
 });
+test('Only the obstructed flanges turn red, and only during overlap, including reverse seeking',()=>{
+ get('crs').click();
+ const {rows}=api.job,project=api.projectAt(.55,.47);
+ for(const [i,r] of rows.entries()){
+   for(const [phase,u] of [[-1,.5],[0,0],[0,1],[1,.5],[2,.5],[2,1],[3,1],[4,.5],[2,.5],[0,0]]){
+     const g=api.poseFor(r,phase,u);
+     const hit=i>=2&&((phase===0&&u===1)||phase===1||phase===2);
+     assert.deepEqual([...M.collidingParts(g)].sort(),hit?['B1','B2']:[],[r.id,phase,u].join(' '));
+     const faces=api.facesFor(r.ctx,g,project,true);
+     assert.equal(faces.some(a=>a.stroke==='#850f1a'),hit);
+     assert.ok(faces.some(a=>a.fill==='#f4922d'),'active flange stays orange');
+     assert.ok(!api.facesFor(r.ctx,g,project).some(a=>a.stroke==='#850f1a'),'static views keep orientation colors');
+   }
+ }
+});
+test('A flange-to-flange overlap colors both sides, tangency and tool-only hits color neither',()=>{
+ const box=(name,x,type='part')=>M.rect(name,x,x+1,0,1,0,1,type);
+ const g={work:[box('B1',0),box('B2',.8)],tools:[],phase:2,active:'B1'};
+ assert.deepEqual([...M.collidingParts(g)],['B1','B2']);
+ g.work[1]=box('B2',1);
+ assert.equal(M.collidingParts(g).size,0);
+ g.tools=[box('Left finger',-.5,'finger'),box('Punch',-1,'punch')];
+ assert.equal(M.collidingParts(g).size,0);
+ g.tools=[box('Punch',1.8,'punch')];
+ assert.deepEqual([...M.collidingParts(g)],['B2']);
+});
+test('Backgauge supports recede behind the frame while the fingers remain distinct',()=>{
+ const move=row.moves[0],ctx=M.context(p,f,tools,{},move.index,move.priorMask);
+ const g=M.pose(ctx,0,1);
+ const opacity=name=>{
+   const solid=g.tools.find(x=>x.name===name);
+   return api.facesFor(ctx,{...g,work:[],tools:[solid]},api.projectAt(.55,.47),true)[0].opacity;
+ };
+ const frame=opacity('Left frame');
+ assert.ok(frame>.17&&frame<opacity('Left finger'));
+ for(const name of ['Rail','Gauge block','Gauge riser','Gauge beam'])assert.ok(opacity(name)<frame);
+});
 test('Isolated size comparison uses the original inventory and preserves the source',()=>{
  const result=M.resizeStudy(p,f,tools,{trial:5.5},2,'outsideY',6.5);
  assert.equal(result.orders,24);assert.equal(result.remaining,4);
@@ -186,14 +223,17 @@ test('Shared setup, invalid gap and contact, X only and datum changes',()=>{
 test('Show the starting setup once and only the required changes between bends',()=>{
  get('crs').click();
  assert.match(get('setup').content,/Fingers L \/ R/);
- assert.match(get('setup').content,/3\.4375″/);
+ assert.match(get('setup').content,/3\.44″/);
+ assert.match(get('setup').content,/1\.380″ \/ 0\.000″/);
  const {rows}=api.job;
  assert.deepEqual(rows.map(r=>r.changes.length),[0,0,2,0]);
- assert.match(get('moves').content,/Before B3<.*P2 and D5.*4″ \+ 2″ each.*Recheck datum/);
- assert.doesNotMatch(get('moves').content,/KEEP BOTH|3\.4375|Left finger|Right finger/);
+ assert.match(get('moves').content,/Before B3<.*P2 and D5.*4\.00″ \+ 2\.00″ each.*Recheck datum/);
+ assert.doesNotMatch(get('moves').content,/KEEP BOTH|3\.44″|Left finger|Right finger/);
  const next=structuredClone(rows[1].move);
  next.fingers.manual.left=-2;next.fingers.manual.delta.left=-.5;
- assert.deepEqual(api.setupChanges(rows[0].move,next),['Left finger → -2″']);
+ assert.deepEqual(api.setupChanges(rows[0].move,next),['Left finger → -2.00″']);
+ Object.assign(next.fingers.powered,{deltaX:.01,deltaR:-.01,x:1.388,r:-.013});
+ assert.deepEqual(api.setupChanges(rows[0].move,next),['Left finger → -2.00″','X → 1.390″','R → -0.015″']);
 });
 
 test('The selected order has a provable zero minimum while contact and tooling blocks remain',()=>{
