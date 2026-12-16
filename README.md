@@ -19,16 +19,18 @@ for model assumptions, limitations and the document index.
 ## Modeling
 
 Open **Modeling** or follow `#modeling` for the interactive Fusion workflow.
-The six stages track 53 steps. Reference tasks are optional. Notes and checks
-persist for one job per browser origin, independently of the loaded STEP file.
-Use **New job** when changing parts. Switching tabs pauses playback and keeps
-the current sheet open. Reloading clears the STEP file.
+The six stages track 53 checks. Reference contains nine numbered instructions
+you can consult without changing your progress. Your browser saves one
+checklist per site. **Reset checklist** clears the checks, material ID and
+nominal thickness. It leaves any loaded STEP open. Switching tabs pauses
+playback and keeps your place in Modeling. Reloading clears the STEP file.
+
+Copy the material ID and nominal thickness from the stock label for comparison.
+Use the measured thickness from your sketch in Fusion. The planner uses
+the STEP file independently of these checklist entries.
 
 Maintain the instructions in the Modeling tab. The previous PDF in
-`archive/` is historical. Stage 1 starts with measurements taken on paper,
-then collects the part and stock details in inches. Copy them into Fusion
-manually. Stage 4 includes an optional die-opening calculator. Worksheet
-values never change the planner’s STEP-based tool selection.
+`archive/` is historical.
 
 ## Development
 

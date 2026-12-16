@@ -155,7 +155,7 @@ tr.match{background:#d9f1e9}
 #modeling aside{padding:20px 12px}
 #modeling .mSummary{padding:0 8px 15px}
 .mSummary div,.mActions,.mFoot,.mTitle{display:flex;justify-content:space-between;gap:10px;align-items:center}
-#modeling small,#modeling output,.mCaption{font-size:13px;color:var(--muted)}
+#modeling small,.mCaption{font-size:13px;color:var(--muted)}
 #mProgress{width:100%;height:7px;display:block;border:0;border-radius:8px;overflow:hidden;margin-top:13px;background:#dae6eb;accent-color:var(--teal)}
 #mProgress::-webkit-progress-bar{background:#dae6eb}
 #mProgress::-webkit-progress-value{background:var(--teal)}
@@ -173,32 +173,25 @@ tr.match{background:#d9f1e9}
 #modeling .mTitle small{font-size:12px;color:var(--teal);font-weight:700;letter-spacing:1.5px}
 .mTitle h1{margin:4px 0}
 .mBody{padding:20px 30px}
-#mFields{padding:16px;margin-top:14px;background:#f1f6f8;border-radius:8px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-#mFields label{grid-column:span 2}
-#mFields label:nth-child(-n+2){grid-column:span 3}
-#modeling input:not([type=checkbox]),#modeling textarea{display:block;border:1px solid #b7ccd4;width:100%;border-radius:6px;padding:9px;line-height:1.4;font-family:inherit;font-size:15px;color:var(--ink);margin:6px 0}
-#modeling textarea{resize:vertical;line-height:1.5}
-#mFields label,#mReview label,.mNotes{font-size:13px;font-weight:650}
-#mSummary{overflow-wrap:anywhere;margin:0 0 12px}
-#mPrior{margin:0 0 14px;padding:12px 16px;font-size:14px;background:#f1f6f8;border-radius:8px}
-#mPrior span{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
-#mReview{margin-top:18px}
+#mFields{padding:16px;margin-top:14px;background:#f1f6f8;border-radius:8px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+#mFields label{font-size:13px;font-weight:650}
+#mFields input{display:block;border:1px solid #b7ccd4;width:100%;border-radius:6px;padding:9px;line-height:1.4;font-family:inherit;font-size:16px;color:var(--ink);margin:6px 0 0}
+#mSummary{overflow-wrap:anywhere;margin:0 0 16px;padding:10px 14px;background:#f1f6f8;color:var(--ink);border-radius:6px}
 #modeling h2 small{display:block;font-size:12px;letter-spacing:.55px;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
-#mCalc{display:block;margin:4px 0 15px}
 #modeling h2{margin:28px 0 6px;font-size:18px}
 #mLead h2:first-child{margin-top:0}
-.mCheck{cursor:pointer;display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #e3ebee;line-height:1.55}
+.mCheck{cursor:pointer}
+.mCheck,.mReference{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #e3ebee;line-height:1.55}
 .mCheck input{flex:none;margin:2px 0 0;width:19px;height:19px;accent-color:var(--teal)}
 .mCheck:has(:checked){color:#436964;background:#f5fbfa}
 .mCheck:hover{background:#f3f8fa}
-.mCheck span{min-width:0}
+.mCheck span,.mReference span{min-width:0}
 #modeling dl{margin:12px 0;background:#f1f6f8;padding:5px 16px;border-radius:6px}
 #modeling dl div{display:grid;grid-template-columns:26% 1fr;gap:12px;padding:9px 0;font-size:14px}
 #modeling dt{font-weight:650}
 #modeling dd{text-align:left;font-weight:400}
 #modeling .mNotice{padding:12px 15px;border-left:3px solid #cb7428;background:#fff6eb;margin:16px 0;line-height:1.5;font-size:14px}
-.mNotes{display:block;margin:22px 0}
-.mFoot{border-top:1px solid var(--line);padding-top:16px}
+.mFoot{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
 @media(max-width:960px){
  #modeling{grid-template-columns:1fr;gap:12px;margin-top:12px}
  #modeling aside{position:static;padding:12px}
@@ -217,8 +210,8 @@ tr.match{background:#d9f1e9}
  #modeling dl div{grid-template-columns:1fr;gap:3px}
  .mFoot button{white-space:normal}
 }
-@media print{#modeling aside,.mFoot{display:none}#modeling{display:block}#modeling article{border:0}.mCheck{break-inside:avoid}}
-.mCheck .mNum{color:var(--teal);font-size:13px;font-weight:650;min-width:18px;margin-top:2px}
+@media print{#modeling aside,.mFoot{display:none}#modeling{display:block}#modeling article{border:0}.mCheck,.mReference{break-inside:avoid}}
+#mSteps .mNum{color:var(--teal);font-size:13px;font-weight:650;min-width:18px;margin-top:2px}
 #mNext{margin-left:auto}
 body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 #modeling aside{top:78px}
@@ -1844,7 +1837,7 @@ clearPart();
  <div class="mSummary"><div><strong>Modeling guide</strong><small id="mCount"></small></div>
  <progress id="mProgress" aria-label="Workflow progress"></progress></div>
  <nav id="mNav" aria-label="Modeling stages"></nav>
- <div class="mActions"><button id="mNew">New job</button></div>
+ <div class="mActions"><button id="mNew">Reset checklist</button></div>
  <small id="mStatus" role="status"></small>
 </aside>
 <article>
@@ -1862,41 +1855,31 @@ clearPart();
  </div>
  <div class="mBody">
   <p class="mCaption" id="mSummary"></p>
-  <p id="mPrior" hidden><strong>Earlier notes</strong><span id="mPriorText"></span></p>
   <div id="mSteps">
    <div id="mLead"></div>
    <div id="mFields">
-    <label>Part and revision<input id="mName" maxlength="100" placeholder="e.g. Bracket · Rev A"></label>
-    <label>Material from stock label<input id="mMaterial" maxlength="100" placeholder="Grade or alloy and temper"></label>
+    <label>Material ID<input id="mMaterial" maxlength="100" placeholder="e.g. A1008 CRS or 6061-T6"></label>
     <label>Nominal thickness (in)<input id="mNominal" type="number" min="0" step="any" placeholder="e.g. 0.125"></label>
-    <label>Measured range (in)<input id="mRange" maxlength="60" placeholder="e.g. 0.119–0.121"></label>
-    <label>Thickness for Fusion (in)<input id="mThickness" type="number" min="0" step="any" placeholder="e.g. 0.120"></label>
    </div>
-   <div id="mReview" hidden>
-    <label>Titan25T calculator · Die opening V (in), optional<input id="mDie" type="number" min="0" step="any" placeholder="Exact opening from die specification"></label>
-    <small>Check one opening at a time. The calculator uses Thickness for Fusion and leaves the planned tooling unchanged.</small>
-   </div>
-   <output id="mCalc" for="mThickness mDie"></output>
    <div id="mTail"></div>
   </div>
-  <label class="mNotes">Notes for this stage<textarea rows="3" maxlength="6000" id="mNotes" placeholder="Record dimensions, decisions or open issues"></textarea></label>
   <div class="mFoot"><button id="mPrev">← Previous</button><button id="mNext" class="main"></button></div>
  </div>
 </article>
 </main>
 <script>
-// Modeling is a separate local worksheet. Never write to the STEP plan.
+// Checklist stock details are for comparison only. The STEP plan stays independent.
 (()=>{
 const stages=['Part & stock','Fusion model','STEP export','Bend review','BendControl','Cut & inspect','Reference'];
-const titles=['Measure the sheet and record the part','Model the folded part','Bring the folded part into Titan25T','Check the proposed bend sequence','Program and check each bend','Cut the blank and inspect the first part','Save material and tool details for reuse'];
+const titles=['Identify and measure the sheet','Model the folded part','Bring the folded part into Titan25T','Check the proposed bend sequence','Program and check each bend','Cut the blank and inspect the first part','Save material and tool details for reuse'];
 const captions=[
  'For steps 1–4, take your drawing or sketch, a pencil and a micrometer or caliper to the sheet. Return to this page for step 5.',
- 'Open Autodesk Fusion. Copy the values below into Fusion manually. If you reuse a rule or body, check off its steps once you have verified the existing work.',
+ 'Open Autodesk Fusion with your sketch nearby. Use the measured thickness you marked on the sketch. If you reuse a rule or body, check off its steps after verifying the existing work.',
  'Export one folded solid from Fusion. Titan25T uses this file to select tooling and plan the bends.',
  'Click Bend sheet at the top to review the plan. Click Modeling to return to this checklist. Wait until stage 6 to set up the press.',
  'Use the press touchscreen to program bends. Keep your sketch and tool ratings with you. Repeat steps 1–10 in bend order. Check off each step here once you have done it for every bend.',
  'Start with the verified Fusion model. Cut one blank and check the finished part before making the rest.',
- 'Optional. Use steps 1–5 for a material or steps 6–9 for a tool. Keep reusable information in a shop spreadsheet or notebook. These steps do not count toward your 53 checks.'
+ 'Optional. Use steps 1–5 for a material or steps 6–9 for a tool. Keep reusable information in a shop spreadsheet or notebook. These instructions are separate from the checklist.'
 ];
 const guide=[
   [
@@ -1905,14 +1888,14 @@ const guide=[
     ["step", "Read the sheet label or supplier’s paperwork. Write down the grade or alloy, temper if specified, and listed thickness. Check them against the drawing. Ask the supplier about missing or conflicting details."],
     ["step", "Measure the sheet in several places away from burrs. Write down each reading in inches. Circle the lowest and highest readings."],
     ["step", "On the sketch, label each bend with its length, finished inside angle, flange dimensions and allowed inside radius. For nearby holes or cutouts, note the distance from the closest edge to the start of the bend curve."],
-    ["section", "Titan25T website", "Fill in the five fields below"],
-    ["step", "In *Part and revision*, enter the identifier on your drawing. In *Material from stock label*, enter the grade and temper you wrote down."],
-    ["step", "Enter the supplier’s listed value in *Nominal thickness*. In *Measured range*, enter your lowest and highest readings, for example 0.119–0.121."],
-    ["step", "In *Thickness for Fusion*, enter one measured value typical of the sheet. For readings of 0.119, 0.120 and 0.121 in, enter 0.120. Resolve any variation outside the drawing’s tolerance before continuing."],
+    ["section", "Titan25T website", "Enter the two details from the stock label"],
+    ["step", "In *Material ID*, enter the grade or alloy and the temper if specified, for example 6061-T6."],
+    ["step", "In *Nominal thickness*, enter the supplier’s listed thickness in inches. Both entries stay visible for comparison as you work through the checklist."],
     ["fields"],
-    ["section", "Titan25T website", "Prepare the values for Fusion"],
-    ["step", "Copy your tolerances and intended inside radius into *Notes for this stage* below. If the drawing gives no radius, start with a documented value for similar work. Check it against the supplier’s minimum for this material, thickness and angle."],
-    ["step", "If you have a verified K-factor from a similar part, add it and its source to the notes. Otherwise write “Check Fusion rule.” The K-factor affects how long the flat blank will be."],
+    ["section", "On your sketch", "Mark the values to use in Fusion"],
+    ["step", "Mark the measured thickness you will use in Fusion. For readings of 0.119, 0.120 and 0.121 in, mark 0.120 in. Resolve any variation outside the drawing’s tolerance before continuing."],
+    ["step", "Check the intended inside radius against the supplier’s minimum for this material, thickness and angle. If the drawing gives no radius, mark a documented starting value from similar work."],
+    ["step", "If you have a verified K-factor for this material and setup, write it and its source on the sketch. Otherwise flag it for review in Fusion. The K-factor affects the length of the flat blank."],
     ["note", "Keep your sketch. Use the same revision for your files and programs. Titan25T selects the punch and die when you open the STEP file in stage 3."]
   ],
   [
@@ -1920,9 +1903,9 @@ const guide=[
     ["step", "Open your sheet metal design. For a new design, choose *File > New*, select *Part*, set the type to *Sheet Metal* and click *Create New*. In the left Browser panel, check *Document Settings > Units*. Save with the part name and revision."],
     ["step", "In *Design*, choose *Sheet Metal > Modify > Sheet Metal Rules Library*. Select a rule for your material. Compare its details with the table below. If they match, close the library and go to step 5."],
     ["table", [
-      ["Thickness", "Use *Thickness for Fusion* from stage 1. The worksheet uses inches. Convert the value if the rule uses millimeters."],
+      ["Thickness", "Enter the measurement marked on your sketch. If a sheet labeled 0.125 in measures 0.120 in, use 0.120 in. Convert to the rule’s units if needed."],
       ["Bend radius", "Use the intended inside radius. If the drawing gives a range, choose a value within it that meets the material minimum. Compare it with the controller prediction in stage 5."],
-      ["K-factor", "Use a verified value for this material, thickness and tooling. If you start with the rule’s estimate, mark it in *Notes for this stage* on this website and verify it before cutting."],
+      ["K-factor", "Use a verified value for this material, thickness and tooling. If you start with the rule’s estimate, mark it on the sketch and verify it before cutting."],
       ["Minimum gap", "Start with one sheet thickness. Check that the gaps and corner reliefs fit your drawing."]
     ]],
     ["step", "To make a new rule, select *Default rules*, right-click a similar rule and choose *Copy*. Under *Shared rules*, right-click the copy and choose *Edit*."],
@@ -1949,9 +1932,9 @@ const guide=[
     ["section", "Titan25T website", "Load the STEP and verify the result"],
     ["step", "Click *Bend sheet* at the top. Click *Choose file* on the empty screen or *Open STEP* to replace a part. Select the file you just checked and click *Open*."],
     ["step", "Look for your filename above the flat pattern. If you see an error, read the reason, correct the model or export in Fusion and repeat steps 3–5. A previous part may still be on screen."],
-    ["step", "Compare the material and thickness under the filename with the sheet label and measurements. Hover over that line for the unrounded thickness. If the material is missing from the STEP, Titan25T assumes A1008 cold-rolled steel at 60 ksi. Stop if that assumption is wrong."],
+    ["step", "Compare the material under the filename with your *Material ID*. Hover over that line and compare the exact STEP thickness with the measurement marked on your sketch. If the material is missing from the STEP, Titan25T assumes A1008 cold-rolled steel at 60 ksi. Stop if that assumption is wrong."],
     ["step", "Compare the flat pattern and bend count with your sketch. For boxes, also check the outside dimensions under the filename. Check hole locations from the left edge and where the flat web meets the B1 curve. Click *Modeling* to resume the checklist."],
-    ["note", "The bend sheet is read-only. To correct a part, change it in Fusion, export it again and click *Open STEP*. Changing worksheet entries alone leaves the bend sheet unchanged."]
+    ["note", "The bend sheet is read-only. To correct a part, change it in Fusion, export it again and click *Open STEP*. Material ID and nominal thickness in Modeling do not change the plan."]
   ],
   [
     ["section", "Titan25T · Bend sheet", "Read the plan from top to bottom"],
@@ -1974,7 +1957,6 @@ const guide=[
       ["Nearby features", "From the start of the bend curve to the nearest feature edge, allow at least 0.75 × V along the flat sheet."],
       ["Flange length", "Compare each flange with the die maker’s minimum for the planned angle and opening."]
     ]],
-    ["review"],
     ["note", "*PASS* covers modeled fit only. Check actual clearances and loads separately. If you change the design, repeat the export and bend review."]
   ],
   [
@@ -1990,7 +1972,7 @@ const guide=[
     ["step", "For a powered gauge move, enable *Add Backgauge Move*. Verify that *Reference Edge Stop* and the X and R zero positions match the lower-edge setup in stage 4. Only then enter this row’s X and R. If the references differ, stop and resolve them."],
     ["step", "On the right of *Create Bend*, read *Predicted Inside Bend Radius* and *Calculated Bend Tonnage*. Write both beside the bend ID on your sketch. If the radius differs from Fusion, resolve it before saving. Repeat stages 2–4 if the model changes."],
     ["section", "Titan25T · Bend sheet", "Check the machine limits"],
-    ["step", "On the website, open *Bend sheet* and expand *Machine limits by stock thickness*. Check the nominal and measured thickness yourself. Highlighting uses only the STEP thickness. Hover over a row for exact thickness. If no row matches, obtain the manufacturer’s rating."],
+    ["step", "On the website, open *Bend sheet* and expand *Machine limits by stock thickness*. Check both the nominal thickness from *Modeling* and the measured thickness on your sketch. Highlighting uses only the STEP thickness. Hover over a row for exact thickness. If no row matches, obtain the manufacturer’s rating."],
     ["table", [
       ["Both below 0.375″", "Shop maximums are 25 short tons total and 12.5 per ram. Use the rated bend length for this setup, up to 33″."],
       ["Either 0.375″ or more", "Shop maximums are 20 short tons total and 10 per ram. Use 80% of the rated length. The chart’s Shop length already includes this reduction. For 3/8″ and 1/2″ mild steel the caps are 12″ and 7.2″."],
@@ -2030,7 +2012,7 @@ const guide=[
   ],
   [
     ["section", "Shop spreadsheet or notebook", "Identify a material"],
-    ["step", "Look for the same grade or alloy, temper and nominal thickness. If there is no match, start a new entry. Copy the sheet label and measurements from stage 1, keeping the listed thickness and measured range separate. Include units."],
+    ["step", "Look for the same grade or alloy, temper and nominal thickness. If there is no match, start a new entry. Copy the material ID and nominal thickness from *Part & stock*. Record the lowest and highest measurements from your sketch separately. Include units."],
     ["step", "Look up the producer’s minimum inside radius for this thickness and angle. Find the tensile strength in the mill report or supplier data. Write both values and their sources in the entry. Use psi for tensile strength."],
     ["section", "Press touchscreen · BendControl", "Check the material settings"],
     ["step", "Open *Punch / Die &amp; Materials*. Look for a verified match. Check its tensile strength, inside bend radius percentage and springback. If no match exists, get documented values for this material before creating an entry."],
@@ -2051,38 +2033,47 @@ const guide=[
     ["note", "Changing the controller or a spreadsheet does not update Titan25T’s built-in tool list. Confirm that the site models the same tools before using the plan. Use the return button below to resume the checklist."]
   ]
 ];
-const counts=guide.map(blocks=>blocks.filter(([type])=>type==='step').length);
-const total=counts.slice(0,-1).reduce((a,b)=>a+b,0);
-const key='titan25t.modeling.v1';
-const blank=()=>({version:3,stage:0,checked:{},notes:{},name:'',material:'',nominal:'',range:'',thickness:'',die:''});
+const reference=guide.length-1;
+const counts=guide.slice(0,reference).map(blocks=>blocks.filter(([type])=>type==='step').length);
+const total=counts.reduce((a,b)=>a+b,0);
+const key='titan25t.modeling.v4';
+const blank=()=>({version:4,stage:0,resume:0,checked:{},material:'',nominal:''});
 let state=blank();
-const saved='This browser saves one worksheet on this site. New job clears it. Entries stay on this device.';
+const saved='This browser saves your progress and stock details for one checklist.';
 const temporary='Storage unavailable. Progress lasts only until you reload.';
-try{
- const data=JSON.parse(localStorage.getItem(key));
- if(data && Number.isInteger(data.stage) && guide[data.stage] && data.checked && data.notes){
-  state={...blank(),...data};
-  // Keep previously completed work only where the revised step covers the same task.
-  if(data.version!==3){
-   const previous=data.checked;
-   state.version=3;
-   state.checked={...previous};
-   for(let j=4;j<counts[0];j++)delete state.checked['0-'+j];
-   if(data.version===2){
-    state.checked['0-4']=!!(previous['0-0'] && previous['0-1'] && data.name && data.material);
-    state.checked['0-5']=!!(previous['0-2'] && data.nominal && data.range);
-    state.checked['0-6']=!!(previous['0-2'] && data.thickness);
-    state.checked['0-7']=!!(previous['0-0'] && previous['0-7']);
-    state.checked['0-8']=!!(previous['0-6'] && previous['0-7']);
-   }
-   // The import, error recovery and result checks changed order.
-   state.checked['2-4']=!!(previous['2-4'] && previous['2-5']);
-   state.checked['2-5']=!!previous['2-7'];
-   state.checked['2-7']=!!previous['2-6'];
-   // Review now separates contact checks from physical tooling checks.
-   state.checked['3-6']=!!(previous['3-1'] && previous['3-6']);
+function restore(data){
+ if(!data || !Number.isInteger(data.stage) || !guide[data.stage])return;
+ state.stage=data.stage;
+ if(Number.isInteger(data.resume) && data.resume>=0 && data.resume<reference)state.resume=data.resume;
+ if(typeof data.material==='string')state.material=data.material;
+ if(typeof data.nominal==='string')state.nominal=data.nominal;
+
+ // Retain only checks for the six workflow stages, including older step orderings.
+ const previous=data.checked||{};
+ counts.forEach((count,i)=>{
+  for(let j=0;j<count;j++){
+   const id=i+'-'+j;
+   if(previous[id]===true)state.checked[id]=true;
   }
+ });
+ if(!data.version || data.version===2){
+  for(let j=4;j<counts[0];j++)delete state.checked['0-'+j];
+  if(data.version===2){
+   state.checked['0-4']=!!(previous['0-1'] && state.material);
+   state.checked['0-5']=!!(previous['0-2'] && state.nominal);
+   state.checked['0-6']=!!(previous['0-2'] && data.thickness);
+   state.checked['0-7']=!!(previous['0-0'] && previous['0-7']);
+   state.checked['0-8']=!!(previous['0-6'] && previous['0-7']);
+  }
+  state.checked['2-4']=!!(previous['2-4'] && previous['2-5']);
+  state.checked['2-5']=!!previous['2-7'];
+  state.checked['2-7']=!!previous['2-6'];
+  state.checked['3-6']=!!(previous['3-1'] && previous['3-6']);
  }
+}
+try{
+ // Leave older worksheets intact. A saved reset takes precedence over them.
+ restore(JSON.parse(localStorage.getItem(key)??localStorage.getItem('titan25t.modeling.v1')));
  $('mStatus').textContent=saved;
 }catch{$('mStatus').textContent=temporary}
 function save(){
@@ -2091,53 +2082,35 @@ function save(){
 }
 function progress(){
  let done=0;
- counts.forEach((count,i)=>{
-  const n=Array.from({length:count},(_,j)=>state.checked[i+'-'+j]).filter(Boolean).length;
-  if(i<6)done+=n;
+ stages.forEach((_,i)=>{
   const b=$('mNav').children[i];
-  b.classList.toggle('done',n===count);
-  b.querySelector('i').textContent=n===count?'✓':i===6?'R':i+1;
-  b.querySelector('small').textContent=n+'/'+count;
+  if(i!==reference){
+   const count=counts[i];
+   const n=Array.from({length:count},(_,j)=>state.checked[i+'-'+j]).filter(Boolean).length;
+   done+=n;
+   b.classList.toggle('done',n===count);
+   b.querySelector('i').textContent=n===count?'✓':i+1;
+   b.querySelector('small').textContent=n+'/'+count;
+  }
   if(i===state.stage)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
  });
  $('mCount').textContent=done+' of '+total+' steps';
  $('mProgress').max=total;$('mProgress').value=done;
 }
-function calculate(){
- if(state.stage!==3)return;
- const t=Number(state.thickness),v=Number(state.die);
- const fmt=n=>Number(n.toPrecision(12))+'″';
- const msg=[];
- if(t>0)msg.push('Minimum V: '+fmt(8*t));
- if(v>0)msg.push('Minimum feature distance: '+fmt(.75*v));
- if(v>0&&t>0&&Number(v.toPrecision(12))<Number((8*t).toPrecision(12)))msg.push('Die opening below 8 × thickness');
- if(!(t>0))msg.push('Enter a positive Thickness for Fusion in stage 1 to check the minimum opening.');
- if(state.die&&!(v>0))msg.push('Use a positive die opening.');
- $('mCalc').textContent=msg.join('  ·  ');
-}
-const fields=['name','material','nominal','range','thickness','die'];
-for(const field of fields){
- const el=$('m'+field[0].toUpperCase()+field.slice(1));
- el.oninput=()=>{state[field]=el.value;calculate();save()};
-}
-$('mNotes').oninput=e=>{state.notes[state.stage]=e.target.value;save()};
+$('mMaterial').oninput=()=>{state.material=$('mMaterial').value;save()};
+$('mNominal').oninput=()=>{state.nominal=$('mNominal').value;save()};
 const bold=s=>s.replace(/\*([^*]+)\*/g,'<strong>$1</strong>');
 function render(){
  const i=state.stage;
  $('mHeading').textContent=titles[i];
- $('mStage').textContent=i===6?'REFERENCE':'STAGE 0'+(i+1)+' / 06';
+ $('mStage').textContent=i===reference?'REFERENCE':'STAGE 0'+(i+1)+' / 06';
  $('mCaption').textContent=captions[i];
- const prior=[1,4,5].includes(i)?[0,1].filter(n=>i>n && state.notes[n]):[];
- $('mPrior').hidden=!prior.length;
- $('mPriorText').textContent=prior.map(n=>stages[n]+' — '+state.notes[n]).join('\n');
  $('mFields').hidden=i!==0;
- $('mSummary').hidden=i===0;
- $('mSummary').textContent=[state.name,state.material,state.thickness&&('Fusion '+state.thickness+'″'),state.nominal&&('Nominal '+state.nominal+'″'),state.range&&('Range '+state.range+' in')].filter(Boolean).join(' · ')||'Enter part and stock details in Part & stock.';
- $('mReview').hidden=i!==3;
- $('mCalc').hidden=i!==3;
- for(const field of fields)$('m'+field[0].toUpperCase()+field.slice(1)).value=state[field];
- $('mNotes').placeholder=['Tolerances, inside radius, K-factor and sources','Fusion rule name, any estimated values and bend overrides','STEP filename and revision','Tool IDs, sections, finger positions and changes','Bend ID, predicted radius and tonnage','Measured dimensions and deviations','Source documents and shop file locations'][i];
- $('mNotes').value=state.notes[i]||'';
+ $('mMaterial').value=state.material;
+ $('mNominal').value=state.nominal;
+ const stock=[state.material.trim()&&'Material ID · '+state.material.trim(),state.nominal&&'Nominal thickness · '+state.nominal+'″'].filter(Boolean);
+ $('mSummary').hidden=i===0||!stock.length;
+ $('mSummary').textContent=stock.join('   /   ');
  let j=0;
  // Only authored guide text reaches innerHTML. User fields are assigned through value.
  const renderBlocks=blocks=>blocks.map(([kind,text,title])=>{
@@ -2145,25 +2118,28 @@ function render(){
   if(kind==='table')return '<dl>'+text.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+bold(v)+'</dd></div>').join('')+'</dl>';
   if(kind==='note')return '<p class="mNotice">'+bold(text)+'</p>';
   const id=i+'-'+j++;
-  return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'><span class="mNum">'+String(j).padStart(2,'0')+'</span><span>'+bold(text)+'</span></label>';
+  const line='<span class="mNum">'+String(j).padStart(2,'0')+'</span><span>'+bold(text)+'</span>';
+  if(i===reference)return '<div class="mReference">'+line+'</div>';
+  return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'>'+line+'</label>';
  }).join('');
  // Keep the live controls in place between the instructions they belong to.
- const split=guide[i].findIndex(([kind])=>kind==='fields'||kind==='review');
+ const split=guide[i].findIndex(([kind])=>kind==='fields');
  $('mLead').innerHTML=renderBlocks(split<0?guide[i]:guide[i].slice(0,split));
  $('mTail').innerHTML=split<0?'':renderBlocks(guide[i].slice(split+1));
- $('mPrev').hidden=i===0||i===6;
- $('mNext').textContent=i===5?'Open bend sheet →':i===6?'Return to '+stages[state.resume??0]:'Next: '+stages[i+1]+' →';
- calculate();progress();
+ $('mPrev').hidden=i===0||i===reference;
+ $('mNext').textContent=i===5?'Open bend sheet →':i===reference?'Return to '+stages[state.resume]:'Next: '+stages[i+1]+' →';
+ progress();
 }
 function go(i){
- if(i===6&&state.stage!==6)state.resume=state.stage;
+ if(i===reference&&state.stage!==reference)state.resume=state.stage;
  guideScroll=0;state.stage=i;save();render();
  $('mHeading').focus({preventScroll:true});window.scrollTo(0,0);
  $('mNav').children[i].scrollIntoView({block:'nearest',inline:'nearest'});
 }
 stages.forEach((title,i)=>{
  const b=document.createElement('button');
- b.innerHTML='<i></i>'+title+'<small></small>';b.onclick=()=>go(i);
+ b.innerHTML=i===reference?'<i>R</i>'+title:'<i></i>'+title+'<small></small>';
+ b.onclick=()=>go(i);
  $('mNav').append(b);
 });
 $('mSteps').onchange=e=>{
@@ -2171,9 +2147,9 @@ $('mSteps').onchange=e=>{
  state.checked[id]=e.target.checked;save();progress();
 };
 $('mPrev').onclick=()=>go(state.stage-1);
-$('mNext').onclick=()=>{if(state.stage===5)$('sheetLink').click();else go(state.stage===6?state.resume??0:state.stage+1)};
+$('mNext').onclick=()=>{if(state.stage===5)$('sheetLink').click();else go(state.stage===reference?state.resume:state.stage+1)};
 $('mNew').onclick=()=>{
- if(!confirm('Clear the part details, measurements, notes and checkmarks in this browser? The open bend sheet will stay unchanged.'))return;
+ if(!confirm('Clear all checkmarks, the material ID and the nominal thickness? The open bend sheet will stay unchanged.'))return;
  state=blank();go(0);
 };
 // Keep the reader’s place when checking the plan against a long stage.

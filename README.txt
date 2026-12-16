@@ -219,8 +219,8 @@ ORIGINAL DOCUMENT INDEX    /    ORIGINAL PACKAGE PATHS
 CURRENT DOCUMENTS
 
 Titan25T_Part_Review.html
-  Open Modeling for the current Fusion and Titan25T procedure, stock
-  calculations, progress and stage notes. New job clears the saved worksheet.
+  Open Modeling for the Fusion and Titan25T checklist and reference.
+  Reset checklist clears progress, material ID and nominal thickness.
 
 Titan_Tooling_Measurement_Worksheets.pdf
   Six-page fillable dimension worksheets, with two profiles per page.
