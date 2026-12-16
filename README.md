@@ -16,6 +16,17 @@ mild steel when a file has no material label. Loads are estimates and the
 sheet does not authorize machine operation. See [README.txt](README.txt)
 for model assumptions, limitations and the document index.
 
+## Modeling
+
+Open **Modeling** or follow `#modeling` for the interactive Fusion workflow.
+The six stages track 53 steps. Reference tasks are optional. Notes and checks
+persist for one job per browser origin, independently of the loaded STEP file.
+Use **New job** when changing parts. Switching tabs pauses playback and keeps
+the current sheet open. Reloading clears the STEP file.
+
+Keep the inline guide and [PDF](Fusion_Sheet_Metal.pdf) together when revising
+the procedure. The two stock inputs are in inches and do not edit the planner.
+
 ## Development
 
 Use Node 22.19 or newer, Git and the authenticated GitHub CLI. Work on the
@@ -29,8 +40,8 @@ npm run dev
 
 `npm ci` installs the repository's Git hooks. Pre-commit tests and builds a
 snapshot of the staged files. Run `npm run check` to test the current tree and
-dry-run both Worker configurations. The build publishes just the planner as
-`index.html` and Cloudflare's `_headers` rules. The archived studies, machine
+dry-run both Worker configurations. The build publishes the planner as
+`index.html`, `Fusion_Sheet_Metal.pdf` and Cloudflare’s `_headers` rules. The archived studies, machine
 models, drawings and tests stay outside the site. There is no database or
 server-side file storage.
 

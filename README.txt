@@ -219,8 +219,9 @@ ORIGINAL DOCUMENT INDEX    /    ORIGINAL PACKAGE PATHS
 CURRENT DOCUMENTS
 
 Fusion_Sheet_Metal.pdf
-  Five-page procedure, including adding materials, adding tools, and the
-  sequence of operations. Retains the current table design.
+  Seven-page Fusion and Titan25T workflow. Open Modeling for the interactive
+  procedure, stock calculations, progress and stage notes. Use New job to
+  clear the browser’s saved guide when starting another part.
 
 Titan_Tooling_Measurement_Worksheets.pdf
   Six-page fillable dimension worksheets, with two profiles per page.
