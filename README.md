@@ -25,7 +25,9 @@ Use **New job** when changing parts. Switching tabs pauses playback and keeps
 the current sheet open. Reloading clears the STEP file.
 
 Keep the inline guide and [PDF](Fusion_Sheet_Metal.pdf) together when revising
-the procedure. The two stock inputs are in inches and do not edit the planner.
+the procedure. Stage 1 records stock measurements in inches. Copy values into Fusion manually.
+The planner selects tooling from the STEP. Stage 4 has an optional V-opening
+calculator that does not change the plan.
 
 ## Development
 
