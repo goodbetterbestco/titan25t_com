@@ -166,22 +166,27 @@ tr.match{background:#d9f1e9}
 #mNav small{margin-left:auto;font-weight:400;white-space:nowrap}
 #modeling aside a,#modeling article a{color:var(--teal);font-weight:600}
 .mActions{border-top:1px solid var(--line);margin:14px 7px 0;padding-top:16px;font-size:14px}
-.mActions button{font-size:13px;padding:7px 9px}
+.mActions button{width:100%;font-size:13px;padding:7px 9px}
 #mStatus{display:block;margin:13px 7px 0}
 .mTitle{background:#f4f9fa;border-bottom:1px solid var(--line);padding:21px 29px}
 .mTitle svg{width:142px;flex:none}
 #modeling .mTitle small{font-size:12px;color:var(--teal);font-weight:700;letter-spacing:1.5px}
 .mTitle h1{margin:4px 0}
 .mBody{padding:20px 30px}
-#mFields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#mFields{padding:16px;margin-top:14px;background:#f1f6f8;border-radius:8px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 #mFields label{grid-column:span 2}
 #mFields label:nth-child(-n+2){grid-column:span 3}
 #modeling input:not([type=checkbox]),#modeling textarea{display:block;border:1px solid #b7ccd4;width:100%;border-radius:6px;padding:9px;line-height:1.4;font-family:inherit;font-size:15px;color:var(--ink);margin:6px 0}
 #modeling textarea{resize:vertical;line-height:1.5}
 #mFields label,#mReview label,.mNotes{font-size:13px;font-weight:650}
 #mSummary{overflow-wrap:anywhere;margin:0 0 12px}
+#mPrior{margin:0 0 14px;padding:12px 16px;font-size:14px;background:#f1f6f8;border-radius:8px}
+#mPrior span{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+#mReview{margin-top:18px}
+#modeling h2 small{display:block;font-size:12px;letter-spacing:.55px;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
 #mCalc{display:block;margin:4px 0 15px}
-#modeling h2{margin:20px 0 6px;font-size:17px}
+#modeling h2{margin:28px 0 6px;font-size:18px}
+#mLead h2:first-child{margin-top:0}
 .mCheck{cursor:pointer;display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #e3ebee;line-height:1.55}
 .mCheck input{flex:none;margin:2px 0 0;width:19px;height:19px;accent-color:var(--teal)}
 .mCheck:has(:checked){color:#436964;background:#f5fbfa}
@@ -1839,7 +1844,7 @@ clearPart();
  <div class="mSummary"><div><strong>Modeling guide</strong><small id="mCount"></small></div>
  <progress id="mProgress" aria-label="Workflow progress"></progress></div>
  <nav id="mNav" aria-label="Modeling stages"></nav>
- <div class="mActions"><a href="Fusion_Sheet_Metal.pdf" target="_blank" rel="noopener">Open PDF ↗</a><button id="mNew">New job</button></div>
+ <div class="mActions"><button id="mNew">New job</button></div>
  <small id="mStatus" role="status"></small>
 </aside>
 <article>
@@ -1856,20 +1861,24 @@ clearPart();
   </svg>
  </div>
  <div class="mBody">
-  <div id="mFields">
-   <label>Part and revision<input id="mName" maxlength="100" placeholder="e.g. Bracket · Rev A"></label>
-   <label>Material from stock label<input id="mMaterial" maxlength="100" placeholder="Grade or alloy and temper"></label>
-   <label>Nominal thickness (in)<input id="mNominal" type="number" min="0" step="any" placeholder="e.g. 0.125"></label>
-   <label>Measured range (in)<input id="mRange" maxlength="60" placeholder="e.g. 0.119–0.121"></label>
-   <label>Thickness for Fusion (in)<input id="mThickness" type="number" min="0" step="any" placeholder="e.g. 0.120"></label>
-  </div>
   <p class="mCaption" id="mSummary"></p>
-  <div id="mReview" hidden>
-   <label>Check die opening V (in) · optional<input id="mDie" type="number" min="0" step="any" placeholder="Use the actual opening for this bend"></label>
-   <small>V is the width across the die opening. This calculator leaves the planner’s tool selection unchanged.</small>
+  <p id="mPrior" hidden><strong>Earlier notes</strong><span id="mPriorText"></span></p>
+  <div id="mSteps">
+   <div id="mLead"></div>
+   <div id="mFields">
+    <label>Part and revision<input id="mName" maxlength="100" placeholder="e.g. Bracket · Rev A"></label>
+    <label>Material from stock label<input id="mMaterial" maxlength="100" placeholder="Grade or alloy and temper"></label>
+    <label>Nominal thickness (in)<input id="mNominal" type="number" min="0" step="any" placeholder="e.g. 0.125"></label>
+    <label>Measured range (in)<input id="mRange" maxlength="60" placeholder="e.g. 0.119–0.121"></label>
+    <label>Thickness for Fusion (in)<input id="mThickness" type="number" min="0" step="any" placeholder="e.g. 0.120"></label>
+   </div>
+   <div id="mReview" hidden>
+    <label>Titan25T calculator · Die opening V (in), optional<input id="mDie" type="number" min="0" step="any" placeholder="Exact opening from die specification"></label>
+    <small>Check one opening at a time. The calculator uses Thickness for Fusion and leaves the planned tooling unchanged.</small>
+   </div>
+   <output id="mCalc" for="mThickness mDie"></output>
+   <div id="mTail"></div>
   </div>
-  <output id="mCalc" for="mThickness mDie"></output>
-  <div id="mSteps"></div>
   <label class="mNotes">Notes for this stage<textarea rows="3" maxlength="6000" id="mNotes" placeholder="Record dimensions, decisions or open issues"></textarea></label>
   <div class="mFoot"><button id="mPrev">← Previous</button><button id="mNext" class="main"></button></div>
  </div>
@@ -1878,127 +1887,201 @@ clearPart();
 <script>
 // Modeling is a separate local worksheet. Never write to the STEP plan.
 (()=>{
-const stages=['Stock & tooling','Fusion model','STEP export','Bend review','BendControl','Cut & inspect','Reference'];
-const titles=['Identify the stock and part','Model the folded part','Export and open the STEP file','Review the bend sheet and replay','Check each bend before cutting','Cut, form and inspect the part','Document stock and tooling'];
+const stages=['Part & stock','Fusion model','STEP export','Bend review','BendControl','Cut & inspect','Reference'];
+const titles=['Measure the sheet and record the part','Model the folded part','Bring the folded part into Titan25T','Check the proposed bend sequence','Program and check each bend','Cut the blank and inspect the first part','Save material and tool details for reuse'];
+const captions=[
+ 'For steps 1–4, take your drawing or sketch, a pencil and a micrometer or caliper to the sheet. Return to this page for step 5.',
+ 'Open Autodesk Fusion. Copy the values below into Fusion manually. If you reuse a rule or body, check off its steps once you have verified the existing work.',
+ 'Export one folded solid from Fusion. Titan25T uses this file to select tooling and plan the bends.',
+ 'Click Bend sheet at the top to review the plan. Click Modeling to return to this checklist. Wait until stage 6 to set up the press.',
+ 'Use the press touchscreen to program bends. Keep your sketch and tool ratings with you. Repeat steps 1–10 in bend order. Check off each step here once you have done it for every bend.',
+ 'Start with the verified Fusion model. Cut one blank and check the finished part before making the rest.',
+ 'Optional. Use steps 1–5 for a material or steps 6–9 for a tool. Keep reusable information in a shop spreadsheet or notebook. These steps do not count toward your 53 checks.'
+];
 const guide=[
   [
-    ["section", "At the bench · Check the drawing and sheet"],
-    ["step", "In *Modeling > Stock & tooling*, enter *Part and revision*. Keep the same revision on the drawing, Fusion model, STEP file and machine programs. Put units and finished tolerances in *Notes for this stage* at the bottom."],
-    ["step", "Match the sheet label or supplier paperwork to the drawing. Enter the grade and temper, if applicable, in *Material from stock label*. Enter the listed thickness in *Nominal thickness*. If the material is unclear, confirm it with the supplier."],
-    ["step", "Measure the sheet in several places away from burrs. Enter the lowest and highest readings in *Measured range*. In *Thickness for Fusion*, enter one value representative of the sheet. For readings of 0.119, 0.120 and 0.121 in, use 0.120 in."],
-    ["step", "Mark each bend on a sketch. Include its finished angle, length, flange dimensions, allowed inside radius and distance from the nearest feature edge to the bend tangent."],
-    ["section", "Fusion · Find the starting rule"],
-    ["step", "In Fusion, open the part or choose *File > New*, select *Part*, set the type to *Sheet Metal* and click *Create New*. Open *Design > Sheet Metal > Modify > Sheet Metal Rules Library*."],
-    ["step", "Look for a rule matching the material and measured thickness. Check its inside bend radius against the drawing and supplier’s minimum. If no rule matches, use the drawing and supplier data for a starting radius."],
-    ["step", "Check the K-factor in the rule. This value affects the flat length. If you have no matching rule, look for a documented value from a comparable bend or the material supplier. Flag any estimate in the notes below."],
-    ["section", "Titan25T · Prepare for the STEP review"],
-    ["step", "In *Notes for this stage*, write the starting radius, K-factor and their sources. Use them in stage 2. If either is unknown, confirm it before relying on the flat pattern."],
-    ["step", "Leave tool selection to Titan25T. After you open the folded STEP in stage 3, the planner shows its punch and die under *Bend sheet > Starting setup*. Check them in stage 4."],
-    ["note", "*Before cutting,* confirm the radius and K-factor for the selected tooling. If either changes, revise the Fusion rule and export the STEP again."]
+    ["section", "In the shop · Paper and pencil", "Identify the material and take measurements"],
+    ["step", "Start with a drawing or sketch of the finished part. Write the part name, revision, units and tolerances on it. For a first design, a name like “Bracket Rev A” is enough to identify it."],
+    ["step", "Read the sheet label or supplier’s paperwork. Write down the grade or alloy, temper if specified, and listed thickness. Check them against the drawing. Ask the supplier about missing or conflicting details."],
+    ["step", "Measure the sheet in several places away from burrs. Write down each reading in inches. Circle the lowest and highest readings."],
+    ["step", "On the sketch, label each bend with its length, finished inside angle, flange dimensions and allowed inside radius. For nearby holes or cutouts, note the distance from the closest edge to the start of the bend curve."],
+    ["section", "Titan25T website", "Fill in the five fields below"],
+    ["step", "In *Part and revision*, enter the identifier on your drawing. In *Material from stock label*, enter the grade and temper you wrote down."],
+    ["step", "Enter the supplier’s listed value in *Nominal thickness*. In *Measured range*, enter your lowest and highest readings, for example 0.119–0.121."],
+    ["step", "In *Thickness for Fusion*, enter one measured value typical of the sheet. For readings of 0.119, 0.120 and 0.121 in, enter 0.120. Resolve any variation outside the drawing’s tolerance before continuing."],
+    ["fields"],
+    ["section", "Titan25T website", "Prepare the values for Fusion"],
+    ["step", "Copy your tolerances and intended inside radius into *Notes for this stage* below. If the drawing gives no radius, start with a documented value for similar work. Check it against the supplier’s minimum for this material, thickness and angle."],
+    ["step", "If you have a verified K-factor from a similar part, add it and its source to the notes. Otherwise write “Check Fusion rule.” The K-factor affects how long the flat blank will be."],
+    ["note", "Keep your sketch. Use the same revision for your files and programs. Titan25T selects the punch and die when you open the STEP file in stage 3."]
   ],
   [
-    ["section", "Fusion · Create the sheet metal rule"],
-    ["step", "Close the rules library. In the Fusion Browser panel, check *Document Settings > Units*. Use inches for the values shown here, or convert them to your design units. Save the design with the part number and revision."],
-    ["step", "Reopen *Design > Sheet Metal > Modify > Sheet Metal Rules Library*. If the correct rule exists, close the library and skip to step 5."],
-    ["step", "Under *Default rules*, right-click a suitable rule and choose *Copy*. Under *Shared rules*, right-click the copy and choose *Edit*. Enter the following values."],
-    ["table", [["Name", "Include the alloy, temper, thickness and units. Add tooling when confirmed."], ["Thickness", "Copy *Thickness for Fusion* from stage 1."], ["Bend radius", "Use the starting inside radius from stage 1. Verify it in BendControl in stage 5."], ["K-factor", "Copy the K-factor from your stage 1 notes."], ["Minimum gap", "Enter the stock thickness. Check each relief against the design."]]],
-    ["step", "Review bend and corner reliefs. Click *Continue*, review the rule, click *Save* and close the library."],
-    ["step", "In Fusion’s Browser panel, hover over the component’s *Rule* row. Click *Switch rule > Select from library*. Choose the saved rule under *Shared rules* and click *OK*."],
-    ["section", "Create the base and flanges"],
-    ["step", "Activate the component. Click *Create Sketch*, select the XY plane, draw and dimension the closed base profile, then click *Finish Sketch*."],
-    ["step", "Choose *Sheet Metal > Create > Flange*. Select the profile, set *Orientation* to *Side 1* and *Operation* to *New Body*. Click *OK*."],
-    ["step", "Run *Flange* again. Select an edge, enter height, angle and width, and choose the bend position that gives the required finished dimensions. Use *Override rules > Bend override* for a different inside radius. Click *OK*. Repeat for each edge."],
-    ["step", "Choose *Design > Modify > Physical Material*. Drag the specified material onto the body. Close the dialog. Use *Inspect > Measure* to check outside dimensions, radii, thickness and finished angles. Save."]
+    ["section", "Autodesk Fusion", "Open the design and check the rule"],
+    ["step", "Open your sheet metal design. For a new design, choose *File > New*, select *Part*, set the type to *Sheet Metal* and click *Create New*. In the left Browser panel, check *Document Settings > Units*. Save with the part name and revision."],
+    ["step", "In *Design*, choose *Sheet Metal > Modify > Sheet Metal Rules Library*. Select a rule for your material. Compare its details with the table below. If they match, close the library and go to step 5."],
+    ["table", [
+      ["Thickness", "Use *Thickness for Fusion* from stage 1. The worksheet uses inches. Convert the value if the rule uses millimeters."],
+      ["Bend radius", "Use the intended inside radius. If the drawing gives a range, choose a value within it that meets the material minimum. Compare it with the controller prediction in stage 5."],
+      ["K-factor", "Use a verified value for this material, thickness and tooling. If you start with the rule’s estimate, mark it in *Notes for this stage* on this website and verify it before cutting."],
+      ["Minimum gap", "Start with one sheet thickness. Check that the gaps and corner reliefs fit your drawing."]
+    ]],
+    ["step", "To make a new rule, select *Default rules*, right-click a similar rule and choose *Copy*. Under *Shared rules*, right-click the copy and choose *Edit*."],
+    ["step", "Name the copy with the material, thickness and units. Enter the values above, check the bend and corner reliefs, then click *Continue* and *Save*. Close the library."],
+    ["step", "Expand the component in the Browser. If the *Rule* row already shows the right name, keep it. Otherwise hover over that row, click the *Switch rule* icon on the right, select the rule from the library and click *OK*."],
+    ["section", "Autodesk Fusion", "Build the base and walls"],
+    ["step", "For an existing body, edit its sketch and flanges as needed and go to step 9. For a new body, activate the component, click *Create Sketch* and select the XY plane. Draw and dimension a closed outline of the base. Click *Finish Sketch*."],
+    ["step", "Choose *Sheet Metal > Create > Flange*. Click inside the sketch outline. Choose *Side 1* for orientation and *New Body* for operation. Click *OK*. You should see a flat sheet at the rule thickness."],
+    ["step", "Choose *Flange* again and select a base edge. Set the height, angle, width and bend position. For a different inside radius, use *Override rules > Bend override*. Check the preview against the sketch and click *OK*. Repeat for each wall."],
+    ["step", "Open *Modify > Physical Material*. Drag the specified material onto the body and close the panel. Use *Inspect > Measure* to check thickness, outside dimensions, inside radii and finished angles against the sketch. Save the folded model."]
   ],
   [
-    ["section", "Fusion · Check the folded solid"],
-    ["step", "Finish any active flat pattern. Return to the folded model. Confirm the design to export contains one solid with planar faces and circular bends. Use inches or millimeters."],
-    ["step", "Match the geometry to a supported shape below. If the part falls outside these limits, use a separate engineering review. Keep all production features in the design."],
-    ["table", [["Open box", "Use four equal-height 90° walls, a common inside radius, full edges and square open corners at the base tangencies. The box reader excludes cutouts."], ["Angle", "Use one full bend. The longer panel is the web. The shorter flange is B1. Its inside face defines Face A."], ["Channel or Z", "Use two parallel, full bends. The section reader accepts round web holes. Check their locations from the B1 tangent and left edge."]]],
-    ["section", "Export from Fusion"],
-    ["step", "Choose *File > Export*. Enter the part number and revision. Select *STEP Files* (.step or .stp), choose a folder for this revision and click *Export*. Wait for the export to finish."],
-    ["step", "In Finder or File Explorer, open that folder and locate the STEP. Check the revision, modification time and file size. The planner accepts files smaller than 12 MB."],
-    ["section", "Titan25T · Import the folded part"],
-    ["step", "In Titan25T, click *Bend sheet* in the header. Click *Choose file* on the opening screen or *Open STEP* if a part is already loaded."],
-    ["step", "Select the folded STEP and click *Open*. The planner reads the file and selects tooling automatically."],
-    ["step", "Compare the filename, material, dimensions and bend count with the drawing and stage 1 entries. Hover over the part summary for unrounded thickness. Click *Modeling* to resume this checklist."],
-    ["step", "If import fails, read the displayed reason. Correct the Fusion design or export, then repeat the import. For an open job, click *Open STEP* to replace it or *Close part* to start over."],
-    ["note", "*Check the material explicitly.* Missing material data can appear as A1008 cold-rolled mild steel at 60 ksi. A populated field alone does not confirm the stock."]
+    ["section", "Autodesk Fusion", "Check what you are exporting"],
+    ["step", "If a flat pattern is open, click *Finish Flat Pattern*. Expand *Bodies* in the Browser. The part to export must be one folded solid with flat faces, circular bends and uniform thickness."],
+    ["step", "Find your shape below. If it falls outside these limits, stop and have the complete part reviewed separately. Keep all holes and cutouts in the production model."],
+    ["table", [
+      ["Open box", "Four equal-height, full-length 90° walls with the same inside radius. Each wall ends where the adjacent bend starts. Corners are square and open. No holes or cutouts."],
+      ["Angle", "One full-width bend. The longer panel is the web. The shorter leg is B1. Only round through-holes entirely within the straight web are supported."],
+      ["Channel or Z", "Two parallel bends that span the full width. The center panel is the web. Only round through-holes entirely within the straight web are supported."]
+    ]],
+    ["step", "Choose *File > Export*. Name the file with the part and revision, choose *STEP Files* and select a folder you can find again. Click *Export* and wait for it to finish."],
+    ["section", "Finder or File Explorer", "Check the saved file"],
+    ["step", "Open the export folder. Select the .step or .stp file. Use *Get Info* on Mac or *Properties* on Windows to check that the revision and modification time are current and the file is under 12 MB."],
+    ["section", "Titan25T website", "Load the STEP and verify the result"],
+    ["step", "Click *Bend sheet* at the top. Click *Choose file* on the empty screen or *Open STEP* to replace a part. Select the file you just checked and click *Open*."],
+    ["step", "Look for your filename above the flat pattern. If you see an error, read the reason, correct the model or export in Fusion and repeat steps 3–5. A previous part may still be on screen."],
+    ["step", "Compare the material and thickness under the filename with the sheet label and measurements. Hover over that line for the unrounded thickness. If the material is missing from the STEP, Titan25T assumes A1008 cold-rolled steel at 60 ksi. Stop if that assumption is wrong."],
+    ["step", "Compare the flat pattern and bend count with your sketch. For boxes, also check the outside dimensions under the filename. Check hole locations from the left edge and where the flat web meets the B1 curve. Click *Modeling* to resume the checklist."],
+    ["note", "The bend sheet is read-only. To correct a part, change it in Fusion, export it again and click *Open STEP*. Changing worksheet entries alone leaves the bend sheet unchanged."]
   ],
   [
-    ["section", "Titan25T · Read the selected order"],
-    ["step", "Open *Bend sheet*. Match each bend ID to the flat pattern. On boxes, B1 and B2 run along the longer edges. B3 and B4 run along the shorter edges. Follow the displayed sequence even when the IDs appear out of order."],
-    ["step", "Under *Starting setup*, find *Punch* and *Die*. Match the IDs to the actual tools. Check that V is at least 8 × measured thickness, feature clearance is at least 0.75 × V and flanges meet the die maker’s minimum. For the optional V check in *Modeling > Bend review*, use the tool specification because the sheet rounds the opening."],
-    ["table", [["Punch, Die, H1 holders", "Check section lengths, quantities and continuous holder support. Verify punch profile and overbend clearance, and check the nose radius against the material minimum."], ["Fingers L / R", "Read each finger center from bed center as seen by the operator. Negative means left. Positive means right."], ["Projection E", "Read the common distance from the block front to the lower stop."], ["Gauge X / R", "Read both coordinates. The model uses the lower edge with X zero at die center and R zero at die top."]]],
-    ["step", "Read each amber *Before B…* strip before its bend. Replace only the listed settings. Carry all others forward. For example, “P2 and D5 → 4″ + 2″ each” calls for one 4″ and one 2″ section of each tool."],
-    ["step", "Compare the two top views. Keep the gauge at the top. Read CW as clockwise from above. Locate the orange active flange, the contact edge and the required turn. Check the Before and After views."],
-    ["section", "Titan25T · Inspect each bend"],
-    ["step", "Click *Play*. Select a bend to pause at its turn. Drag the timeline through insertion, forming, retraction and removal. Drag the view to orbit. Double-click to reset it."],
-    ["step", "Read each *PASS* or *FAIL* and its reason. Red shows overlap at the current pose. A failure can remain after the red disappears. Review stop contact separately. Check manual finger moves and access to the locks outside the simulation."],
-    ["step", "Stop on a failure, unresolved contact, unavailable setup or stock mismatch. Correct the source model where applicable, export again and reopen the STEP. The sheet is read-only. Resolve unsupported cases independently before proceeding."],
-    ["note", "*PASS covers modeled fit only.* Recheck actual clearance and loads. If tooling changes the predicted radius or K-factor, update Fusion and repeat stages 2–4."]
+    ["section", "Titan25T · Bend sheet", "Read the plan from top to bottom"],
+    ["step", "Follow the bend rows from top to bottom, even if B3 comes before B1. Match each ID to the flat pattern. On boxes, B1 is front, B2 back, B3 left and B4 right."],
+    ["step", "Find *Starting setup*. Copy the first row’s settings onto your sketch using the labels below. If you see *Setup unavailable* or no replay, read the failure messages and stop until the cause is resolved."],
+    ["table", [
+      ["Punch, Die, H1 holders", "Copy the tool IDs, section lengths and quantities. Include holders when listed. V is the width of the opening at the top of the die."],
+      ["Fingers L / R", "Copy both finger positions. From the operator’s side, negative is left of bed center and positive is right."],
+      ["Projection E", "Both fingers use this distance from the front of the block to the lower stop."],
+      ["Gauge X / R", "X is the distance from the die centerline. R is the height relative to the die top. The planner uses the lower finger edge."]
+    ]],
+    ["step", "Read each amber *Before B…* strip. Write the changes next to that bend. Carry every other setting forward. For example, “P2 and D5 → 4″ + 2″ each” means one 4″ and one 2″ section of each tool."],
+    ["step", "Read the top views left to right, with the gauge at the top. Apply *Flip* first if shown, then the clockwise (*CW*) turn. *Straight* means no turn. Face A is the inside face of B1. Compare the orange flange in *Before* and *After*."],
+    ["step", "Click *Play*. Click a bend row to pause at its turn. Drag the timeline to inspect the approach, bend and removal. Drag the view to rotate it and double-click to reset it."],
+    ["step", "Check every *PASS* or *FAIL*. Red marks a collision at the displayed instant. A failure still applies after the red clears. Investigate any “Flange touches stops” message, even on a pass. Stop until all issues are resolved."],
+    ["section", "Tool specifications and sketch", "Check the proposed tools"],
+    ["step", "Match the listed IDs and lengths to tools you have. Check continuous holder support, clearance during overbend and access to the finger locks. Compare the punch nose radius with the material minimum. Verify the limits below for each setup."],
+    ["table", [
+      ["Die opening", "Use the manufacturer’s exact V. The shop minimum is 8 × measured thickness. The bend sheet rounds the displayed opening."],
+      ["Nearby features", "From the start of the bend curve to the nearest feature edge, allow at least 0.75 × V along the flat sheet."],
+      ["Flange length", "Compare each flange with the die maker’s minimum for the planned angle and opening."]
+    ]],
+    ["review"],
+    ["note", "*PASS* covers modeled fit only. Check actual clearances and loads separately. If you change the design, repeat the export and bend review."]
   ],
   [
-    ["section", "BendControl · Enter one operation at a time"],
-    ["step", "On the press controller, open *Create Bend*. Use *Bend sheet > Starting setup* with all *Before B…* changes through this bend. Match the material to the sheet label. Verify installed heights and effective V against the tool specifications."],
-    ["step", "Enter the finished inside angle under *Desired Bend Angle (Included)*. Enter measured *Material Thickness* and actual *Bend Width* across the tooling. Use the engaged bend length for this operation."],
-    ["step", "Check *Angle Compensation* against the approved correction for this setup. Account for material springback only once. Review start clearance and additional retract against the formed part."],
-    ["step", "For a powered move, enable *Add Backgauge Move*. Select the calibrated lower reference edge. Enter the reviewed X and R for this operation. Confirm the locating edge and datum before using these coordinates."],
-    ["step", "Read *Predicted Inside Bend Radius* and *Calculated Bend Tonnage*. In Titan25T under *Modeling > BendControl*, put both values and the bend ID in *Notes for this stage*. If the radius conflicts with Fusion, resolve the difference and repeat the model review."],
-    ["step", "In Titan25T, open *Bend sheet* and expand *Machine limits by stock thickness*. Check nominal and measured thickness. Use the stricter row below and any lower manufacturer limit."],
-    ["table", [["Both below 0.375″", "Limit the load to 25 short tons total and 12.5 per ram. Use the applicable rated bend length, up to 33″."], ["Either at least 0.375″", "Use 20 short tons total and 10 per ram. Apply 80% of the applicable rated length once. The shop caps for 3/8″ and 1/2″ mild steel are 12″ and 7.2″ respectively."]]],
-    ["step", "Check the load on each ram. For a centered, symmetric load, divide total tons by two. For an offset load, verify the distribution independently. Never assume an equal split."],
-    ["step", "Divide total tons by engaged length. Convert to the units on each punch, die and holder rating. Check all three ratings, minimum engagement and mounting requirements."],
-    ["step", "Stop if a limit is exceeded, a rating is missing or a warning remains unresolved. Select a suitable setup and repeat the review. Use the controller’s full calculated load for each bend."],
-    ["step", "Back in BendControl, click *Save* and identify the bend by part, revision and bend ID. Repeat steps 1–10 for each remaining bend. Compare the saved entries against the sequence."],
-    ["note", "*Keep the calculations separate.* The planner estimates a 90° air bend even for other angles. Its peak value is the largest single estimate. Do not add the loads of successive bends."]
+    ["section", "Press touchscreen · BendControl", "Enter one bend"],
+    ["step", "Open *Create Bend*. Select the punch and die for this row, including the changes you wrote on the sketch. Check the installed heights, holder and V opening against the tool specifications. Select the material that matches the sheet label."],
+    ["step", "Enter the values below in *Create Bend*. Use the full values from your sketch and measurements. Titan25T rounds the angle and length shown under each bend ID."],
+    ["table", [
+      ["Desired Bend Angle (Included)", "The final angle inside the two legs. For a square corner, enter 90°."],
+      ["Material Thickness", "The measured thickness you used in Fusion, in inches."],
+      ["Bend Width", "The length of sheet being bent along the punch for this operation. This can be shorter than the overall part."]
+    ]],
+    ["step", "Compare *Angle Compensation* with the correction established for this setup. Account for material springback only once. Review the starting clearance and *Additional Retract After Bend* for the shape at this point in the sequence."],
+    ["step", "For a powered gauge move, enable *Add Backgauge Move*. Verify that *Reference Edge Stop* and the X and R zero positions match the lower-edge setup in stage 4. Only then enter this row’s X and R. If the references differ, stop and resolve them."],
+    ["step", "On the right of *Create Bend*, read *Predicted Inside Bend Radius* and *Calculated Bend Tonnage*. Write both beside the bend ID on your sketch. If the radius differs from Fusion, resolve it before saving. Repeat stages 2–4 if the model changes."],
+    ["section", "Titan25T · Bend sheet", "Check the machine limits"],
+    ["step", "On the website, open *Bend sheet* and expand *Machine limits by stock thickness*. Check the nominal and measured thickness yourself. Highlighting uses only the STEP thickness. Hover over a row for exact thickness. If no row matches, obtain the manufacturer’s rating."],
+    ["table", [
+      ["Both below 0.375″", "Shop maximums are 25 short tons total and 12.5 per ram. Use the rated bend length for this setup, up to 33″."],
+      ["Either 0.375″ or more", "Shop maximums are 20 short tons total and 10 per ram. Use 80% of the rated length. The chart’s Shop length already includes this reduction. For 3/8″ and 1/2″ mild steel the caps are 12″ and 7.2″."],
+      ["Which limit applies?", "Use the lower of the shop and manufacturer limits. Never reduce the controller’s calculated load to make it fit."]
+    ]],
+    ["section", "Sketch and tool ratings", "Check the load for this bend"],
+    ["step", "Check the full calculated load and bend length against the applicable limits. For a centered, symmetric load, divide the total by two and check each ram. For an uneven or offset load, obtain a verified load distribution first."],
+    ["step", "Divide the load by the length being bent. For example, short tons divided by inches gives short tons per inch. Convert to the units on each tool rating. Check the punch, die and holder ratings, minimum supported lengths and mounting requirements."],
+    ["section", "Press touchscreen · BendControl", "Review and save"],
+    ["step", "Read all warnings and review the calculated positions in *Create Bend*. Stop for a missing rating, exceeded limit or unresolved warning. If the setup changes, repeat the affected checks before saving."],
+    ["step", "Click *Save*. Include the part, revision and bend ID in the name, for example *Bracket Rev A B2*. Repeat for each row in order. When finished, check that every row has a saved bend."],
+    ["note", "Use *Calculated Bend Tonnage* for each bend. Titan25T’s *Est. peak load* is the largest single 90° estimate, even if your bends have other angles. Do not add successive bend loads."]
   ],
   [
-    ["section", "Fusion · Release the flat pattern"],
-    ["step", "In Fusion, activate the folded component. Click *Sheet Metal > Create > Create Flat Pattern*. Select the main base face as the stationary face. Click *OK*."],
-    ["step", "Create a drawing with folded and flat views. Choose *Tables > Bend Table*, select the flat view and place the table. Match the drawing’s bend numbers to the planner IDs by location."],
-    ["step", "Dimension each bend centerline from its actual locating edge. Compare the developed blank and bend locations with the planned gauge moves. Resolve discrepancies before cutting."],
-    ["step", "In Titan25T, open *Bend sheet* and click *Print sheet*. Choose US Letter, landscape. Save the PDF with the job revision. Keep the Fusion drawing with it. The printout omits the animation and limits chart."],
-    ["note", "*Check precision.* Imports start at K = 0.410. Verify the Fusion rule independently. The sheet rounds dimensions to 0.01″ and gauge X/R to 0.005″. Use the verified Fusion flat for cutting and the drawing for tolerances."],
-    ["section", "Cut the blank and assemble the program"],
-    ["step", "In Fusion *Manufacture*, create a cutting setup from the flat pattern. Select the correct machine and post. Set the stock origin at the lower left as viewed from the front, with X right and Y away."],
-    ["step", "Select the cut profiles, check stock placement and simulate the toolpath. Post the NC file. Verify the origin and extents at the plasma table. Follow the table procedure to cut and deburr the blank. Check its dimensions."],
-    ["step", "In BendControl, open *Run > New*. Click *Add Bend*, select the first saved operation and click *Add Bend* again. Repeat in sheet order. Save the program. Review each tool, angle, gauge move and tonnage."],
-    ["section", "Form and inspect the first article"],
-    ["step", "Follow the <a href=\"https://www.langmuirsystems.com/pages/titan25t-assembly\" target=\"_blank\" rel=\"noopener\">Langmuir Titan 25T guide</a> for safeguarding, energy isolation, tool installation and homing. Install the starting setup. Verify finger spacing, projection, reference edge, X/R zero and actual clearance."],
-    ["step", "Read the next bend row before each operation. Stop for each listed change. Follow the machine’s safe setup procedure and recheck the datum after tooling changes. Confirm orientation and contact before resuming."],
-    ["step", "Measure the finished angles, flange heights, outside dimensions and critical features against the drawing. Enter deviations in *Notes for this stage*. Hold remaining parts until corrections are verified and the first article meets tolerance."]
+    ["section", "Autodesk Fusion", "Make a drawing from the flat pattern"],
+    ["step", "Verify the radius and K-factor for this setup. If either changes, repeat stages 2–5. Activate the existing flat pattern or select the sheet metal component and choose *Sheet Metal > Create > Create Flat Pattern*. Click the broad base face to hold it stationary, then click *OK*."],
+    ["step", "Save the design. Right-click the component in the Browser and choose *Create Drawing*. Choose the flat pattern representation, click *OK* and place the flat view. Use *Base View* to add the folded part."],
+    ["step", "Choose *Tables > Bend Table*, select the flat view and click to place the table. Match bends by location because Fusion may number them differently. Dimension each bend centerline from the edge that contacts the gauge for that bend."],
+    ["section", "Titan25T · Bend sheet", "Compare the drawing and the plan"],
+    ["step", "Open *Bend sheet*. Compare the blank and gauge moves with the bend locations on the Fusion drawing. Resolve any differences. Click *Print sheet* and choose US Letter, landscape. Keep the printout with the drawing. The animation and limits chart stay on screen."],
+    ["note", "Use the verified Fusion flat pattern for cutting. Titan25T starts STEP imports at K = 0.410 and rounds most dimensions to 0.01″ and X/R to 0.005″. Use the drawing for tolerances."],
+    ["section", "Autodesk Fusion · Manufacture", "Prepare the plasma program"],
+    ["step", "Return to the part in Fusion. In *Manufacture*, choose *Setup > New Setup* for the flat pattern. Select the plasma machine, cutting operation and stock. Follow the table below to create the NC file."],
+    ["table", [
+      ["Origin", "From the front of the table, place the origin at the stock’s lower-left corner. Confirm X points right and Y points away from you."],
+      ["Cut contours", "Choose *Fabrication > Cutting > 2D Profile*. Select the plasma tool and profiles to cut. Simulate the toolpath and confirm it stays on the stock."],
+      ["NC file", "Choose *Post Process*, select the post processor for your machine and save the file with the part name and revision."]
+    ]],
+    ["section", "Plasma table", "Cut and check one blank"],
+    ["step", "Load the NC file for this revision. Verify that its origin and cutting area match the sheet on the table. Follow the table’s operating procedure to cut one blank. Deburr it and check the outline and feature locations against the flat drawing."],
+    ["section", "Press touchscreen · BendControl", "Assemble the program"],
+    ["step", "Choose *Run > New*. Click *Add Bend*, select the saved bend for the first row and click *Add Bend* again. Repeat in the printed order. Compare the tools, angles, gauge moves and loads with your sketch, then save the program with the part and revision."],
+    ["section", "Press and inspection area", "Form and measure the first part"],
+    ["step", "Follow the <a href=\"https://www.langmuirsystems.com/pages/titan25t-assembly\" target=\"_blank\" rel=\"noopener\">Langmuir Titan 25T guide</a> for safeguarding, energy isolation, tool installation and homing. Check the starting tools, finger spacing, projection, reference edge, X/R zeros and actual clearances against the reviewed plan."],
+    ["step", "Before each bend, read its printed row. Stop for any listed setup change. Follow the machine’s setup procedure and recheck the reference zeros after tooling changes. Verify which face is up and which edge contacts the stops before proceeding."],
+    ["step", "Measure the finished angles, flange heights, outside dimensions and critical features. Write actual values beside the drawing dimensions. Make the remaining parts only after you verify any corrections and the first part meets tolerance."]
   ],
   [
-    ["section", "Add a material"],
-    ["step", "Use a spreadsheet or notebook outside Titan25T for reusable shop records. For new stock, copy the grade, temper, nominal thickness and measurements from stage 1. Include units."],
-    ["step", "Record the producer’s minimum bend radius at the applicable thickness and angle. Enter tensile strength Su in psi. Record the source of both values."],
-    ["step", "Open *BendControl > Punch / Die &amp; Materials*. Copy the inside bend radius percentage from a verified matching material. If the record must be derived, use the shop calculation below and check the controller’s prediction."],
-    ["table", [["Known radius Ri", "Use the formed inside radius and effective V opening in the same units. Calculate P = 100 × (Ri ÷ V) × (60,000 ÷ Su)."], ["Known percentage Q", "If Ri is Q percent of V, calculate P = Q × (60,000 ÷ Su). Use 16 for 16%."], ["Check the result", "Calculate Ri = V × (P ÷ 100) × (Su ÷ 60,000). Compare with the controller and the verified source before accepting the entry."]]],
-    ["step", "Create or duplicate the material in BendControl. Enter tensile strength, inside radius percentage and material springback in degrees. Save. Copy the controller name into the shop record."],
-    ["step", "Add a row for each thickness, punch, die opening and holder combination. Record the applicable K-factor and whether it is estimated or verified. Keep springback and angle corrections separate."],
-    ["section", "Add a punch, die or holder"],
-    ["step", "Assign a tool ID. Record its type, section lengths and quantities. Attach the manufacturer’s profile. Mark unmeasured dimensions as provisional."],
-    ["step", "Record punch angle, nose radius and shoulder-to-tip height. For each die opening, record the effective V, minimum flange by angle, holder ID and combined installed height."],
-    ["step", "Record each load rating, original units, minimum engagement and mounting restrictions. Verify critical dimensions on the actual tools before use."],
-    ["step", "On the controller, open *BendControl > Punch / Die &amp; Materials*. Save the punch height and each die configuration’s effective opening and installed height. Cross-reference the controller names to the shop IDs. Return to stage 1."],
-    ["note", "*Keep the records separate.* A new BendControl or shop entry does not update the website’s built-in inventory. Confirm the planner uses the same profiles before relying on its results."]
-  ],
-
+    ["section", "Shop spreadsheet or notebook", "Identify a material"],
+    ["step", "Look for the same grade or alloy, temper and nominal thickness. If there is no match, start a new entry. Copy the sheet label and measurements from stage 1, keeping the listed thickness and measured range separate. Include units."],
+    ["step", "Look up the producer’s minimum inside radius for this thickness and angle. Find the tensile strength in the mill report or supplier data. Write both values and their sources in the entry. Use psi for tensile strength."],
+    ["section", "Press touchscreen · BendControl", "Check the material settings"],
+    ["step", "Open *Punch / Die &amp; Materials*. Look for a verified match. Check its tensile strength, inside bend radius percentage and springback. If no match exists, get documented values for this material before creating an entry."],
+    ["table", [
+      ["Known radius", "Divide the verified inside radius by the die opening V, using the same units. Multiply by 100 to get the percentage Q. For 16%, use 16."],
+      ["Shop estimate", "If you need an estimate, use the shop formula P = Q × (60,000 ÷ Su), where Su is tensile strength in psi. P is an estimated controller percentage. Verify it against documented results for this material and die."],
+      ["Predicted radius", "For a shop estimate, multiply V × (P ÷ 100) × (Su ÷ 60,000). Compare with the prediction in *Create Bend*. Resolve differences before relying on the entry."],
+      ["Springback", "This is the angle the material recovers after the load is released. Record it in degrees, separately from any correction on an individual bend."]
+    ]],
+    ["step", "Keep a matching entry. Otherwise duplicate a similar material or create one, give it a distinct name and enter the verified values. Save it. Use *Create Bend* to compare the predicted radius with your source for the same setup."],
+    ["section", "Shop spreadsheet or notebook", "Connect the material to your tools"],
+    ["step", "Write the controller’s material name beside the grade. Add a row for each thickness, punch, die opening and holder combination. Record the K-factor and its source. Mark estimates so they can be verified before cutting."],
+    ["step", "For a new punch, die or holder, assign a short ID and write it beside the manufacturer’s part number. Attach the profile drawing and list the length and quantity of each section you own."],
+    ["step", "For a punch, record the angle, nose radius and shoulder-to-tip height. For each die opening, record V, minimum flange length by angle, holder ID and total installed height including the holder."],
+    ["step", "Copy the manufacturer’s load rating with its original units, minimum engagement and mounting restrictions. Mark unverified dimensions and confirm them on the actual tools before use."],
+    ["section", "Press touchscreen · BendControl", "Match the controller to the tool list"],
+    ["step", "Open *Punch / Die &amp; Materials*. Save the punch height and a die entry for each opening and installed height you use. Write the controller names beside the shop IDs in your tool list."],
+    ["note", "Changing the controller or a spreadsheet does not update Titan25T’s built-in tool list. Confirm that the site models the same tools before using the plan. Use the return button below to resume the checklist."]
+  ]
 ];
 const counts=guide.map(blocks=>blocks.filter(([type])=>type==='step').length);
 const total=counts.slice(0,-1).reduce((a,b)=>a+b,0);
 const key='titan25t.modeling.v1';
-const blank=()=>({version:2,stage:0,checked:{},notes:{},name:'',material:'',nominal:'',range:'',thickness:'',die:''});
+const blank=()=>({version:3,stage:0,checked:{},notes:{},name:'',material:'',nominal:'',range:'',thickness:'',die:''});
 let state=blank();
-const saved='This browser saves one worksheet on this site. New job clears it.';
+const saved='This browser saves one worksheet on this site. New job clears it. Entries stay on this device.';
 const temporary='Storage unavailable. Progress lasts only until you reload.';
 try{
  const data=JSON.parse(localStorage.getItem(key));
  if(data && Number.isInteger(data.stage) && guide[data.stage] && data.checked && data.notes){
   state={...blank(),...data};
-  // The old manual tool-selection checks do not complete the new Fusion steps.
-  if(!data.version)for(let j=4;j<counts[0];j++)delete state.checked['0-'+j];
+  // Keep previously completed work only where the revised step covers the same task.
+  if(data.version!==3){
+   const previous=data.checked;
+   state.version=3;
+   state.checked={...previous};
+   for(let j=4;j<counts[0];j++)delete state.checked['0-'+j];
+   if(data.version===2){
+    state.checked['0-4']=!!(previous['0-0'] && previous['0-1'] && data.name && data.material);
+    state.checked['0-5']=!!(previous['0-2'] && data.nominal && data.range);
+    state.checked['0-6']=!!(previous['0-2'] && data.thickness);
+    state.checked['0-7']=!!(previous['0-0'] && previous['0-7']);
+    state.checked['0-8']=!!(previous['0-6'] && previous['0-7']);
+   }
+   // The import, error recovery and result checks changed order.
+   state.checked['2-4']=!!(previous['2-4'] && previous['2-5']);
+   state.checked['2-5']=!!previous['2-7'];
+   state.checked['2-7']=!!previous['2-6'];
+   // Review now separates contact checks from physical tooling checks.
+   state.checked['3-6']=!!(previous['3-1'] && previous['3-6']);
+  }
  }
  $('mStatus').textContent=saved;
 }catch{$('mStatus').textContent=temporary}
@@ -2043,38 +2126,38 @@ function render(){
  const i=state.stage;
  $('mHeading').textContent=titles[i];
  $('mStage').textContent=i===6?'REFERENCE':'STAGE 0'+(i+1)+' / 06';
- $('mCaption').textContent=[
-  'Enter one part and revision here. Use inches for all measurements. Copy the values into Fusion manually.',
-  'Work in Autodesk Fusion. Return here to check off each step.',
-  'Export from Fusion, then switch to Bend sheet in Titan25T.',
-  'Read the setup on Bend sheet. Return to Modeling for the optional V check and record setup details in Notes for this stage.',
-  'Use the press controller for data entry. Keep the Titan25T bend sheet open for comparison.',
-  'Start in Fusion, print from Titan25T, then move to the shop.',
-  'Optional steps for your own shop files and the press controller. These checks do not count toward progress.'
- ][i];
+ $('mCaption').textContent=captions[i];
+ const prior=[1,4,5].includes(i)?[0,1].filter(n=>i>n && state.notes[n]):[];
+ $('mPrior').hidden=!prior.length;
+ $('mPriorText').textContent=prior.map(n=>stages[n]+' — '+state.notes[n]).join('\n');
  $('mFields').hidden=i!==0;
  $('mSummary').hidden=i===0;
- $('mSummary').textContent=[state.name,state.material,state.thickness&&('Fusion '+state.thickness+'″'),state.nominal&&('Nominal '+state.nominal+'″'),state.range&&('Range '+state.range+' in')].filter(Boolean).join(' · ')||'Enter part and stock details in Stock & tooling.';
+ $('mSummary').textContent=[state.name,state.material,state.thickness&&('Fusion '+state.thickness+'″'),state.nominal&&('Nominal '+state.nominal+'″'),state.range&&('Range '+state.range+' in')].filter(Boolean).join(' · ')||'Enter part and stock details in Part & stock.';
  $('mReview').hidden=i!==3;
  $('mCalc').hidden=i!==3;
  for(const field of fields)$('m'+field[0].toUpperCase()+field.slice(1)).value=state[field];
- $('mNotes').placeholder=['Units, tolerances, inside radius, K-factor and sources','Fusion rule name and any bend overrides','STEP filename and revision','Tool IDs, sections, finger positions and changes','Bend ID, predicted radius and tonnage','Measured dimensions and deviations','Source documents and shop file locations'][i];
+ $('mNotes').placeholder=['Tolerances, inside radius, K-factor and sources','Fusion rule name, any estimated values and bend overrides','STEP filename and revision','Tool IDs, sections, finger positions and changes','Bend ID, predicted radius and tonnage','Measured dimensions and deviations','Source documents and shop file locations'][i];
  $('mNotes').value=state.notes[i]||'';
  let j=0;
  // Only authored guide text reaches innerHTML. User fields are assigned through value.
- $('mSteps').innerHTML=guide[i].map(([kind,text])=>{
-  if(kind==='section')return '<h2>'+text+'</h2>';
+ const renderBlocks=blocks=>blocks.map(([kind,text,title])=>{
+  if(kind==='section')return '<h2><small>'+text+'</small>'+title+'</h2>';
   if(kind==='table')return '<dl>'+text.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+bold(v)+'</dd></div>').join('')+'</dl>';
   if(kind==='note')return '<p class="mNotice">'+bold(text)+'</p>';
   const id=i+'-'+j++;
   return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'><span class="mNum">'+String(j).padStart(2,'0')+'</span><span>'+bold(text)+'</span></label>';
  }).join('');
- $('mPrev').hidden=i===0;
- $('mNext').textContent=i===5?'Open bend sheet →':i===6?'Back to stock & tooling':'Next: '+stages[i+1]+' →';
+ // Keep the live controls in place between the instructions they belong to.
+ const split=guide[i].findIndex(([kind])=>kind==='fields'||kind==='review');
+ $('mLead').innerHTML=renderBlocks(split<0?guide[i]:guide[i].slice(0,split));
+ $('mTail').innerHTML=split<0?'':renderBlocks(guide[i].slice(split+1));
+ $('mPrev').hidden=i===0||i===6;
+ $('mNext').textContent=i===5?'Open bend sheet →':i===6?'Return to '+stages[state.resume??0]:'Next: '+stages[i+1]+' →';
  calculate();progress();
 }
 function go(i){
- state.stage=i;save();render();
+ if(i===6&&state.stage!==6)state.resume=state.stage;
+ guideScroll=0;state.stage=i;save();render();
  $('mHeading').focus({preventScroll:true});window.scrollTo(0,0);
  $('mNav').children[i].scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -2088,11 +2171,14 @@ $('mSteps').onchange=e=>{
  state.checked[id]=e.target.checked;save();progress();
 };
 $('mPrev').onclick=()=>go(state.stage-1);
-$('mNext').onclick=()=>{if(state.stage===5)location.hash='bend-sheet';else go((state.stage+1)%guide.length)};
+$('mNext').onclick=()=>{if(state.stage===5)$('sheetLink').click();else go(state.stage===6?state.resume??0:state.stage+1)};
 $('mNew').onclick=()=>{
- if(!confirm('Clear this modeling job, including notes and checkmarks? The open bend sheet will stay unchanged.'))return;
- state=blank();go(0);$('mName').focus();
+ if(!confirm('Clear the part details, measurements, notes and checkmarks in this browser? The open bend sheet will stay unchanged.'))return;
+ state=blank();go(0);
 };
+// Keep the reader’s place when checking the plan against a long stage.
+let guideScroll=0;
+$('sheetLink').onclick=()=>{if(!$('modeling').hidden)guideScroll=window.scrollY};
 function route(){
  const modeling=location.hash==='#modeling';
  if(modeling)pause();
@@ -2104,7 +2190,7 @@ function route(){
  }
  document.title='Titan 25T · '+(modeling?'Modeling':'Bend sheet');
  if(!modeling&&job)showFrame(elapsed);
- window.scrollTo(0,0);
+ window.scrollTo(0,modeling?guideScroll:0);
 }
 render();window.addEventListener('hashchange',route);route();
 })();

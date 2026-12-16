@@ -187,7 +187,7 @@ documents/Titan_Tooling_Inventory.md
 CURRENT TONNAGE REVIEW    /    11 DEC 2026
 
 documents/Titan25T_Tonnage_Review.pdf
-  Shop limits for Fusion_Sheet_Metal.pdf, steps C.5 through C.9.
+  Shop limits for Modeling, stage 5 (BendControl).
   At 0.375 in or thicker in either nominal or reviewed stock, limit
   every material to 20 tons total and 10 tons per ram. Apply the 20%
   reduction once to the applicable bend length. The 3/8 and 1/2 in
@@ -218,10 +218,9 @@ ORIGINAL DOCUMENT INDEX    /    ORIGINAL PACKAGE PATHS
 
 CURRENT DOCUMENTS
 
-Fusion_Sheet_Metal.pdf
-  Seven-page Fusion and Titan25T workflow. Open Modeling for the interactive
-  procedure, stock calculations, progress and stage notes. Use New job to
-  clear the browser’s saved guide when starting another part.
+Titan25T_Part_Review.html
+  Open Modeling for the current Fusion and Titan25T procedure, stock
+  calculations, progress and stage notes. New job clears the saved worksheet.
 
 Titan_Tooling_Measurement_Worksheets.pdf
   Six-page fillable dimension worksheets, with two profiles per page.
@@ -244,9 +243,9 @@ Reference_Concepts/titan_backgauge_setting_fixture.png
 
 EARLIER DOCUMENTS
 
-Earlier_Documents/Fusion_Sheet_Metal_Project_Reference.pdf
-  Initial two-page Fusion setup reference. The current procedure is
-  Fusion_Sheet_Metal.pdf in the main folder.
+archive/Fusion_Sheet_Metal_Project_Reference.pdf
+archive/Fusion_Sheet_Metal.pdf
+  Historical guides. Use the Modeling tab for the current procedure.
 
 Earlier_Documents/Titan_Machine_Section_Review.png
 Earlier_Documents/Titan_Machine_Updated_Model_Review.png

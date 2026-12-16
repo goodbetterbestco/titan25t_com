@@ -24,10 +24,11 @@ persist for one job per browser origin, independently of the loaded STEP file.
 Use **New job** when changing parts. Switching tabs pauses playback and keeps
 the current sheet open. Reloading clears the STEP file.
 
-Keep the inline guide and [PDF](Fusion_Sheet_Metal.pdf) together when revising
-the procedure. Stage 1 records stock measurements in inches. Copy values into Fusion manually.
-The planner selects tooling from the STEP. Stage 4 has an optional V-opening
-calculator that does not change the plan.
+Maintain the instructions in the Modeling tab. The previous PDF in
+`archive/` is historical. Stage 1 starts with measurements taken on paper,
+then collects the part and stock details in inches. Copy them into Fusion
+manually. Stage 4 includes an optional die-opening calculator. Worksheet
+values never change the planner’s STEP-based tool selection.
 
 ## Development
 
@@ -42,8 +43,8 @@ npm run dev
 
 `npm ci` installs the repository's Git hooks. Pre-commit tests and builds a
 snapshot of the staged files. Run `npm run check` to test the current tree and
-dry-run both Worker configurations. The build publishes the planner as
-`index.html`, `Fusion_Sheet_Metal.pdf` and Cloudflare’s `_headers` rules. The archived studies, machine
+dry-run both Worker configurations. The build publishes only
+`index.html` and Cloudflare’s `_headers` rules. Archived studies, machine
 models, drawings and tests stay outside the site. There is no database or
 server-side file storage.
 
@@ -79,7 +80,8 @@ Porkbun holds the registration. Cloudflare hosts authoritative DNS and the
 two Worker custom domains in [wrangler.apex.toml](wrangler.apex.toml).
 Staging allows the owner's login and a dedicated CI service token.
 The live checks expect an anonymous staging login redirect, compare the
-served HTML with the commit byte for byte and check a project document is
-unavailable. Run them locally from the deployed revision with
+served HTML with the commit byte for byte and verify that the retired PDF
+and private project documents are unavailable. Run them locally
+from the deployed revision with
 `node --env-file=.env.local scripts/smoke.mjs staging` or
 `node scripts/smoke.mjs production`.
