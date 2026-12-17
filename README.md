@@ -18,7 +18,15 @@ unsupported material labels.
 Angles, channels and Z sections support round through-holes on the base
 and flanges. Each hole must be perpendicular to its panel and clear of
 the bends and edges. The drawings and animation show the holes. The
-interference check treats them as filled and does not predict distortion.
+interference check treats them as filled.
+
+**Hole distortion risk** flags pre-cut holes in amber on the bend diagram.
+For each bend, the planner measures from the nearest edge of each hole
+to the start of the bend curve along the straight panel. The shop target
+is 75% of the selected die opening. A warning identifies the holes below
+that target and shows the smallest gap. It leaves the fit result and
+access to both Generate stages unchanged. Actual distortion depends on
+the forming process.
 
 For mild steel, the planner checks the die and bend length against
 [Langmuir's tooling guide, page 2](https://forum.langmuirsystems.com/uploads/short-url/r2NRguJYinDGEbQoZOEd25KrGQC.pdf#page=2).

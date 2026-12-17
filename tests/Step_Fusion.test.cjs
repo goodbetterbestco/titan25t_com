@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {api, get} = require('./bend-sheet.cjs');
+const {api, get, window} = require('./bend-sheet.cjs');
 
 const filename = 'enclosure_bracket_r2.step';
 const bracket = fs.readFileSync(path.join(__dirname, 'fixtures', filename), 'utf8');
@@ -97,6 +97,33 @@ test('A dropped Fusion channel with flange holes reaches analysis and keeps its 
   api.showSheet('pack');
   assert.equal(get('drawing').content,drawing);
   assert.match(get('moves').content,/fill="#ffffff" stroke="#254e64"/);
+});
+
+test('Hole distortion warnings identify only the affected bends and leave the shop pack available',t=>{
+  api.showSheet('upload');
+  api.loadPart(drilled,drilledName);
+  assert.equal(api.prepareAnalysis(),true);
+  for(const mode of ['sheet','analysis']){
+    api.showSheet(mode);
+    const rows=get('moves').content.split('</button>').filter(Boolean).map(s=>s.replace(/<[^>]*>/g,' '));
+    assert.equal(rows.length,4);
+    for(const row of rows)assert.match(row,/✓ PASS/);
+    assert.match(rows[0],/B1.*Hole distortion risk · H1, H3.*0\.17″.*1\.48″/);
+    assert.match(rows[2],/B2.*Hole distortion risk · H5, H7.*0\.25″.*1\.48″/);
+    assert.doesNotMatch(rows[1]+rows[3],/Hole distortion risk/);
+    const highlights=get('drawing').content.match(/<circle [^>]*class="atRisk"[^>]*>/g)||[];
+    assert.deepEqual(highlights.map(tag=>tag.match(/data-hole="(H\d+)"/)[1]),['H1','H3','H5','H7']);
+  }
+  assert.equal(api.hasPassingPart(),true);
+  assert.equal(get('mDecision').hidden,true);
+  assert.equal(get('mNext').hidden,false);
+  assert.equal(get('mNext').disabled,false);
+  api.showSheet('pack');
+  assert.doesNotMatch(get('moves').content,/Hole distortion risk/);
+  assert.equal(get('print').hidden,false);
+  const print=t.mock.method(window,'print');
+  get('print').click();
+  assert.equal(print.mock.callCount(),1);
 });
 
 test('A missing rim, wrong wall, tilted bore or a hole crossing a flange boundary is rejected',()=>{

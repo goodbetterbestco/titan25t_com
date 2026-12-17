@@ -39,6 +39,17 @@ Titan25T_Part_Review.html
   Hole X starts at the left edge. Web hole Y starts at the B1 web
   tangent. Flange hole Y runs from its bend tangent toward the free edge.
 
+  Each bend checks pre-cut holes on its flange and on the base. For a
+  base hole, the straight gap is Y minus the hole radius at B1 and
+  web length minus Y minus the hole radius at B2. For a flange hole,
+  subtract the hole radius from its distance to that flange's tangent.
+  The shop target is 0.75 times the selected V opening. The comparison
+  uses unrounded dimensions and excludes the curved portion of the bend.
+  The warning reports the smallest gap and highlights affected holes
+  in amber. It does not change fit, removal, or access to instructions.
+  Hole distortion is a risk assessment only. It assumes the holes are
+  present when forming and cannot predict how much they will change.
+
   The sheet is read-only. Revise the STEP model and reopen it to
   change the job. Check the file name, material and dimensions above
   the sheet. See the stock assumptions below for unlabeled files.

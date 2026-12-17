@@ -89,6 +89,11 @@ canvas:active{cursor:grabbing}
 .withdrawal .result{grid-column:-2}
 .withdrawal{min-height:65px}
 .failed span{color:#8e2e1a}
+.holeWarning{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 14px;padding:8px 11px;
+ border-left:3px solid #cf810d;background:#fff5de;color:#72410a;font-size:13px;line-height:1.4;text-align:left}
+.holeWarning b{font-size:14px}
+#sheetView:not(.pack) #drawing circle.atRisk{fill:#ffc65d;stroke:#974907;stroke-width:2.6}
+#sheetView:not(.pack) #drawing text.atRisk{fill:#874000;font-weight:750}
 .change{gap:10px;flex-wrap:wrap;background:#fff3dc;color:#693707;padding:8px 20px;border-top:1px solid #ebd9b4;font-weight:550;font-size:14px}
 .change b{font-size:14px}
 #chart{margin-top:14px;color:var(--muted);font-size:14px}
@@ -931,7 +936,7 @@ function boxPattern(f){
  text(cx,B+(Math.min(f.bends[0].leg,f.baseX)*scale<26?51:35),'SIDE 1 UP','#0063aa',17);
  shape.push('</svg>');return shape.join('');
 }
-function stripPattern(f){
+function stripPattern(f,atRisk=new Set()){
  let scale=Math.min(395/f.width,357/f.depth),w=scale*f.width,h=scale*f.depth,x=(553-w)/2,y=(491-h)/2,inv=yy=>y+h-yy*scale;
  let bits=['<svg viewBox="0 0 580 490" role="img" aria-label="Developed flat with numbered bend lines and calculated dimensions. '+panelKey(f)+'" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#426378"/></marker></defs>'];
  function ln(a,b,c,d,col='#728997',lw=1,attr=''){bits.push('<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+lw+'" '+attr+'/>')}
@@ -963,8 +968,9 @@ function stripPattern(f){
  const marks=f.holes.map(hole=>[x+scale*hole.x,inv(hole.y),hole.r*scale]);
  const obstacles=marks.slice();
  for(const [i,[u,v,r]] of marks.entries()){
-  bits.push('<circle cx="'+u+'" cy="'+v+'" r="'+r+'" fill="white" stroke="#14394e" stroke-width="1.6"/>');
-  if(marks.length>=10)continue;
+  const id='H'+(i+1),markRisk=atRisk.has(id)?'class="atRisk"':'';
+  bits.push('<circle data-hole="'+id+'" '+markRisk+' cx="'+u+'" cy="'+v+'" r="'+r+'" fill="white" stroke="#14394e" stroke-width="1.6"><title>'+id+'</title></circle>');
+  if(marks.length>=10&&!markRisk)continue;
   // Keep the hole ID on its own panel, clear of the bend bands and edges.
   const [top,bottom]=v>webBottom?[y+h-first.leg*scale,y+h]:
     v<webTop?[y,y+last.leg*scale]:[webTop,webBottom];
@@ -972,7 +978,7 @@ function stripPattern(f){
     a>x+10&&a<x+w-10&&b>top+8&&b<bottom-8&&
     obstacles.every(([ox,oy,rad])=>Math.hypot(a-ox,b-oy)>rad+9));
   if(!spot)continue;
-  tx(spot[0],spot[1]+4,'H'+(i+1),'#3b596a',11);
+  tx(spot[0],spot[1]+4,id,'#3b596a',11,markRisk);
   obstacles.push([...spot,9]);
  }
  // Prefer the panel center. Keep letters clear of both holes and hole IDs.
@@ -1279,7 +1285,7 @@ const Motion=(()=>{
    if(o.start>.3)warnings.push('Start gap exceeds the BendControl 0.300 in warning threshold');
    if(d.holder&&!o.dieHeight)warnings.push('Unknown H1 rise, bare D1 height used as an upper bound on opening');
    if(s.die==='D5')warnings.push('Confirm D5 opening before relying on the result');
-   if(p.holes.length)warnings.push('Holes filled for interference tests. Check feature clearance separately');
+   if(p.holes.length)warnings.push('Holes filled for interference tests. Hole spacing is screened separately.');
    const sideMargins=side.map((j,h)=>prior(j)?{wall:f.bends[j].id,end:h?'right':'left',margin:rounded(L/2+b.r-punch.total/2)}:null).filter(Boolean);
    return {p,f,b,i,done,o,box,s,punch,die,holder,L,W,H,D,V,da,jog,open,maxGap,turn,peak,side,prior,other,opp,kT,park,travel,slide,
     radius,front,lines:contour(s.punch,o),constraints,warnings,sideMargins};
@@ -1904,6 +1910,25 @@ const Motion=(()=>{
 
 
 
+// Shop guideline for pre-cut holes, independent of collision and load.
+// Both the base and the active flange are measured from the bend tangent
+// on their own side. No arc length or estimated K-factor enters this gap.
+function holeRisk(part,bendId,opening){
+ if(!positive(opening)||!part.holes.length||part.kind==='box')return null;
+ const target=.75*opening,ids=[];
+ let closest=Infinity;
+ for(const [i,h] of part.holes.entries()){
+   if(h.bendId&&h.bendId!==bendId)continue;
+   const distance=!h.bendId&&bendId==='B2'?part.web-h.y:h.y;
+   const gap=distance-h.r;
+   if(gap<target&&!eq(gap,target)){
+     ids.push('H'+(i+1));
+     closest=Math.min(closest,gap);
+   }
+ }
+ return ids.length?{ids,closest,target,opening}:null;
+}
+
 // The read-only sheet and replay use one order, selected from the owned inventory.
 // A fit result describes the modeled setup. It never grants a tonnage pass.
 function planPart(part,material,k){
@@ -1914,11 +1939,13 @@ function planPart(part,material,k){
    return {punch,die,family:stock.family,position:'center',tons,tonnageSource:'estimate',ratings:{punch:punchEstimates[punch]}};
  });
  const loads=reviewLoads(stock,part.bends,setups);
+ const risks=new Map(loads.results.map(({bendId,effectiveV})=>[bendId,holeRisk(part,bendId,effectiveV)]));
+ const plan={part,flat,stock,loads,k,risks};
  if(setups.some(s=>!s.die)){
    const rows=flat.bends.map((b,i)=>({id:b.id,b,changes:[],
      why:!positive(stock.tensileKsi)?'No load estimate for this material.':
        loads.results[i].failures[0]||'No complete tooling setup for this sequence.'}));
-   return {part,flat,stock,loads,rows,k};
+   return {...plan,rows};
  }
  let report;
  try{
@@ -1932,7 +1959,7 @@ function planPart(part,material,k){
      const why=loads.results[index].failures[0]||(cause.startsWith(b.id)?cause:'Sequence blocked by '+cause.slice(0,2)+'.');
      return {id:b.id,b,why,changes:[]};
    });
-   return {part,flat,stock,loads,rows,k};
+   return {...plan,rows};
  }
  let best=report.results[0];
  if(best.moves.some(m=>m.fingers.status==='BLOCKED')||best.relocations){
@@ -1950,7 +1977,7 @@ function planPart(part,material,k){
    const why=fitProblem(move,load);
    return {id:move.id,b,move,previous,ctx,why,changes:previous?setupChanges(previous,move):[]};
  });
- return {part,flat,stock,loads,rows,k};
+ return {...plan,rows};
 }
 function fitProblem(m,load){
  const problem=load.failures[0]||(!positive(load.setup.tons)?'No load estimate for this material.':
@@ -2256,6 +2283,19 @@ function turnView(row){
    pair.map(({faces,box},i)=>vectorView(faces,box,48+160*i,36,scale,true)).join('')+
    '<g stroke="#006b65" fill="#006b65" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">'+arrow+'</g></svg><b>'+label+'</b>';
 }
+function holeWarning(risk){
+ if(!risk)return '';
+ const {ids,closest,target,opening}=risk;
+ const labels=ids.length<=6?ids.join(', '):ids.length+' holes highlighted';
+ const gap=dim(closest)===dim(0)?'under 0.01″':dim(closest);
+ // Show the exact target when a gap just below it would round to a match.
+ const message=dim(closest)===dim(target)?
+   'The gap from the hole edge to the start of the bend is just below the '+Number(fmt(target,4))+'″ shop target.':
+   'The nearest hole edge is '+gap+' from the start of the bend. The shop target is '+dim(target)+'.';
+ const detail='Shop target is 75% of the '+fmt(opening,3)+'″ die opening.';
+ return '<span class="holeWarning" title="'+detail+'"><b>Hole distortion risk · '+labels+'</b>'+
+   '<span>'+message+'</span></span>';
+}
 function bendRows(plan,mode='sheet'){
  const pack=mode==='pack';
  const steps=pack?plan.rows.map(row=>({row})):(plan.steps??=reviewSteps(plan));
@@ -2275,15 +2315,16 @@ function bendRows(plan,mode='sheet'){
    const heading='<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small>'+
      (pack&&exit?'<small>'+exit+'</small>':'')+'</span>';
    const button='<button class="bend grid" data-move="'+i+'" '+(ctx?'title="View '+id+' in animation"':'disabled')+'>';
+   const warning=pack?'':holeWarning(plan.risks.get(id));
    if(mode==='analysis'){
      const tons=load.setup.tons;
-     return button+heading+'<span class="estimate">'+(positive(tons)?fmt(tons,2)+' tons':'Unavailable')+'</span>'+badge+'</button>';
+     return button+heading+'<span class="estimate">'+(positive(tons)?fmt(tons,2)+' tons':'Unavailable')+'</span>'+badge+warning+'</button>';
    }
    const diagrams=ctx?'<span class="turn">'+turnView(row)+'</span>'+
      '<span class="pose"><span class="caption">Before</span>'+foldView(ctx,false)+'</span>'+
      '<span class="pose"><span class="caption">After</span>'+foldView(ctx,true)+'</span>':'<span></span><span></span><span></span>';
    if(pack)return change+'<div class="bend grid">'+heading+diagrams+'</div>';
-   return change+button+heading+diagrams+badge+'</button>';
+   return change+button+heading+diagrams+badge+warning+'</button>';
  }).join('');
 }
 
@@ -2582,7 +2623,8 @@ function installPlan(plan){
  job=plan;
  const {part,flat}=plan;
  $('info').title='STEP thickness '+Number(part.t.toPrecision(10))+'″';
- $('drawing').innerHTML=part.kind==='box'?boxPattern(flat):stripPattern(flat);
+ const atRisk=new Set([...plan.risks.values()].flatMap(r=>r?.ids??[]));
+ $('drawing').innerHTML=part.kind==='box'?boxPattern(flat):stripPattern(flat,atRisk);
  $('chart').open=false;chartRows(plan.loads.limits);
  $('seek').setAttribute('aria-valuemax',String(duration()/1000));
 }
