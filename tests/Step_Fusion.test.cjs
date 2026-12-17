@@ -82,7 +82,7 @@ test('A dropped Fusion channel with flange holes reaches analysis and keeps its 
   assert.equal(api.prepareAnalysis(),true);
   api.showSheet('analysis');
   assert.equal(api.job.stock.grade,steel);
-  assert.deepEqual(api.job.steps.map(s=>s.withdrawal||s.row.id),['B1','R1','B2','R2']);
+  assert.deepEqual(api.job.steps.map(s=>s.finger?.id||s.withdrawal||s.row.id),['F1','B1','R1','F2','B2','R2']);
   assert.equal(api.hasPassingPart(),true);
   const drawing=get('drawing').content;
   const bands=Array.from(drawing.matchAll(/<rect [^>]*y="([^"]+)" height="([^"]+)" fill="#f9d7b3"/g),
@@ -106,11 +106,13 @@ test('Hole distortion warnings identify only the affected bends and leave the sh
   for(const mode of ['sheet','analysis']){
     api.showSheet(mode);
     const rows=get('moves').content.split('</button>').filter(Boolean).map(s=>s.replace(/<[^>]*>/g,' '));
-    assert.equal(rows.length,4);
-    for(const row of rows)assert.match(row,/✓ PASS/);
-    assert.match(rows[0],/B1.*✓ WARNING.*Move H1 and H3 at least 1\.32″ farther from B1\./);
-    assert.match(rows[2],/B2.*✓ WARNING.*Move H5 and H7 at least 1\.23″ farther from B2\./);
-    assert.doesNotMatch(rows[1]+rows[3],/WARNING|Hole distortion risk/);
+    assert.equal(rows.length,6);
+    const [f1,b1,r1,f2,b2,r2]=rows;
+    for(const row of [b1,r1,b2,r2])assert.match(row,/✓ PASS/);
+    assert.match(b1,/B1.*✓ WARNING.*Move H1 and H3 at least 1\.32″ farther from B1\./);
+    assert.match(b2,/B2.*✓ WARNING.*Move H5 and H7 at least 1\.23″ farther from B2\./);
+    assert.doesNotMatch(f1+f2,/PASS|FAIL/);
+    assert.doesNotMatch(f1+r1+f2+r2,/WARNING|Hole distortion risk/);
     const highlights=get('drawing').content.match(/<circle [^>]*class="atRisk"[^>]*>/g)||[];
     assert.deepEqual(highlights.map(tag=>tag.match(/data-hole="(H\d+)"/)[1]),['H1','H3','H5','H7']);
   }
@@ -189,20 +191,24 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.doesNotMatch(rows[1].why,/B2 flange hits/);
       assert.doesNotMatch(rows[1].why,/finger|Punch/);
       const results=get('moves').content.split('</button>').filter(Boolean);
-      assert.equal(results.length,4);
-      assert.match(results[0],/<strong>B1<.*PASS/);
-      assert.match(results[1],/<strong>R1<.*Side removal · right.*PASS/);
-      assert.match(results[2],/<strong>B2<.*FAIL.*Shorten flange B by at least 0\.69″\./);
-      assert.match(results[3],/<strong>R2<.*Side removal · right.*FAIL.*Shorten flange C by at least 0\.19″\./);
-      assert.doesNotMatch(results[0]+results[2],/Side removal/);
-      assert.doesNotMatch(results[1]+results[3],/tons|Shorten flange B/);
+      assert.equal(results.length,6);
+      const [f1,b1,r1,f2,b2,r2]=results;
+      assert.match(f1,/<b>F1<\/b>/);
+      assert.match(f2,/<b>F2<\/b>/);
+      assert.doesNotMatch(f1+f2,/PASS|FAIL|tons/);
+      assert.match(b1,/<strong>B1<.*PASS/);
+      assert.match(r1,/<strong>R1<.*Side removal · right.*PASS/);
+      assert.match(b2,/<strong>B2<.*FAIL.*Shorten flange B by at least 0\.69″\./);
+      assert.match(r2,/<strong>R2<.*Side removal · right.*FAIL.*Shorten flange C by at least 0\.19″\./);
+      assert.doesNotMatch(b1+b2,/Side removal/);
+      assert.doesNotMatch(r1+r2,/tons|Shorten flange B/);
       assert.doesNotMatch(get('moves').content,/hits|clearance|during removal/);
       // The recommendation must not modify the working part or award a pass.
       close(rows[0].b.leg,3.5);close(rows[1].b.leg,4.25);
       assert.equal(api.hasPassingPart(),false);
       const moves=get('moves');
-      for(const [index,start] of [3950,8950].entries()){
-        const removal=index*2+1;
+      for(const [index,start] of [4950,10950].entries()){
+        const removal=index*3+2;
         moves.onclick({target:moves.rows[removal]});
         assert.equal(api.elapsed,start);
         assert.deepEqual(api.frameAt(api.elapsed,2,rows),{index,phase:4,u:0});
@@ -211,10 +217,12 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
         assert.equal(moves.rows[removal-1].attrs['aria-current'],'step');
         assert.equal(moves.rows[removal].attrs['aria-current'],'false');
       }
-      api.showFrame(4999);
-      assert.equal(moves.rows[1].attrs['aria-current'],'step');
-      api.showFrame(5000);
+      api.showFrame(5999);
       assert.equal(moves.rows[2].attrs['aria-current'],'step');
+      api.showFrame(6000);
+      assert.equal(moves.rows[3].attrs['aria-current'],'step');
+      api.showFrame(7000);
+      assert.equal(moves.rows[4].attrs['aria-current'],'step');
     }
     assert.equal(get('mDecision').hidden,false);
     assert.equal(get('mNext').hidden,false);
@@ -241,7 +249,7 @@ test('Bracket slides clear of the punch before leveling, then recenters outside 
     // The discarded straight pull really would have hit the punch.
     assert.ok(M.collidingParts(M.pose({...ctx,slide:0},4,.5)).has(row.id));
     for(let n=0;n<=180;n++){
-      const {phase,u}=api.frameAt(index*5000+3950+n*1049/180,2,rows);
+      const {phase,u}=api.frameAt(row.bendStart+3950+n*1049/180,2,rows);
       assert.equal(phase,4);
       const g=api.poseFor(row,phase,u),hits=M.collidingParts(g);
       assert.equal(hits.has(row.id),false);
@@ -360,10 +368,10 @@ test('R2 accepts 0.250″ and 0.251″ but blocks 0.249″ independently of B2',
       assert.match(row.why,/0\.25″/);
       assert.match(row.why,/ram/i);
       assert.doesNotMatch(row.why,/\bhits?\b|collision/i);
-      const results=get('moves').content.split('</button>');
-      assert.match(results[1],/<strong>R1<.*PASS/);
-      assert.match(results[2],/<strong>B2<.*PASS/);
-      assert.match(results[3],/<strong>R2<.*FAIL.*Shorten flange C by at least 0\.01″/);
+      const [,,r1,,b2,r2]=get('moves').content.split('</button>');
+      assert.match(r1,/<strong>R1<.*PASS/);
+      assert.match(b2,/<strong>B2<.*PASS/);
+      assert.match(r2,/<strong>R2<.*FAIL.*Shorten flange C by at least 0\.01″/);
       assert.doesNotMatch(get('moves').content,/0\.25″|clearance|ram and clamps/);
       assert.equal(api.hasPassingPart(),false);
     }else{

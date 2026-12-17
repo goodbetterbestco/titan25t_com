@@ -58,12 +58,19 @@ Titan25T_Part_Review.html
 
   The planner evaluates 24 orders for a box, two for a channel or Z
   and one for an angle. It selects one order using the owned inventory
-  and shows the starting setup once. An amber strip identifies any
-  changes before the next bend. The bend IDs match the flat pattern.
+  and shows the starting setup as T1. Amber rows T2, T3 and so on
+  show each change of tooling or sections in sequence. The bend IDs
+  match the flat pattern.
+
+  F1 sets the backgauge before the first bend. F2, F3 and later steps
+  appear only when the settings change. In the top view the die is at
+  the bottom. Dashed outlines show the previous positions. An arrow
+  shows the direction of travel. Use the printed values for distances.
 
   In each top view, the gauge is at the top. Orange marks the active
-  flange. The first image shows the blank aligned for the first bend
-  with the indicated side up. For later bends, the left image shows
+  flange and apricot marks the bend. The first image shows the blank
+  aligned for the first bend with the indicated side up. For later
+  bends, the left image shows
   the part after removal and the right shows how it enters. CW means
   clockwise as seen from above. Before and After show the part at
   insertion and after it returns to level.
@@ -72,14 +79,17 @@ Titan25T_Part_Review.html
   replay in its own viewer with the same timeline and camera angle.
   Press Escape, click × or click outside the viewer to close it.
 
-  Play runs the sequence at five seconds per bend. The blank starts
-  aligned and turns between bends. Each cycle shows insertion, clamp,
+  Play runs one second per finger move and five seconds per bend.
+  Moving fingers turn teal. The first approach is illustrative because
+  the starting position is unknown. Later moves start at the previous
+  settings. The blank starts aligned and turns between bends.
+  Each cycle shows insertion, clamp,
   bend, retraction and removal. Playback time is illustrative.
   Pause or drag the timeline to inspect a pose.
   With the timeline focused, use the left and right arrows to move by
   0.25 s, Home to return to the start or End to see the finished pose.
-  Select a bend to pause at its start or its matching removal row to
-  jump to withdrawal. B1 is followed by R1, B2 by R2 and so on, even
+  Select a finger move, bend or removal to pause at its start.
+  B1 is followed by R1, B2 by R2 and so on, even
   when the planner changes the order. Each removal has its own fit
   result and direction. Drag the view to orbit and double-click the
   enlarged animation to reset the camera. The replay button starts over.
@@ -108,8 +118,9 @@ SETUP AND MODELED FIT
   the part summary or a machine limits row to see the stock thickness
   before display rounding.
 
-  The starting setup lists centered punch and die sections. Finger
-  centers are signed distances in inches from bed center as viewed
+  T1 lists the centered punch, die and any holders. F1 gives the
+  initial finger centers, projection E and gauge settings X and R.
+  Finger centers are signed distances in inches from bed center as viewed
   by the operator. Negative is left and positive is right. E is the
   common projection from the block front to the lower stop. Changes
   show the new values. An omitted setting carries forward.

@@ -82,8 +82,12 @@ test('Failed analysis keeps results in the bend rows and blocks both generation 
   assert.equal(get('print').hidden, true);
   assert.equal(get('setup').content, '');
   const moves = get('moves');
-  assert.equal(moves.rows.length, 8);
-  assert.doesNotMatch(moves.content, /<svg|class="change"|Gauge X|Side 1 up|Punch hits/);
+  assert.equal(moves.rows.length, 9);
+  const [finger,...checks]=moves.content.split('</button>');
+  assert.match(finger,/<button class="bend fingerStep" data-move="0".*<b>F1<\/b>.*<svg class="fingerSketch"/);
+  assert.doesNotMatch(finger,/PASS|FAIL|tons/);
+  assert.doesNotMatch(checks.join(''), /<svg|fingerStep/);
+  assert.doesNotMatch(moves.content, /class="change"|Gauge X|Side 1 up|Punch hits/);
   assert.match(moves.content, /FAIL.*Widen base A between flanges B and C by at least 0\.34″/);
   assert.match(moves.content, /<strong>R4<.*PASS/);
   assert.equal((moves.content.match(/class="estimate"/g)||[]).length,4);
@@ -93,8 +97,8 @@ test('Failed analysis keeps results in the bend rows and blocks both generation 
   assert.doesNotMatch(src,/failed the modeled fit check|id="phase"|id="packAlert"/);
   assert.equal(get('mNext').hidden,false);
   assert.equal(get('mNext').disabled,true);
-  moves.onclick({target:moves.rows[4]});
-  assert.equal(moves.rows[4].attrs['aria-current'],'step');
+  moves.onclick({target:moves.rows[5]});
+  assert.equal(moves.rows[5].attrs['aria-current'],'step');
   api.showSheet('upload');
   assert.equal(get('mDecision').hidden,true);
   assert.equal(get('mNext').disabled,false);
@@ -135,7 +139,10 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.equal(pending.size, 0);
   assert.equal(get('movie').hidden, true);
   assert.equal(get('setupPanel').hidden, false);
-  assert.match(get('setup').content, /Punch.*Die.*Gauge X/i);
+  assert.equal(get('setupTitle').textContent,'T1 · Starting setup');
+  assert.match(get('setup').content, /Punch.*Die.*H1 holders.*Est. peak load/i);
+  assert.doesNotMatch(get('setup').content,/Fingers|Projection E|Gauge X/);
+  assert.match(get('moves').content, /<div class="fingerStep">.*<b>F1<\/b>.*<svg class="fingerSketch".*Left -1\.50″.*Right \+1\.50″.*Projection E 3\.44″.*X 0\.875″.*R 0\.000″.*<strong>B1/);
   assert.match(get('drawing').content, /<svg/);
   assert.match(get('moves').content, /Top view.*Before.*After/);
   const orientations=Array.from(get('moves').content.matchAll(/aria-label="Top view, gauge at top\. ([^"]+)"/g),m=>m[1]);
@@ -166,7 +173,7 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.equal(get('fitLabel').hidden,false);
   assert.equal(get('moves').content.match(/<span class="result"><b>✓ PASS<\/b><\/span>/g).length,4);
   assert.doesNotMatch(get('moves').content,/Flange touches stops/);
-  assert.match(get('moves').content, /data-move="0".*<svg/);
+  assert.match(get('moves').content, /data-move="0".*<svg class="fingerSketch".*data-move="1".*<strong>B1.*<svg/);
   get('closePart').click();
   api.showSheet('pack');
   assert.equal(get('sheetView').hidden, true);

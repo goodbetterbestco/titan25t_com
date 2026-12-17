@@ -237,17 +237,18 @@ test('Isolated size comparison uses the original inventory and preserves the sou
  assert.equal(M.span('P2',5.42208).total,6);
  assert.throws(()=>M.resizeStudy(p,f,tools,{},2,'outsideX',.4));
 });
-test('Four five-second bends progress continuously through every phase at display refresh rate',()=>{
+test('One finger move precedes four continuous five-second bends at display refresh rate',()=>{
  get('crs').click();
  const {rows}=api.job;
  assert.equal(api.bendMs,5000);
- assert.equal(get('seek').attrs['aria-valuemax'],'20');
- assert.equal(get('time').textContent,'0:00 / 0:20');
+ assert.deepEqual(rows.map(r=>r.bendStart),[1000,6000,11000,16000]);
+ assert.equal(get('seek').attrs['aria-valuemax'],'21');
+ assert.equal(get('time').textContent,'0:00 / 0:21');
  const phases=new Set();
  let last=-1;
  for(let frame=0;frame<=1200;frame++){
    const ms=frame*1000/60;
-   const {index,phase,u}=api.frameAt(ms,4);
+   const {index,phase,u}=api.frameAt(1000+ms,4,rows);
    assert.equal(index,Math.min(3,Math.floor(ms/5000)));
    assert.ok(u>=0&&u<=1);
    const position=index*6+phase+1+u;
@@ -259,6 +260,7 @@ test('Four five-second bends progress continuously through every phase at displa
  }
  assert.equal(phases.size,24);
  assert.deepEqual(api.frameAt(20000,4),{index:3,phase:4,u:1});
+ assert.deepEqual(api.frameAt(21000,4,rows),{index:3,phase:4,u:1});
  for(const [i,r] of rows.entries()){
    const start=api.poseFor(r,-1,0),end=api.poseFor(r,-1,1);
    near(start.tip,i?api.poseFor(rows[i-1],4,1).tip:r.ctx.open);
@@ -269,18 +271,20 @@ test('Four five-second bends progress continuously through every phase at displa
 
 test('Playback follows elapsed time across dropped frames, pause, replay and closing',()=>{
  get('crs').click();
- get('play').click();tick(100);tick(350);tick(5100);
- assert.equal(api.elapsed,5000);
- assert.equal(get('moves').rows[2].attrs['aria-current'],'step');
+ get('play').click();tick(100);tick(350);
+ assert.equal(get('moves').rows[0].attrs['aria-current'],'step');
+ tick(6100);
+ assert.equal(api.elapsed,6000);
+ assert.equal(get('moves').rows[3].attrs['aria-current'],'step');
  get('play').click();assert.equal(pending.size,0);
  get('play').click();tick(9000);tick(9150);
- assert.equal(api.elapsed,5150);
+ assert.equal(api.elapsed,6150);
  document.hidden=true;document.visibilitychange();
  assert.equal(pending.size,0);
  document.hidden=false;
  get('play').click();tick(12000);tick(26851);
- assert.equal(api.elapsed,20000);
- assert.equal(get('time').textContent,'0:20 / 0:20');
+ assert.equal(api.elapsed,21000);
+ assert.equal(get('time').textContent,'0:21 / 0:21');
  assert.match(get('play').textContent,/Replay/);
  assert.equal(pending.size,0);
  get('play').click();assert.equal(api.elapsed,0);
@@ -293,21 +297,21 @@ test('Playback follows elapsed time across dropped frames, pause, replay and clo
 test('Selecting a bend or scrubbing pauses playback and highlights only that row',()=>{
  get('crs').click();get('play').click();
  const moves=get('moves');
- moves.onclick({target:moves.rows[4]});
- assert.equal(pending.size,0);assert.equal(api.elapsed,10000);
- assert.equal(moves.rows[4].attrs['aria-current'],'step');
+ moves.onclick({target:moves.rows[5]});
+ assert.equal(pending.size,0);assert.equal(api.elapsed,11000);
+ assert.equal(moves.rows[5].attrs['aria-current'],'step');
  assert.match(moves.content,/Widen base A between flanges B and C/);
  assert.doesNotMatch(moves.content,/Punch hits/);
  const seek=key=>get('seek').onkeydown({key,preventDefault(){}});
- seek('ArrowLeft');assert.equal(api.elapsed,9750);
- assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','false','false','step','false','false','false','false']);
- seek('End');seek('ArrowRight');assert.equal(api.elapsed,20000);
- assert.equal(moves.rows[7].attrs['aria-current'],'step');
+ seek('ArrowLeft');assert.equal(api.elapsed,10750);
+ assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','false','false','false','step','false','false','false','false']);
+ seek('End');seek('ArrowRight');assert.equal(api.elapsed,21000);
+ assert.equal(moves.rows[8].attrs['aria-current'],'step');
  seek('Home');seek('ArrowLeft');assert.equal(api.elapsed,0);
  get('sample').click();
- assert.equal(get('time').textContent,'0:00 / 0:10');
- assert.equal(get('seek').attrs['aria-valuemax'],'10');
- assert.equal(moves.rows.length,4);
+ assert.equal(get('time').textContent,'0:00 / 0:12');
+ assert.equal(get('seek').attrs['aria-valuemax'],'12');
+ assert.equal(moves.rows.length,6);
 });
 
 test('BOX-01 default fingers fit every edge in every sequence. CONTACT stays visible',()=>{
@@ -357,20 +361,49 @@ test('Shared setup, invalid gap and contact, X only and datum changes',()=>{
  const change=M.fingerPlan({...row.moves[1],setup:{...row.moves[1].setup,die:'D1C'}},row.moves[0]);
  assert.equal(change.powered.action,'RECHECK ZERO');
 });
-test('Show the starting setup once and only the required changes between bends',()=>{
+test('T1 lists the initial tooling, F1 sets the fingers and the first change is T2',()=>{
  get('crs').click();
- assert.match(get('setup').content,/Fingers L \/ R/);
- assert.match(get('setup').content,/3\.44″/);
- assert.match(get('setup').content,/1\.380″ \/ 0\.000″/);
+ assert.equal(get('setupTitle').textContent,'T1 · Starting setup');
+ assert.match(get('setup').content,/Punch.*P2.*Die.*D5.*Est. peak load/);
+ assert.doesNotMatch(get('setup').content,/Fingers|Projection|Gauge X|1\.380″|3\.44″/);
+ const [first,...rest]=get('moves').content.split('</button>');
+ assert.match(first,/F1.*Left -1\.50″.*Right \+1\.50″.*Projection E 3\.44″.*X 1\.380″.*R 0\.000″/);
+ assert.doesNotMatch(rest.join(''),/KEEP BOTH|3\.44″|Left finger|Right finger/);
  const {rows}=api.job;
  assert.deepEqual(rows.map(r=>r.changes.length),[0,0,2,0]);
- assert.match(get('moves').content,/Before B3<.*P2 and D5.*4\.00″ \+ 2\.00″ each.*Recheck datum/);
- assert.doesNotMatch(get('moves').content,/KEEP BOTH|3\.44″|Left finger|Right finger/);
+ assert.deepEqual(rows.map(r=>r.toolId),['T1',null,'T2',null]);
+ assert.deepEqual(rows.map(r=>r.finger?.id),['F1',undefined,undefined,undefined]);
+ assert.match(get('moves').content,/R2<.*<b>T2<.*P2 and D5.*4\.00″ \+ 2\.00″ each.*Recheck datum.*<strong>B3/);
+ assert.doesNotMatch(get('moves').content,/Before B3|<b>T1<|<b>T3</);
  const next=structuredClone(rows[1].move);
  next.fingers.manual.left=-2;next.fingers.manual.delta.left=-.5;
- assert.deepEqual(api.setupChanges(rows[0].move,next),['Left finger → -2.00″']);
+ assert.deepEqual(api.setupChanges(rows[0].move,next),[]);
+ const manual=api.fingerAdjustment(rows[0].move,next);
+ assert.equal(manual.from.left,-1.5);
+ assert.equal(manual.to.left,-2);
+ next.travel.contactX=1.388;
  Object.assign(next.fingers.powered,{deltaX:.01,deltaR:-.01,x:1.388,r:-.013});
- assert.deepEqual(api.setupChanges(rows[0].move,next),['Left finger → -2.00″','X → 1.390″','R → -0.015″']);
+ assert.deepEqual(api.setupChanges(rows[0].move,next),[]);
+ const adjustment=api.fingerAdjustment(rows[0].move,next);
+ assert.deepEqual(adjustment.from,manual.from);
+ assert.deepEqual(adjustment.to,{...manual.to,x:1.388,r:-.013});
+ const html=api.bendRows({steps:[{row:rows[1],finger:{id:'F2',...adjustment}}]});
+ assert.match(html,/Left finger → -2\.00″/);
+ assert.match(html,/X 1\.380″ → 1\.390″/);
+ assert.match(html,/R 0\.000″ → -0\.015″/);
+});
+test('Tooling IDs follow installation order, including returning to an earlier span',t=>{
+ // Exercise a valid alternate sequence that switches section lengths at every bend.
+ const alternating=original.results.find(r=>r.key==='1324');
+ t.mock.method(M,'analyze',()=>({...original,results:[alternating]}));
+ const plan=api.planPart(p,api.loadStock(api.crsText),.41);
+ assert.deepEqual(plan.rows.map(r=>[r.id,r.toolId]),[['B1','T1'],['B3','T2'],['B2','T3'],['B4','T4']]);
+ for(const mode of ['sheet','pack']){
+   const html=api.bendRows(plan,mode);
+   assert.deepEqual(Array.from(html.matchAll(/<b>(T\d+)<\/b>/g),m=>m[1]),['T2','T3','T4']);
+   assert.match(html,/<b>T2<.*<strong>B3.*<b>T3<.*<strong>B2.*<b>T4<.*<strong>B4/);
+ }
+ assert.doesNotMatch(api.bendRows(plan,'analysis'),/Change tooling|<b>T\d/);
 });
 
 test('The selected order has a provable zero minimum while contact and tooling blocks remain',()=>{
@@ -399,6 +432,11 @@ test('Disjoint X travel windows require one manual stop, both projections, no la
  assert.equal(b.fingers.manual.action,'RESET BOTH E');
  assert.equal(b.fingers.manual.lateralAction,'KEEP BOTH');
  assert.equal(b.fingers.powered.action,'CHANGE X');
+ assert.deepEqual(api.setupChanges(a,b),[]);
+ const finger={...api.fingerAdjustment(a,b),id:'F2'};
+ const html=api.bendRows({steps:[{row:{changes:[]},finger}]},'pack');
+ assert.match(html,/F2.*Both E → .*Recheck X zero/);
+ assert.doesNotMatch(html,/Change tooling|<b>T\d/);
  assert.ok([a,b].every(m=>m.fingers.status!=='BLOCKED'));
  assert.equal(rep.params.projection,4);
 });
@@ -469,7 +507,11 @@ test('Top views and fit actions stay in the chosen order, with a removal after e
  assert.deepEqual(rows.map(r=>r.why),['','','Punch hits B1 and B2.','Punch hits B1 and B2.']);
  assert.equal(html.match(/✓ PASS/g).length,6);assert.equal(html.match(/✕ FAIL/g).length,2);
  assert.doesNotMatch(html,/undefined|NaN|Infinity/);
- const entries=html.split('data-move="').slice(1).map(s=>s.split('</button>')[0]);
+ const [first,...entries]=html.split('data-move="').slice(1).map(s=>s.split('</button>')[0]);
+ assert.match(first,/F1/);
+ assert.match(first,/<svg class="fingerSketch"/);
+ assert.doesNotMatch(first,/PASS|FAIL/);
+ assert.equal(entries.length,8);
  for(const [i,row] of rows.entries()){
    const entry=entries[2*i],removal=entries[2*i+1];
    assert.ok(removal.includes('<strong>R'+row.id.slice(1)+'</strong>'));

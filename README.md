@@ -34,6 +34,17 @@ The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
 actual catalog opening for the load estimate. The press, punch, available
 tool lengths and shop limits can still rule out a bend.
 
+On the bend sheet and in the shop pack, **T1** lists the initial punch,
+die and any holders. **T2**, **T3** and later rows show what to change
+before the next bend. Tooling numbers follow the order of use.
+
+**F1** gives the left and right finger positions, projection E and gauge
+settings X and R for the first bend. **F2**, **F3** and later
+steps appear only when the settings change. The sketch looks down on the
+die with the rear of the machine at the top. Dashed outlines show the
+previous position. The animation highlights moving fingers in teal.
+The initial approach is illustrative because the starting position is unknown.
+
 Each modeled bend has a matching removal row with its own fit result.
 **R1** follows **B1** even if the sequence starts with another
 bend. If the part would hit the punch on withdrawal, the planner checks
@@ -43,8 +54,9 @@ Click **Bend locations** to enlarge the diagram or **Bend animation**
 to enlarge the replay. Press Escape, click × or click outside to close
 either viewer. The animation keeps its position and camera angle.
 
-Select a bend or removal to jump to that action. Play runs five seconds
-per bend, including removal. Pause, scrub the timeline or drag the view
+Select a finger move, bend or removal to jump to that action. Play runs one
+second per finger move and five seconds per bend, including removal.
+Pause, scrub the timeline or drag the view
 to inspect the motion. Double-click the enlarged view to reset the camera.
 Print sheet keeps the orientation and before/after drawings. Only
 **Machine limits by stock thickness** expands and collapses.
