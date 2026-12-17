@@ -1743,8 +1743,9 @@ const Motion=(()=>{
    // Shared only within one part's search. A move is independent of which
    // tools formed its prior walls. Finger changes are computed per order.
    const settings=partCache&&setups.map(s=>JSON.stringify([s,o,stepDeg]));
+   const quarterTurns=[2,0,1,3];
    const trial=order=>{
-     let done=0,last=0,priorFace='Up';
+     let done=0;
      const moves=order.map((i,n)=>{
        const key=done+'-'+i;
        if(!cache.has(key)){
@@ -1753,13 +1754,16 @@ const Motion=(()=>{
          partCache?.set(ref,move);
          cache.set(key,move);
        }
-       const m=cache.get(key),rot=[2,0,1,3][i],face=f.bends[i].dir;
+       // The blank starts with the first scheduled edge at the gauge and
+       // the correct face up. Only changes between bends need a turn or flip.
+       const m=cache.get(key),from=order[n-1]??i;
+       const clockwise=((quarterTurns[i]-quarterTurns[from]+4)%4)*90;
        // The outside turn is bounded by a sphere enclosing the flat
        // measured from the web center. The center parks entirely ahead
        // of the foremost machine component, including the selected punch.
-       const v={...m,clockwise:((rot-last+4)%4)*90,flip:face!==priorFace,
+       const v={...m,clockwise,flip:f.bends[i].dir!==f.bends[from].dir,
          outsideGap:rounded(m.park-m.turnRadius-m.frontBound),transfer:n===order.length-1?'Exit':('Outside turn before B'+(order[n+1]+1))};
-       done|=1<<i;priorFace=face;last=rot;return v;
+       done|=1<<i;return v;
      });
      // Settings belong to bend IDs. Actions belong to the actual sequence.
      // Never write a previous-move instruction into the shared pose cache.
@@ -2303,17 +2307,23 @@ function foldView(ctx,formed){
 }
 function turnView(row){
  const {ctx,move:m,previous}=row,project=projectAt(0,Math.PI/2);
- const pair=[0,1].map(u=>{
+ const side='Side '+(m.materialFace==='A'?1:2)+' up';
+ const views=(previous?[0,1]:[1]).map(u=>{
    const faces=facesFor(ctx,Motion.transfer(ctx,m,previous,u),project);
    return {faces,box:bounds(faces.flatMap(a=>a.points))};
  });
- const scale=Math.min(...pair.flatMap(({box})=>[90/box.w,64/box.h]));
+ if(!previous){
+   const [{faces,box}]=views,scale=Math.min(244/box.w,64/box.h);
+   return '<svg role="img" aria-label="Top view, gauge at top. '+side+'" viewBox="0 0 256 72">'+
+     vectorView(faces,box,128,36,scale,true)+'</svg><b>'+side+'</b>';
+ }
+ const scale=Math.min(...views.flatMap(({box})=>[90/box.w,64/box.h]));
  const cw=m.clockwise,flip=m.flip?'Flip · ':'';
- const label=flip+(cw?cw+'° CW':'Straight')+' · Side '+(m.materialFace==='A'?1:2)+' up';
+ const label=flip+(cw?cw+'° CW':'Straight')+' · '+side;
  const arrow=cw?'<path d="M108 40a20 20 0 1 1 35 10" fill="none"/><path d="M143 50l-1-11 11 7z"/>':
    '<path d="M107 36h42m-9-9 9 9-9 9" fill="none"/>';
  return '<svg role="img" aria-label="Top view, gauge at top. '+label+'" viewBox="0 0 256 72">'+
-   pair.map(({faces,box},i)=>vectorView(faces,box,48+160*i,36,scale,true)).join('')+
+   views.map(({faces,box},i)=>vectorView(faces,box,48+160*i,36,scale,true)).join('')+
    '<g stroke="#006b65" fill="#006b65" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">'+arrow+'</g></svg><b>'+label+'</b>';
 }
 const holeList=new Intl.ListFormat('en');
@@ -2328,15 +2338,14 @@ function holeWarning(risk,bendId){
 function bendRows(plan,mode='sheet'){
  const pack=mode==='pack';
  const steps=pack?plan.rows.map(row=>({row})):(plan.steps??=reviewSteps(plan));
- return steps.map(({row,withdrawal,failed,action,checks,load},i)=>{
+ return steps.map(({row,withdrawal,failed,action,load},i)=>{
    const {id,b,move,changes,ctx}=row;
-   const contact=checks?.some(c=>c.state==='CONTACT');
-   const note=failed?action:contact?'Flange touches stops.':'';
-   const badge='<span class="result'+(failed?' failed':'')+'"><b>'+(failed?'✕ FAIL':'✓ PASS')+'</b>'+(note?'<span>'+note+'</span>':'')+'</span>';
+   const badge=failed?'<span class="result failed"><b>✕ FAIL</b><span>'+action+'</span></span>':
+     '<span class="result"><b>✓ PASS</b></span>';
    const exit=move?.slide?'Side removal · '+(move.slide>0?'right':'left'):'';
    if(withdrawal){
      return '<button class="bend grid withdrawal" data-move="'+i+'" title="View '+withdrawal+' in animation">'+
-       '<span><strong>'+withdrawal+' · Remove</strong><small>'+(exit||'Straight out')+'</small></span>'+badge+'</button>';
+       '<span><strong>'+withdrawal+'</strong><small>'+(exit||'Straight out')+'</small></span>'+badge+'</button>';
    }
    const change=changes.length?'<div class="change"><b>Before '+id+'</b>'+changes.map(s=>'<span>'+s+'</span>').join(' · ')+'</div>':'';
    const title=id+(b.side?' · '+b.side:'');
@@ -3171,7 +3180,7 @@ function render(){
  $('mPrev').textContent=reviewing?'← STEP file':i===1?'← Create the model':i===2?'← Analyze the bends':'← Previous';
  $('mNext').hidden=i>1;
  $('mNext').disabled=false;
- $('mNext').textContent=reviewing?'Continue →':i===1?'Analyze Bends →':i+1<stages.length?'Next · '+stages[i+1]+' →':'';
+ $('mNext').textContent=i===1&&!reviewing?'Analyze Bends':stages[i+1]??'';
  progress();
 }
 function syncGenerationAccess(){

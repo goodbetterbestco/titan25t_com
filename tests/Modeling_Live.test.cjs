@@ -72,7 +72,7 @@ test('Examples stay on the dedicated bend sheet and cannot bypass the STEP requi
   assert.equal(get('sheetView').hidden,true);
 });
 
-test('Failed analysis keeps results in the bend rows and blocks both Continue and shop pack printing', async t => {
+test('Failed analysis keeps results in the bend rows and blocks both generation and shop pack printing', async t => {
   await api.openFile(file('Box.step',api.crsText));
   assert.equal(get('mNext').disabled,false);
   review();
@@ -85,7 +85,7 @@ test('Failed analysis keeps results in the bend rows and blocks both Continue an
   assert.equal(moves.rows.length, 8);
   assert.doesNotMatch(moves.content, /<svg|class="change"|Gauge X|Side 1 up|Punch hits/);
   assert.match(moves.content, /FAIL.*Widen base A between flanges B and C by at least 0\.34″/);
-  assert.match(moves.content, /<strong>R4 · Remove<.*PASS/);
+  assert.match(moves.content, /<strong>R4<.*PASS/);
   assert.equal((moves.content.match(/class="estimate"/g)||[]).length,4);
   assert.equal(api.hasPassingPart(),false);
   assert.equal(get('mDecision').hidden,false);
@@ -127,8 +127,9 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.equal(get('mNext').disabled,false);
   assert.equal(get('mDecision').hidden,true);
   assert.equal((get('moves').content.match(/✓ PASS/g)||[]).length, 4);
-  assert.match(get('moves').content, /<strong>R1 · Remove<.*PASS.*<strong>R2 · Remove<.*PASS/);
-  assert.match(get('moves').content, /Flange touches stops/);
+  assert.match(get('moves').content, /<strong>R1<.*PASS.*<strong>R2<.*PASS/);
+  assert.equal(get('moves').content.match(/<span class="result"><b>✓ PASS<\/b><\/span>/g).length,4);
+  assert.doesNotMatch(get('moves').content,/Flange touches stops/);
   get('play').click();
   api.showSheet('pack');
   assert.equal(pending.size, 0);
@@ -137,6 +138,8 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.match(get('setup').content, /Punch.*Die.*Gauge X/i);
   assert.match(get('drawing').content, /<svg/);
   assert.match(get('moves').content, /Top view.*Before.*After/);
+  const orientations=Array.from(get('moves').content.matchAll(/aria-label="Top view, gauge at top\. ([^"]+)"/g),m=>m[1]);
+  assert.deepEqual(orientations,['Side 1 up','180° CW · Side 1 up']);
   assert.doesNotMatch(get('moves').content,/class="result|PASS|Flange touches stops|<strong>R\d/);
   assert.equal(get('fitLabel').hidden,true);
   assert.doesNotMatch(get('moves').content, /<button|data-move=/);
@@ -161,7 +164,8 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.equal(get('movie').hidden, false);
   assert.equal(get('print').attrs['aria-label'], 'Print sheet');
   assert.equal(get('fitLabel').hidden,false);
-  assert.match(get('moves').content,/PASS.*Flange touches stops/);
+  assert.equal(get('moves').content.match(/<span class="result"><b>✓ PASS<\/b><\/span>/g).length,4);
+  assert.doesNotMatch(get('moves').content,/Flange touches stops/);
   assert.match(get('moves').content, /data-move="0".*<svg/);
   get('closePart').click();
   api.showSheet('pack');

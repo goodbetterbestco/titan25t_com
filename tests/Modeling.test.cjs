@@ -250,7 +250,7 @@ test('Analyze Bends needs an accepted part even when all export steps have been 
   const exportIds=ids(get);
   for(const id of exportIds)check(get,id);
   assert.equal(get('sheetView').mode,'upload');
-  assert.equal(get('mNext').textContent,'Analyze Bends →');
+  assert.equal(get('mNext').textContent,'Analyze Bends');
   assert.equal(get('mNext').hidden,false);
   assert.equal(get('mNext').disabled,true);
   get('mNext').onclick();
@@ -286,7 +286,7 @@ test('Both Generate stages require a passing analysis, even when handlers run di
   get('mNext').onclick();
   assert.equal(get('sheetView').mode,'analysis');
   assert.equal(get.analysisCalls,1);
-  assert.equal(get('mNext').textContent,'Continue →');
+  assert.equal(get('mNext').textContent,stageNames[2]);
   assert.equal(get('mNext').hidden,false);
   assert.equal(get('mNext').disabled,true);
   locked();
@@ -334,11 +334,13 @@ test('Analyze Bends opens results and Back restores the upload button',()=>{
   assert.match(get('mPrev').textContent,/STEP file/i);
   assert.equal(get('mNext').disabled,false);
   assert.equal(get('mNext').hidden,false);
-  assert.equal(get('mNext').textContent,'Continue →');
+  assert.equal(get('mNext').textContent,stageNames[2]);
   assert.equal(get('mProgress').value,1);
   get('mNext').onclick();
   assert.equal(get('mHeading').textContent,stageNames[2]);
   assert.equal(get('sheetView').mode,'pack');
+  assert.equal(get('mNext').textContent,stageNames[3]);
+  assert.equal(get('mNext').hidden,false);
   assert.deepEqual(ids(get),[]);
   const reloaded=worksheet(store);
   assert.equal(reloaded('sheetView').mode,'upload');
@@ -350,7 +352,7 @@ test('Analyze Bends opens results and Back restores the upload button',()=>{
   assert.equal(get('sheetView').mode,'upload');
   assert.equal(get('mStage').textContent,stageLabel(1));
   assert.equal(get('mSteps').hidden,false);
-  assert.equal(get('mNext').textContent,'Analyze Bends →');
+  assert.equal(get('mNext').textContent,'Analyze Bends');
   assert.equal(get('mNext').disabled,false);
   get('mPrev').onclick();
   assert.equal(get('sheetView').mode,'hidden');
@@ -475,12 +477,12 @@ test('The final stage ends at the G-code export, with a way back to the bending 
   openStage(get,3);
   assert.equal(ids(get).at(-1),'cam-export');
   assert.equal(get('mNext').hidden,true);
-  assert.doesNotMatch(get('mNext').textContent??'',/Reference|undefined/i);
+  assert.equal(get('mNext').textContent,'');
   get('mPrev').onclick();
   assert.equal(get('mHeading').textContent,stageNames[2]);
   openStage(get,0);
   assert.equal(get('mNext').hidden,false);
-  assert.ok(get('mNext').textContent.includes(stageNames[1]));
+  assert.equal(get('mNext').textContent,stageNames[1]);
 });
 
 // Migration uses one-based positions across the whole stage, independent of displayed numbers.

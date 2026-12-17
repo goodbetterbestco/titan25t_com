@@ -271,8 +271,8 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   const moves=get('moves');
   assert.equal(moves.rows.length,8);
   assert.match(moves.content,/<strong>B1 · Front<.*Widen base A between flanges D and E by at least 0\.18″/);
-  assert.match(moves.content,/<strong>R1 · Remove<.*FAIL.*Shorten all four flanges by at least 0\.18″/);
-  assert.match(moves.content,/<strong>R2 · Remove<.*FAIL.*B1 and R1/);
+  assert.match(moves.content,/<strong>R1<.*FAIL.*Shorten all four flanges by at least 0\.18″/);
+  assert.match(moves.content,/<strong>R2<.*FAIL.*B1 and R1/);
   moves.onclick({target:moves.rows[5]});
   assert.equal(api.elapsed,13950);
   moves.onclick({target:moves.rows[6]});
@@ -372,7 +372,7 @@ test('CRS box evaluates every order and every prior-wall state with finite resul
     assert.ok(result.moves.at(-1).checks.some(q=>q.events.some(h=>h.obstacle==='Punch')));
   }
   const v=originalOrder(owned);
-  assert.deepEqual(v.map(m=>m.clockwise),[180,180,90,180]);
+  assert.deepEqual(v.map(m=>m.clockwise),[0,180,90,180]);
   assert.deepEqual(v.map(m=>m.blocked),[false,false,true,true]);
   assert.deepEqual(v[2].setup.punchSections,[4,2]);
   assert.deepEqual(v[2].sideMargins.map(m=>m.margin),[-.12,-.12]);
@@ -437,6 +437,8 @@ test('Other supported parts, opposite directions, one bend, and D1 holder covera
   const setups=p.bends.map(()=>({punch:'P2',die:'D1A',position:'center'}));
   const out=M.analyze(p,api.develop(p,.4),setups,{dieHeight:2.65});
   assert.equal(out.results.length,2);
+  assert.ok(out.results.every(r=>!r.moves[0].flip&&r.moves[0].clockwise===0));
+  assert.equal(out.results.find(r=>r.key==='21').moves[0].materialFace,'B');
   assert.ok(out.results.every(r=>r.moves[1].flip));
   assert.deepEqual(out.results[0].moves[0].setup.holderSections,[6,6]);
   p.bends.pop();assert.equal(M.analyze(p,api.develop(p,.4),setups.slice(0,1)).results.length,1);

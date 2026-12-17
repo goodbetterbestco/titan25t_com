@@ -95,11 +95,19 @@ test('A side exit dips below 0.25″ between two clear leveling samples',()=>{
  assert.equal(m.blocked,true);
  assert.ok(!m.constraints.length&&m.checks.slice(0,4).every(check=>!check.blocked));
 });
-test('Transfer ends coincide with the previous exit and following entry in all 72 transitions',()=>{
+test('All 24 box orders start aligned and preserve all 72 transitions between bends',()=>{
  for(const seq of original.results)for(const [n,m] of seq.moves.entries()){
    const c=M.context(p,f,tools,{},m.index,m.priorMask),prev=seq.moves[n-1];
    compare(ranges(M.transfer(c,m,prev,1)),ranges(M.pose(c,0,0)));
-   if(!prev)continue;
+   if(!prev){
+     assert.equal(m.clockwise,0);
+     assert.equal(m.flip,false);
+     for(const u of [0,.5,1]){
+       const incoming=M.transfer(c,m,prev,u);
+       compare(ranges(incoming,a=>a.name===m.id),ranges(M.pose(c,0,0),a=>a.name===m.id));
+     }
+     continue;
+   }
    const prior=M.context(p,f,tools,{},prev.index,prev.priorMask);
    const incoming=M.transfer(c,m,prev,0),outgoing=M.pose(prior,4,1);
    compare(ranges(incoming),ranges(outgoing));
@@ -130,10 +138,12 @@ test('Web and flange holes stay on the same panels across either bend order, tur
    for(const {moves:[first,next]} of M.analyze(part,flat,setup,{},4).results){
      const c=M.context(part,flat,setup,{},first.index,first.priorMask);
      const d=M.context(part,flat,setup,{},next.index,next.priorMask);
-     // Before the first turn, both flange tangents lie one bend allowance beyond the web.
+     // The selected flange starts toward the gauge. The chosen upper face
+     // determines whether the hole pattern is mirrored across the feed axis.
      const start=M.transfer(c,first,null,0),[b1,b2]=flat.bends,half=part.web/2;
+     const y=first.index===0?1:-1,x=first.materialFace==='A'?y:-y;
      compare(marks(c,start,api.projectAt(0,Math.PI/2),false),[
-       -2,c.park-half-b2.ba-.42,part.t,-3,c.park+half+b1.ba+.25,part.t,-1,c.park+half-1.25,part.t
+       2*x,c.park+y*(half+b2.ba+.42),part.t,3*x,c.park-y*(half+b1.ba+.25),part.t,x,c.park-y*(half-1.25),part.t
      ]);
      for(const tilt of [.47,-.47]){
        const project=api.projectAt(.55,tilt);
@@ -462,10 +472,14 @@ test('Top views and fit actions stay in the chosen order, with a removal after e
  const entries=html.split('data-move="').slice(1).map(s=>s.split('</button>')[0]);
  for(const [i,row] of rows.entries()){
    const entry=entries[2*i],removal=entries[2*i+1];
-   assert.ok(removal.includes('<strong>R'+row.id.slice(1)+' · Remove</strong>'));
+   assert.ok(removal.includes('<strong>R'+row.id.slice(1)+'</strong>'));
    assert.match(removal,/✓ PASS/);
    assert.doesNotMatch(removal,/<svg|tons|Flange touches stops/);
-   assert.ok(entry.includes(row.move.clockwise+'° CW · Side '+(row.move.materialFace==='A'?1:2)+' up'));
+   const side='Side '+(row.move.materialFace==='A'?1:2)+' up';
+   if(i===0){
+     assert.ok(entry.includes('<b>'+side+'</b>'));
+     assert.doesNotMatch(entry,/° CW|Straight ·|Flip ·|<path /);
+   }else assert.ok(entry.includes(row.move.clockwise+'° CW · '+side));
    for(const when of ['before','after'])assert.ok(entry.includes(row.id+' '+when+' bending'));
    assert.equal(entry.match(/<svg/g).length,3);
  }

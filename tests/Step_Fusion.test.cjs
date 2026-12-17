@@ -191,9 +191,9 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       const results=get('moves').content.split('</button>').filter(Boolean);
       assert.equal(results.length,4);
       assert.match(results[0],/<strong>B1<.*PASS/);
-      assert.match(results[1],/<strong>R1 · Remove<.*Side removal · right.*PASS/);
+      assert.match(results[1],/<strong>R1<.*Side removal · right.*PASS/);
       assert.match(results[2],/<strong>B2<.*FAIL.*Shorten flange B by at least 0\.69″\./);
-      assert.match(results[3],/<strong>R2 · Remove<.*Side removal · right.*FAIL.*Shorten flange C by at least 0\.19″\./);
+      assert.match(results[3],/<strong>R2<.*Side removal · right.*FAIL.*Shorten flange C by at least 0\.19″\./);
       assert.doesNotMatch(results[0]+results[2],/Side removal/);
       assert.doesNotMatch(results[1]+results[3],/tons|Shorten flange B/);
       assert.doesNotMatch(get('moves').content,/hits|clearance|during removal/);
@@ -361,9 +361,9 @@ test('R2 accepts 0.250″ and 0.251″ but blocks 0.249″ independently of B2',
       assert.match(row.why,/ram/i);
       assert.doesNotMatch(row.why,/\bhits?\b|collision/i);
       const results=get('moves').content.split('</button>');
-      assert.match(results[1],/<strong>R1 · Remove<.*PASS/);
+      assert.match(results[1],/<strong>R1<.*PASS/);
       assert.match(results[2],/<strong>B2<.*PASS/);
-      assert.match(results[3],/<strong>R2 · Remove<.*FAIL.*Shorten flange C by at least 0\.01″/);
+      assert.match(results[3],/<strong>R2<.*FAIL.*Shorten flange C by at least 0\.01″/);
       assert.doesNotMatch(get('moves').content,/0\.25″|clearance|ram and clamps/);
       assert.equal(api.hasPassingPart(),false);
     }else{

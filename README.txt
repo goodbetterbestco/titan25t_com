@@ -62,20 +62,23 @@ Titan25T_Part_Review.html
   changes before the next bend. The bend IDs match the flat pattern.
 
   In each top view, the gauge is at the top. Orange marks the active
-  flange. The left image shows how the part starts and the right shows
-  how it enters. CW means clockwise as seen from above. Before and
-  After show the part at insertion and after it returns to level.
+  flange. The first image shows the blank aligned for the first bend
+  with the indicated side up. For later bends, the left image shows
+  the part after removal and the right shows how it enters. CW means
+  clockwise as seen from above. Before and After show the part at
+  insertion and after it returns to level.
 
   Click the diagram to enlarge it. Click the animation to open the
   replay in its own viewer with the same timeline and camera angle.
   Press Escape, click × or click outside the viewer to close it.
 
-  Play runs the sequence at five seconds per bend. Each cycle includes
-  the turn, insertion, clamp, bend, retraction and removal. Playback
-  time is illustrative. Pause or drag the timeline to inspect a pose.
+  Play runs the sequence at five seconds per bend. The blank starts
+  aligned and turns between bends. Each cycle shows insertion, clamp,
+  bend, retraction and removal. Playback time is illustrative.
+  Pause or drag the timeline to inspect a pose.
   With the timeline focused, use the left and right arrows to move by
   0.25 s, Home to return to the start or End to see the finished pose.
-  Select a bend to pause at its turn or its matching removal row to
+  Select a bend to pause at its start or its matching removal row to
   jump to withdrawal. B1 is followed by R1, B2 by R2 and so on, even
   when the planner changes the order. Each removal has its own fit
   result and direction. Drag the view to orbit and double-click the
@@ -83,9 +86,8 @@ Titan25T_Part_Review.html
 
   During replay, yellow marks part surfaces within the required machine
   clearance. Red marks a modeled collision at the displayed position.
-  Colors return to normal when the part clears the limit. Contact with
-  the stops during forming has its own message. FAIL covers the entire
-  action, so it can stay visible while the part is clear.
+  Colors return to normal when the part clears the limit. FAIL covers
+  the entire action, so it can stay visible while the part is clear.
 
   A failed action suggests a change to the model. The planner tests
   free-edge adjustments in 0.01 in increments at the obstructed poses.
@@ -129,8 +131,8 @@ SETUP AND MODELED FIT
   bend even when the surfaces never touch. The punch, die and fingers
   retain their separate contact and interference checks.
 
-  Fixed-stop contact during forming is flagged separately and needs
-  review. A modeled fit does not establish actual clearance or tool
+  The model tracks fixed-stop contact during forming separately from
+  interference. A modeled fit does not establish actual clearance or tool
   capacity. Estimated loads cannot qualify a setup for production.
   Historical studies and exports below document earlier comparisons.
 

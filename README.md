@@ -35,7 +35,7 @@ actual catalog opening for the load estimate. The press, punch, available
 tool lengths and shop limits can still rule out a bend.
 
 Each modeled bend has a matching removal row with its own fit result.
-**R1 · Remove** follows **B1** even if the sequence starts with another
+**R1** follows **B1** even if the sequence starts with another
 bend. If the part would hit the punch on withdrawal, the planner checks
 for room to slide past either end and shows the direction in the removal row.
 
@@ -82,10 +82,13 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
    bend locations, animation, estimated loads and modeled fit. If an action
    fails, correct the model in Fusion and return to **STEP file** to
    replace the file and repeat the analysis. When all actions pass, both
-   Generate stages unlock. Select **Continue** to open the shop pack.
+   Generate stages unlock. Select **Generate bending instructions** to open
+   the shop pack.
 3. **Generate bending instructions** — Print the shop pack for the same
-   STEP. It includes the calculated layout, starting setup, setup changes,
-   orientation and before/after views.
+   STEP. The first top view shows the blank aligned for the first bend,
+   with the gauge at the top. Later views show how to turn or flip the
+   part between bends. The pack includes the calculated layout, starting
+   setup, setup changes and before/after views.
 4. **Generate cutting instructions** — Create the flat pattern in Fusion
    Design after checking the radius and K-factor. In Manufacture, simulate
    the plasma toolpaths and post the CrossFire PRO G-code to Downloads.
