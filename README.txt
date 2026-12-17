@@ -55,11 +55,11 @@ Titan25T_Part_Review.html
   Select a bend to pause at its turn. Drag the view to orbit and
   double-click it to reset. The replay button starts over.
 
-  During replay, red marks the part surfaces involved in a modeled
-  collision at the displayed position. They return to their usual
-  colors as soon as they clear. Contact with the stops during forming
-  has its own message. FAIL applies to the entire bend, so it can stay
-  visible while the part is clear.
+  During replay, yellow marks part surfaces within the required machine
+  clearance. Red marks a modeled collision at the displayed position.
+  Colors return to normal when the part clears the limit. Contact with
+  the stops during forming has its own message. FAIL applies to the
+  entire bend, so it can stay visible while the part is clear.
 
   Print sheet uses landscape US Letter and keeps the bend drawings,
   setup changes and fit results. The animation and chart are omitted.
@@ -88,6 +88,12 @@ SETUP AND MODELED FIT
   gives a reason. The animation still illustrates failed bends so the
   conflict can be inspected. Some parts cannot be simulated with the
   available tooling. These show failure reasons without a replay.
+
+  The shop minimum is 0.25 in from the part to the ram, clamps, frame,
+  table, die holder and backgauge supports throughout each move, including
+  turns, overbend, recovery and side removal. A smaller gap fails the
+  bend even when the surfaces never touch. The punch, die and fingers
+  retain their separate contact and interference checks.
 
   Fixed-stop contact during forming is flagged separately and needs
   review. A modeled fit does not establish actual clearance or tool
@@ -132,14 +138,19 @@ MODEL BASIS AND LIMITS
   and on each section's face normals. Straight feed, clamping, ram travel,
   lift and withdrawal use swept convex hulls. The forming path conserves
   neutral arc length, tilts both legs against the V shoulders and includes
-  planned overbend, recovery and a pivot on the front shoulder. Angular
-  samples can miss intermediate contacts. Side bends use enclosing arc
-  slices. The sheet samples forming in steps of at most 2°.
+  planned overbend, recovery and a pivot on the front shoulder. Side
+  bends use enclosing arc slices. The sheet samples forming in steps of
+  at most 2°. Tool and finger checks can miss contacts between samples.
+  For machine clearance, the sheet checks the shortest 3D distance,
+  including diagonal gaps. It bounds motion between angular samples
+  and subdivides uncertain intervals. A bend fails if the model cannot
+  establish the minimum clearance.
   Normal die support and intended forming tangencies are allowed.
   Axis gaps and overlaps are model diagnostics, not measured clearances.
 
-  If direct withdrawal hits the punch, the model tests a slide along
-  the bed, right first and then left if needed. It partially levels the
+  If direct withdrawal hits the punch or falls short of the machine
+  clearance, the model tests a slide along the bed, right first and
+  then left if needed. It partially levels the
   part, lifts it and slides it past the end of the tooling before
   finishing the pivot. It checks the offset pull toward the operator
   and recenters the part outside the press. The replay uses the same

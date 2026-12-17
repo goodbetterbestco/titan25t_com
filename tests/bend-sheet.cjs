@@ -45,7 +45,7 @@ function tick(now) {
 const api = new Function('document', 'window', 'requestAnimationFrame', 'cancelAnimationFrame', page + `
   return {Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry,
           machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory,
-          loadPart, openFile, loadStock, hasAcceptedPart, prepareAnalysis, planPart, bendRows, setupChanges, frameAt,
+          loadPart, openFile, loadStock, hasAcceptedPart, hasPassingPart, prepareAnalysis, planPart, bendRows, setupChanges, frameAt,
           poseFor, bendMs, showFrame, showSheet, dim, gaugeDim, facesFor, projectAt,
           get job(){return job}, get elapsed(){return elapsed}};
 `)(document, window, nextFrame, id => pending.delete(id));

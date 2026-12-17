@@ -1,6 +1,6 @@
 const {test, beforeEach} = require('node:test');
 const assert = require('node:assert/strict');
-const {api, get, pending, window} = require('./bend-sheet.cjs');
+const {api, get, pending, window, src} = require('./bend-sheet.cjs');
 
 // Extend the short flange of the channel fixture by 1/8 in for a passing review.
 const revised = api.sampleText.replaceAll('19.116309944563','22.291309944563');
@@ -31,6 +31,7 @@ test('Only a supported file enables Continue and planning waits for the second p
   assert.equal(get('mNext').disabled,false);
   assert.equal(api.hasAcceptedPart(),true);
   assert.equal(api.hasAcceptedPart(true),false);
+  assert.equal(api.hasPassingPart(),false);
   assert.equal(api.job,null);
   assert.equal(get('workspace').hidden,true);
   assert.equal(get('mDecision').hidden,true);
@@ -38,7 +39,7 @@ test('Only a supported file enables Continue and planning waits for the second p
   assert.equal(get('drawing').content,'');
   api.showSheet('pack');
   assert.equal(get('sheetView').hidden,true);
-  assert.match(get('mDirection').textContent,/Continue/);
+  assert.equal(get('print').hidden,true);
   api.showSheet('upload');
   review();
   const plan=api.job;
@@ -53,6 +54,7 @@ test('Only a supported file enables Continue and planning waits for the second p
   api.showSheet('upload');
   get('removeFile').click();
   assert.equal(api.job,null);
+  assert.equal(api.hasPassingPart(),false);
   assert.equal(get('dropTitle').textContent,'Analyze a STEP file');
   assert.equal(get('mNext').disabled,true);
 });
@@ -69,7 +71,7 @@ test('Examples stay on the dedicated bend sheet and cannot bypass the STEP requi
   assert.equal(get('sheetView').hidden,true);
 });
 
-test('Analysis shows the bend problems and animation without shop setup or print controls', async () => {
+test('Failed analysis keeps results in the bend rows and blocks both Continue and shop pack printing', async t => {
   await api.openFile(file('Box.step',api.crsText));
   assert.equal(get('mNext').disabled,false);
   review();
@@ -82,18 +84,23 @@ test('Analysis shows the bend problems and animation without shop setup or print
   assert.equal(moves.rows.length, 4);
   assert.doesNotMatch(moves.content, /<svg|class="change"|Gauge X|Face A up/);
   assert.match(moves.content, /FAIL.*Punch hits B1 and B2/);
-  assert.match(get('mOutcome').textContent, /B3.*B4.*fail/i);
+  assert.equal(api.hasPassingPart(),false);
   assert.equal(get('mDecision').hidden,false);
-  assert.match(get('mDirection').textContent, /Create the model.*Fusion.*STEP.*repeat/i);
-  assert.equal(get('mNext').hidden, true);
+  assert.match(src, /id="mDecision"[^>]*>Update bracket design and re-analyze\.<\/p>/);
+  assert.doesNotMatch(src,/failed the modeled fit check|id="phase"|id="packAlert"/);
+  assert.equal(get('mNext').hidden,false);
+  assert.equal(get('mNext').disabled,true);
   moves.onclick({target:moves.rows[2]});
-  assert.match(get('phase').textContent, /B3.*FAIL/);
+  assert.equal(moves.rows[2].attrs['aria-current'],'step');
+  api.showSheet('upload');
+  assert.equal(get('mDecision').hidden,true);
+  assert.equal(get('mNext').disabled,false);
   api.showSheet('pack');
-  assert.equal(get('packAlert').hidden, false);
-  assert.match(get('packAlert').textContent, /Review only.*B3.*B4/i);
-  assert.doesNotMatch(moves.content,/PASS|Flange touches stops/);
-  assert.match(moves.content,/FAIL.*Punch hits B1 and B2/);
-  assert.equal(get('fitLabel').hidden,true);
+  assert.equal(get('sheetView').hidden,true);
+  assert.equal(get('print').hidden,true);
+  const print=t.mock.method(window,'print');
+  get('print').click();
+  assert.equal(print.mock.callCount(),0);
   assert.equal(get('mNext').hidden, true);
 });
 
@@ -110,10 +117,10 @@ test('The reviewed revision follows the user into a static shop pack and back to
   await api.openFile(file('Revised.step', revised));
   review();
   const plan = api.job;
+  assert.equal(api.hasPassingPart(),true);
   assert.equal(get('mNext').hidden, false);
+  assert.equal(get('mNext').disabled,false);
   assert.equal(get('mDecision').hidden,true);
-  assert.equal(get('mOutcome').textContent,'');
-  assert.equal(get('mDirection').textContent,'');
   assert.equal((get('moves').content.match(/✓ PASS/g)||[]).length, 2);
   assert.match(get('moves').content, /Flange touches stops/);
   get('play').click();
@@ -127,10 +134,7 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.doesNotMatch(get('moves').content,/class="result|PASS|Flange touches stops/);
   assert.equal(get('fitLabel').hidden,true);
   assert.doesNotMatch(get('moves').content, /<button|data-move=/);
-  assert.equal(get('packAlert').hidden, true);
   assert.equal(get('mDecision').hidden,true);
-  assert.equal(get('mOutcome').textContent,'');
-  assert.equal(get('mDirection').textContent,'');
   assert.equal(get('print').hidden, false);
   assert.equal(get('print').attrs['aria-label'],'Print shop pack');
   assert.equal(get('title').textContent, 'Revised.step');
@@ -157,7 +161,7 @@ test('The reviewed revision follows the user into a static shop pack and back to
   api.showSheet('pack');
   assert.equal(get('sheetView').hidden, true);
   assert.equal(get('mNext').hidden, true);
-  assert.match(get('mDirection').textContent, /Analyze the bends/);
+  assert.equal(api.hasPassingPart(),false);
 });
 
 test('Every failed upload clears the picker, the accepted file and any prior analysis', async () => {
@@ -202,7 +206,9 @@ test('Every failed upload clears the picker, the accepted file and any prior ana
 test('A failed standalone replacement cannot expose the prior revision in Modeling', async () => {
   api.showSheet('sheet');
   await api.openFile(file('Original.step',revised));
+  assert.equal(api.hasPassingPart(),true);
   await api.openFile(file('New.step', 'bad data'));
+  assert.equal(api.hasPassingPart(),false);
   assert.equal(get('errors').hidden, false);
   assert.match(get('errors').textContent, /New.step/);
   assert.equal(get('workspace').hidden,false);
@@ -221,6 +227,7 @@ test('Pending or superseded reads cannot print stale data or reopen a closed par
   api.showSheet('upload');
   const read = Promise.withResolvers();
   const pendingFile = api.openFile({name:'Late.step', text:() => read.promise});
+  assert.equal(api.hasPassingPart(),false);
   assert.equal(get('workspace').hidden, true);
   assert.equal(get('mNext').disabled,true);
   api.showSheet('pack');

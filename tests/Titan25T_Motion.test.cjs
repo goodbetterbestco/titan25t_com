@@ -28,6 +28,73 @@ test('Linear time clipping catches buried obstacles and respects touching and la
  }
  assert.throws(()=>M.translatedSweep(cube(0,0),1,0,1),/Split lateral/);
 });
+test('Quarter-inch clearance measures the 3D gap and only applies to part versus machine structure',()=>{
+ const work=M.rect('B1',0,1,0,1,0,1);
+ const block=(type,dx,dy=0,dz=0)=>M.rect('Obstacle',1+dx,2+dx,1+dy,2+dy,1+dz,2+dz,type);
+ const inspect=(solid,a=work)=>{
+   const short=new Set(),g={work:[a],tools:[solid],phase:0,active:'B1'};
+   const hits=M.collidingParts(g,short);
+   return [hits.has('B1'),short.has('B1')];
+ };
+ for(const type of ['ram','frame','gauge','holder']){
+   assert.deepEqual(inspect(block(type,.25)),[false,false]);
+   assert.deepEqual(inspect(block(type,.249)),[false,true]);
+   assert.deepEqual(inspect(block(type,0)),[false,true]);
+   assert.deepEqual(inspect(block(type,-.01,-.01,-.01)),[true,false]);
+ }
+ for(const type of ['punch','die','finger']){
+   assert.deepEqual(inspect(block(type,.01)),[false,false]);
+   assert.deepEqual(inspect(block(type,-.01,-.01,-.01)),[true,false]);
+ }
+ // Pure axis tests reject all three of these diagonal configurations.
+ for(const offsets of [[.15,.20,0],[0,.15,.20],[.15,.12,.16]]){
+   const obstacle=block('frame',...offsets);
+   near(M.separation(work,obstacle,Infinity,true),.25);
+   assert.deepEqual(inspect(obstacle),[false,false]);
+   assert.deepEqual(inspect(block('frame',...offsets.map(v=>v*.99))),[false,true]);
+ }
+ // Neither endpoint of this slide is close to the support.
+ const support=M.rect('Gauge beam',2,3,.2,.8,1.2,2,'gauge');
+ assert.deepEqual(inspect(support),[false,false]);
+ assert.deepEqual(inspect(support,{...work,l:4,r:5}),[false,false]);
+ assert.deepEqual(inspect(support,M.translatedSweep(work,0,0,4)),[false,true]);
+});
+test('The 29″ frame leaves exactly 0.25″ per side at 28.50″, even with the review buffer off',()=>{
+ const channel=api.readPart(api.sampleText),stock=api.loadStock(api.sampleText);
+ for(const width of [28.49,28.50,28.51]){
+   const part={...channel,width,bends:[{...channel.bends[0],leg:3.5,angle:160}]};
+   const row=api.planPart(part,stock,.41).rows[0];
+   const {moves:[move]}=M.analyze(part,api.develop(part,.41),[row.ctx.s],{buffer:0}).results[0];
+   assert.equal(move.blocked,width>28.50);
+   assert.ok(move.outsideGap>=.25);
+   if(!move.blocked){assert.equal(row.why,'');continue}
+   assert.match(row.why,/less than 0\.25″ clearance.*frame/);
+   for(const check of move.checks){
+     assert.equal(check.state,'CLEARANCE');
+     near(check.worst.clearance,(29-width)/2);
+   }
+ }
+});
+test('A side exit dips below 0.25″ between two clear leveling samples',()=>{
+ const part={...api.readPart(api.sampleText),width:5,t:.12,
+   bends:[{id:'B1',leg:5.179,angle:68,r:.16,dir:'Up'}]};
+ const flat=api.develop(part,.41),setup=[{punch:'P1',die:'D5',position:'center'}];
+ const m=M.analyze(part,flat,setup,{},5).results[0].moves[0];
+ const ctx=M.context(part,flat,setup,{},0,0,m.slide);
+ assert.ok(m.slide);
+ const gap=u=>{
+   const g=M.pose(ctx,4,u),wall=g.work.find(a=>a.name==='B1');
+   return Math.min(...g.tools.filter(b=>b.type==='ram').map(b=>M.separation(wall,b,Infinity,true)));
+ };
+ const n=Math.ceil(.75*Math.ceil(ctx.peak/5));
+ for(let i=0;i<=n;i++)assert.ok(gap(.38+.12*i/n)>.25);
+ const removal=m.checks[4];
+ assert.equal(removal.state,'CLEARANCE');
+ assert.equal(removal.worst.obstacle,'Clamps');
+ assert.ok(gap(removal.worst.at)<.25);
+ assert.equal(m.blocked,true);
+ assert.ok(!m.constraints.length&&m.checks.slice(0,4).every(check=>!check.blocked));
+});
 test('Transfer ends coincide with the previous exit and following entry in all 72 transitions',()=>{
  for(const seq of original.results)for(const [n,m] of seq.moves.entries()){
    const c=M.context(p,f,tools,{},m.index,m.priorMask),prev=seq.moves[n-1];
@@ -39,7 +106,7 @@ test('Transfer ends coincide with the previous exit and following entry in all 7
    compare(ranges(incoming,a=>a.name==='Web'),ranges(outgoing,a=>a.name==='Web'));
    for(const u of [.25,.5,.75]){
      const g=M.transfer(c,m,prev,u);
-     assert.ok(ranges(g)[3]<-m.frontBound);
+     assert.ok(ranges(g)[3]<=-m.frontBound-.25);
    }
  }
 });
@@ -143,7 +210,6 @@ test('Playback follows elapsed time across dropped frames, pause, replay and clo
  get('crs').click();
  get('play').click();tick(100);tick(350);tick(5100);
  assert.equal(api.elapsed,5000);
- assert.equal(get('phase').textContent,'B2 · Turn');
  assert.equal(get('moves').rows[1].attrs['aria-current'],'step');
  get('play').click();assert.equal(pending.size,0);
  get('play').click();tick(9000);tick(9150);
@@ -168,11 +234,10 @@ test('Selecting a bend or scrubbing pauses playback and highlights only that row
  const moves=get('moves');
  moves.onclick({target:moves.rows[2]});
  assert.equal(pending.size,0);assert.equal(api.elapsed,10000);
- assert.equal(get('phase').textContent,'B3 · Turn · FAIL');
- assert.equal(get('phase').title,'Punch hits B1 and B2.');
+ assert.equal(moves.rows[2].attrs['aria-current'],'step');
+ assert.match(moves.content,/Punch hits B1 and B2\./);
  const seek=key=>get('seek').onkeydown({key,preventDefault(){}});
  seek('ArrowLeft');assert.equal(api.elapsed,9750);
- assert.equal(get('phase').title,'');
  assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','step','false','false']);
  seek('End');seek('ArrowRight');assert.equal(api.elapsed,20000);
  seek('Home');seek('ArrowLeft');assert.equal(api.elapsed,0);

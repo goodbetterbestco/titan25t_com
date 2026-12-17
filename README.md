@@ -24,9 +24,14 @@ tool lengths and shop limits can still rule out a bend.
 Select a row to jump to its turn. Play runs five seconds per bend. Pause,
 scrub the timeline or drag the view to inspect the motion. Double-click the
 view to reset the camera. If the part would hit the punch on withdrawal,
-the planner checks for room to slide past either end. The replay and the
-bend row show the selected side. Print sheet keeps the orientation and before/after
+the planner checks for room to slide past either end. The bend row shows
+the selected side and the fit result. Print sheet keeps the orientation and before/after
 drawings. Only **Machine limits by stock thickness** expands and collapses.
+
+The shop requires at least **0.25″ between the part and machine structure**
+throughout the modeled motion, including turns and removal. Yellow marks
+insufficient clearance in the replay. Red marks an actual overlap in the
+model. The punch, die and backgauge fingers retain their own contact checks.
 
 Each pass or failure describes modeled fit. The sheet assumes cold-rolled
 mild steel when a file has no material label. Loads are estimates and the
@@ -47,10 +52,11 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
    when the file passes the import checks. On page 2, review the material,
    bend locations, animation, estimated loads and modeled fit. If a bend
    fails, correct the model in Fusion and return to **STEP file** to
-   replace the file and repeat the analysis.
+   replace the file and repeat the analysis. When all bends pass, both
+   Generate stages unlock. Select **Continue** to open the shop pack.
 3. **Generate bending instructions** — Print the shop pack for the same
    STEP. It includes the calculated layout, starting setup, setup changes,
-   orientation and before/after views. Failed plans are marked for review.
+   orientation and before/after views.
 4. **Generate cutting instructions** — Create the flat pattern in Fusion
    Design after checking the radius and K-factor. In Manufacture, simulate
    the plasma toolpaths and post the CrossFire PRO G-code to Downloads.
@@ -61,8 +67,9 @@ the previous analysis. Example parts stay in **Bend sheet**.
 
 Your browser saves one checklist per site. **Reset checklist** clears the
 checkmarks and returns to the first stage. The loaded STEP stays open.
-Switching tabs pauses playback and keeps your place in Modeling. Reloading
-clears the STEP file.
+Switching tabs pauses playback. Closing or replacing the STEP locks both
+Generate stages until the current part passes. Reloading clears the STEP
+file and returns either Generate stage to the upload page.
 
 ## Development
 

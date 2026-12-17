@@ -55,9 +55,6 @@ header button:hover{background:#214659}
 dt{color:var(--muted);font-size:14px}
 dd{font-weight:650;text-align:right}
 #movie{display:flex;flex-direction:column}
-#phase{color:var(--teal);font-weight:650;font-size:14px}
-#phase.failed{color:#9d2b13}
-#movie .panelHead{flex-wrap:wrap;gap:3px 9px;padding-block:6px}
 .monitor{position:relative;flex:1;background-color:#f6f9fa;min-height:180px}
 canvas{display:block;position:absolute;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 canvas:active{cursor:grabbing}
@@ -161,6 +158,7 @@ tr.match{background:#d9f1e9}
 #mProgress::-webkit-progress-bar{background:#dae6eb}
 #mProgress::-webkit-progress-value{background:var(--teal)}
 #mNav button{display:flex;width:100%;align-items:center;text-align:left;font-weight:550;gap:10px;border:0;padding:11px 8px;white-space:normal}
+#mNav button:disabled{opacity:.48;cursor:not-allowed;background:transparent}
 #mNav button[aria-current]{background:#e2f3f0;color:#005951;font-weight:700}
 #mNav i{font-style:normal;font-size:12px;border:1px solid #baced5;display:grid;place-items:center;height:25px;min-width:25px;border-radius:50%}
 #mNav [aria-current] i,#mNav .done i{background:var(--teal);color:white;border-color:var(--teal)}
@@ -229,17 +227,13 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 #mLive #print{background:var(--teal);color:white;border-color:var(--teal)}
 #mLive #print:hover{background:#005550}
 #mLive #print span{display:inline}
-#mDecision{margin-top:16px;border-left:4px solid #96b2c0;background:#f3f7fa;padding:13px 16px;line-height:1.5}
-#mDecision.issue,#packAlert{background:#fff1e7;border-color:#b34e23;color:#822f0e}
-#mDirection{margin-top:3px}
-#packAlert{padding:7px 12px;margin-bottom:10px;font-weight:650}
+#mDecision{margin-top:16px;border-left:4px solid #b34e23;background:#fff1e7;color:#822f0e;padding:13px 16px;line-height:1.5;font-weight:650}
 .analysis .grid{grid-template-columns:1fr .85fr 2.1fr;text-align:left}
 .analysis .bend{min-height:65px;padding-block:11px}
 .analysis .estimate{font-size:14px;font-weight:600}
 .analysis .result{flex-direction:row;align-items:center;gap:6px 12px}
 .analysis .result span{flex:1;min-width:min(130px,100%)}
 .pack .grid{grid-template-columns:1.2fr 1.8fr 1fr 1fr}
-.pack .failed{margin-top:4px;gap:4px 8px}
 @media screen{
  #mLive .overview{grid-template-columns:minmax(0,1fr) minmax(0,1.33fr)}
  #mLive #movie{grid-column:auto}
@@ -276,7 +270,6 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  #modeling:has(.pack) .mBody{padding:0}
  #mLive{display:block;container-type:normal}
  #mLive #title{font-size:19px}
- #packAlert{padding:3px 8px;margin-bottom:5px;font-size:12px}
 }
 </style></head><body>
 <header><div class="bound" id="sheetBar">
@@ -312,12 +305,11 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 <div><h1 id="title"></h1><p id="info"></p></div>
 <button id="print"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2"/></svg><span id="printLabel">Print sheet</span></button>
 </div>
-<p id="packAlert" hidden></p>
 <div class="overview">
 <section class="panel"><div class="panelHead"><h2 id="drawingLabel">Flat pattern</h2></div><div id="drawing"></div></section>
 <section class="panel" id="setupPanel"><div class="panelHead"><h2>Starting setup</h2></div><dl id="setup"></dl></section>
 <section class="panel" id="movie">
-<div class="panelHead"><h2>Bend animation</h2><span id="phase"></span></div>
+<div class="panelHead"><h2>Bend animation</h2></div>
 <div class="monitor"><canvas id="scene" aria-label="3D view of the press and part"></canvas></div>
 <div class="controls" id="controls">
 <button class="main" id="play">▶ Play</button>
@@ -905,7 +897,9 @@ function stripPattern(f){
 // Z upward from die top. A solid is a convex YZ polygon extruded between two Xs.
 // This makes X + both sets of YZ face normals a complete separating-axis test.
 const Motion=(()=>{
- const rad=Math.PI/180, eps=1e-7;
+ const rad=Math.PI/180, eps=1e-7, machineClearance=.25;
+ // The shop minimum is independent of the finger setup and review buffer.
+ const structure=b=>b.type==='ram'||b.type==='frame'||b.type==='gauge'||b.type==='holder';
  const phases=['Insert','Clamp','Bend','Retract','Remove'];
  const punchSpec={P1:[4.098,35],P2:[3.744,88],P3:[4.531,85],P4:[4.059,30],P5:[4.610,30]};
  const defaultInputs={trial:null,spring:.8,start:.08,extra:null,half:1.5,projection:3.4375,lift:.05,buffer:.03,dieHeight:null,reverse:false,profile:'',opening:1.024};
@@ -926,9 +920,10 @@ const Motion=(()=>{
    const n=Math.min(...[...sums.keys()].filter(n=>n>=len-eps&&n>0));
    return sums.has(n)?{total:n,pieces:sums.get(n)}:null;
  }
- function separation(a,b,limit=Infinity){
-   let dist=Math.max(a.l-b.r,b.l-a.r,a.y0-b.y1,b.y0-a.y1,a.z0-b.z1,b.z0-a.z1);
-   if(dist>limit)return dist;
+ function separation(a,b,limit=Infinity,measure=false){
+   const dx=Math.max(a.l-b.r,b.l-a.r);
+   let dist=Math.max(a.y0-b.y1,b.y0-a.y1,a.z0-b.z1,b.z0-a.z1);
+   if(Math.max(dx,dist)>limit)return Math.max(dx,dist);
    for(const m of [a,b]){
      for(let i=0;i<m.v.length;i++){
        const p=m.v[i],q=m.v[(i+1)%m.v.length];
@@ -941,8 +936,19 @@ const Motion=(()=>{
        if(dist>limit)return dist;
      }
    }
-   // Bounds are a lower bound on separation, not an Euclidean distance.
-   return dist;
+   // SAT distinguishes overlap from separation, but underestimates diagonal
+   // gaps. For separated sections the closest pair includes a vertex.
+   if(!measure||dist<=0)return Math.max(dx,dist);
+   return Math.sqrt(Math.max(0,dx)**2+Math.min(vertexDistance2(a,b),vertexDistance2(b,a)));
+ }
+ function vertexDistance2(a,b){
+   let best=Infinity;
+   for(const [y,z] of a.v)for(let i=0;i<b.v.length;i++){
+     const [u,v]=b.v[i],[r,s]=b.v[(i+1)%b.v.length],dy=r-u,dz=s-v,len=dy*dy+dz*dz;
+     const t=len?Math.max(0,Math.min(1,((y-u)*dy+(z-v)*dz)/len)):0;
+     best=Math.min(best,(y-u-dy*t)**2+(z-v-dz*t)**2);
+   }
+   return best;
  }
  function translatedSweep(s,dy,dz,dx=0){
    // Exact convex hull for every point of a straight translation.
@@ -951,7 +957,10 @@ const Motion=(()=>{
      if(Math.abs(dy)>eps||Math.abs(dz)>eps)throw Error('Split lateral and depth moves before sweeping.');
      return {...s,l:s.l+Math.min(0,dx),r:s.r+Math.max(0,dx)};
    }
-   const pts=s.v.concat(s.v.map(([y,z])=>[y+dy,z+dz])).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   return sectionHull(s,s.v.map(([y,z])=>[y+dy,z+dz]));
+ }
+ function sectionHull(s,other){
+   const pts=s.v.concat(other).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
    const half=list=>{
      const out=[];
      for(const p of list){
@@ -1073,7 +1082,7 @@ const Motion=(()=>{
    const focus=a.issues.slice();
    const events=move.checks.flatMap(k=>k.events.filter(e=>/finger|gauge/i.test(e.part+' '+e.obstacle)).map(e=>({phase:k.phase,part:e.part,obstacle:e.obstacle})));
    const fixed=events.some(e=>e.phase!=='Bend'||e.part!==move.id||!e.obstacle.endsWith('finger'));
-   if(fixed)focus.push('Finger or gauge interference');
+   if(fixed)focus.push('Finger or gauge clearance failed');
    const previousInvalid=prev?.fingers?.status==='BLOCKED';
    const status=focus.length?'BLOCKED':events.length||Math.min(a.leftMargin,a.rightMargin)<t.buffer?'REVIEW':'MODELED';
    return {from:prev?.id??null,to:move.id,edge:move.edge,status,issues:focus,events,
@@ -1144,7 +1153,7 @@ const Motion=(()=>{
    // Park the web center outside the entire brake and turn in front of it.
    const radius=p.t+(box?Math.hypot(f.width/2,f.depth/2):Math.hypot(p.width/2,W/2+Math.max(...f.bends.map(a=>a.leg+a.ba))));
    const front=Math.max(2,...contour(s.punch,o).map(row=>-row[1]));
-   const park=radius+front+o.buffer+.05;
+   const park=radius+front+Math.max(machineClearance,o.buffer)+.05;
    const travel={lowerX:[4.0685-o.projection,19.9725-o.projection],lowerR:[-.55-D,3.25-D],contactX:b.d,
     fingerEdgeMargin:L/2-Math.max(Math.abs(stops.left),Math.abs(stops.right))-1,
     betweenFingers:stops.right-stops.left-2,nominalOpening:maxGap,buffer:o.buffer,
@@ -1227,7 +1236,7 @@ const Motion=(()=>{
  }
  // Constant developed neutral arc. At each bend sample solve the bottom
  // surface tangent to both V shoulders and move both legs symmetrically.
- function pose(c,phase,u){
+ function pose(c,phase,u,splitFlat=false){
    const {p,b,f,L,W,V,turn,peak,kT,jog,open,other,opp,side,prior,park}=c;
    const t=p.t,half=L/2,work=[],arcN=12;
    let angle=0,level=0,lift=0,tip=jog,dy=0,dx=0,pull=0;
@@ -1261,7 +1270,11 @@ const Motion=(()=>{
    const band=(name,l,r,fn,a,b,h=0,z=t)=>work.push(prism(name,l+dx,r+dx,[fn(a,h),fn(a,z),fn(b,z),fn(b,h)]));
    if(q){
      for(let j=0;j<arcN;j++)band('Bend zone',-half,half,(a,h)=>trans(arc(a,h)),q*(2*j/arcN-1),q*(2*(j+1)/arcN-1));
-   }else band('Bend zone',-half,half,(a,h)=>trans(arc(a,h)),-b.ba/2,b.ba/2);
+   }else{
+     // Match the moving arc's vertices when bounding the first angular step.
+     const n=splitFlat?arcN:1;
+     for(let j=0;j<n;j++)band('Bend zone',-half,half,(a,h)=>trans(arc(a,h)),b.ba*(j/n-.5),b.ba*((j+1)/n-.5));
+   }
    band('Web',-half,half,base,0,W);
    band(b.id,-half,half,rear,0,b.leg);
    if(other){
@@ -1309,13 +1322,18 @@ const Motion=(()=>{
    phase===2&&part===active&&obstacle.endsWith('finger');
  // A phase can include both clear and obstructed positions. Test the
  // displayed solids so scrubbing backwards uses the same collision colors.
- function collidingParts(g){
+ function collidingParts(g,shortfalls){
    const hit=new Set();
    // Outside turns use transformed rings, not the insertion prisms.
    if(g.turning)return hit;
    pairs(g,(a,b)=>{
      if(a.type!=='part'||stopContact(g.phase,g.active,a.name,b.name))return;
-     if(separation(a,b,-eps)>=-eps)return;
+     const measure=shortfalls&&structure(b);
+     const d=separation(a,b,measure?machineClearance:-eps,measure);
+     if(d>=-eps){
+       if(measure&&d<machineClearance-eps)shortfalls.add(a.name);
+       return;
+     }
      hit.add(a.name);
      if(b.type==='part')hit.add(b.name);
    });
@@ -1347,7 +1365,8 @@ const Motion=(()=>{
    const ranges=c.gaugeDomain;
    if(ranges.reason)return;
    if(a.type==='part')[a,b]=[b,a];
-   if(a.z0>=b.z1-eps||b.z0>=a.z1-eps)return;
+   const margin=a.type==='gauge'&&b.type==='part'?machineClearance:0;
+   if(a.z0-margin>=b.z1-eps||b.z0>=a.z1+margin-eps)return;
    if(a.type==='finger'){
      // The two fingers share the same cross section. Record the span
      // only once. The active edge's forming contact remains a review flag.
@@ -1359,26 +1378,66 @@ const Motion=(()=>{
      // A gauge block is fully inside the engaged edge. Side walls are
      // outside it. Conservatively include any partial obstruction across
      // the support span. Beam and risers have fixed lateral extents.
-     const block=a.name==='Gauge block',l=block?-c.L/2:a.l,r=block?c.L/2:a.r;
+     const block=a.name==='Gauge block',l=(block?-c.L/2:a.l)-margin,r=(block?c.L/2:a.r)+margin;
      if(l>=b.r-eps||r<=b.l+eps)return;
      const dy=2-c.o.projection;
-     if(a.y1+dy+4.125<=b.y0+eps||a.y0+dy>=b.y1-eps)return;
+     if(a.y1+dy+4.125+margin<=b.y0+eps||a.y0+dy-margin>=b.y1-eps)return;
      // Extend the sweep beyond the E limits so an overlap at a travel
      // endpoint cannot appear as a valid isolated setting.
-     const start=prism(a.name,l,r,a.v.map(([y,z])=>[y+dy,z]),a.type);
+     // Conservatively reserve space for the support when proposing stops.
+     // The final motion check measures the actual distance at corners.
+     const start=rect(a.name,l,r,a.y0+dy-margin,a.y1+dy+margin,a.z0-margin,a.z1+margin,a.type);
      const bad=contactInterval(start,b,4.125,0);
      if(bad)excludeOpen(ranges.projection,2+4.125*bad[0],2+4.125*bad[1]);
    }
    if(!ranges.centers.length||!ranges.projection.length)
      ranges.reason=phases[phase]+' interference with '+b.name;
  }
+ // Enclose each angular interval by the hull of corresponding endpoint
+ // sections plus a bound on the deviation of each vertex from its chord.
+ // X is constant. In ram coordinates subtract the motion of the punch tip.
+ function intervalClear(c,g,h,dq){
+   if(!dq)return true;
+   let curvature=0;
+   if(g.phase===4){
+     // During leveling, the acceleration per radian squared is the
+     // distance to the pivot, which lifts with the part on a side exit.
+     const lift=c.slide&&g.u>=sideExit[3][0]?c.o.lift:0;
+     for(const a of g.work)for(const [y,z] of a.v)
+       curvature=Math.max(curvature,Math.hypot(y+c.V/2,z-lift));
+   }else{
+     // q is half the bend rotation. The rotating panels contribute at most
+     // their reach. For the neutral arc, sin(sq)/q and (1-cos(sq))/q
+     // integrate cos(vq) and sin(vq) from 0 to s, with |s| <= 1.
+     // Bound the tip lift using (sec(q)-1)/q = integral of sec'(vq).
+     const sec=1/Math.cos(Math.max(g.angle,h.angle)*rad/2);
+     const reach=c.f.width+c.f.depth+4*c.p.t;
+     curvature=reach+c.b.ba/6+c.p.t+c.b.ba*sec**4+(2*c.p.t+c.V)*sec**3;
+   }
+   const limit=machineClearance+curvature*dq*dq/8-eps;
+   for(let i=0;i<g.work.length;i++){
+     const a=g.work[i],b=h.work[i];
+     const low=Math.min(a.y0,b.y0),high=Math.max(a.y1,b.y1);
+     for(const t of g.tools){
+       if(!structure(t)||a.l-t.r>=machineClearance-eps||t.l-a.r>=machineClearance-eps||
+          low-t.y1>=limit||t.y0-high>=limit)continue;
+       const dz=t.type==='ram'?g.tip-h.tip:0;
+       if(Math.min(a.z0,b.z0+dz)-t.z1>=limit||t.z0-Math.max(a.z1,b.z1+dz)>=limit)continue;
+       const hull=sectionHull(a,dz?b.v.map(([y,z])=>[y,z+dz]):b.v);
+       if(separation(hull,t,limit,true)<limit)return false;
+     }
+   }
+   return true;
+ }
  function check(c,phase,steps){
-   const events=new Map();let near=null,deepest=null,minTip=Infinity,count=0;
+   const events=new Map();let near=null,minTip=Infinity,count=0;
+   let machineFailure=false,unresolved=false;
+   const severity=e=>e.contact?Infinity:e.clearance??e.axisGap;
    const keep=(key,event)=>{
      const prev=events.get(key);
      // The deepest hit can be at the start of removal. Remember later
      // contacts with the same pair even when they are shallower.
-     if(phase===4){
+     if(phase===4&&event.clearance===undefined){
        event.lastAt=Math.max(prev?.lastAt??0,event.at);
        if(prev)prev.lastAt=event.lastAt;
      }
@@ -1386,25 +1445,30 @@ const Motion=(()=>{
        const windows=mergeWindows([...(prev?.windows||[]),...(event.windows||[])]);
        event.windows=windows;if(prev)prev.windows=windows;
      }
-     if(!prev||event.axisGap<prev.axisGap)events.set(key,event);
+     if(!prev||(event.clearance??event.axisGap)<(prev.clearance??prev.axisGap))events.set(key,event);
    };
    function sample(g,u,method,interval){
      count++;minTip=Math.min(minTip,g.tip);
      pairs(g,(a,b)=>{
        if(a.type==='finger'||a.type==='gauge'||b.type==='finger'||b.type==='gauge')restrictGauge(c,phase,a,b);
-       const d=separation(a,b,Math.max(c.o.buffer,near?.axisGap??Infinity));
+       const measure=a.type==='part'&&structure(b);
+       const d=separation(a,b,Math.max(measure?machineClearance:0,c.o.buffer,near?.axisGap??Infinity),measure);
+       const short=measure&&d>=-eps&&d<machineClearance-eps;
        // Die support, active punch engagement and lower finger contact
        // can be tangent. Never exempt a penetration solely by component.
        const active=a.type==='part'&&['Web','Bend zone',c.b.id].includes(a.name);
        const seat=active&&(b.type==='die'||b.type==='punch')||
           a.name===c.b.id&&b.type==='finger'||a.type==='part'&&b.type==='die'&&(a.z0>=-eps||Math.abs(d)<eps&&c.side.some(j=>c.f.bends[j].id===a.name));
-       if(d>=-eps&&(seat||d>=(near?.axisGap??Infinity)))return;
+       if(!short&&d>=-eps&&(seat||d>=(near?.axisGap??Infinity)))return;
        const e={part:a.name,obstacle:b.name,axisGap:d,at:u,angle:g.angle,method};
+       if(short){
+         e.clearance=Math.max(0,d);
+         if(!interval)e.axisGap=separation(a,b);
+       }
        if(stopContact(phase,c.b.id,a.name,b.name))e.contact=true;
-       if(d< -eps&&interval) {
-         // A hull intersection proves an overlap somewhere along the slide.
-         // Locate a real witness by minimizing the convex axis-gap function
-         // of time on the original, unswept pair.
+       if((short||d< -eps)&&interval) {
+         // Locate a witness on the unswept solids for both a physical
+         // intersection and a positive gap below the shop minimum.
          const [from,to,u0,u1]=interval;
          const member=(x,g0)=>g.work.includes(x)?g0.work[g.work.indexOf(x)]:g0.tools[g.tools.indexOf(x)];
          const shift=(x,t)=>{
@@ -1412,7 +1476,7 @@ const Motion=(()=>{
            return prism(x.name,p.l+(q.l-p.l)*t,p.r+(q.r-p.r)*t,
              p.v.map(([y,z],i)=>[y+(q.v[i][0]-y)*t,z+(q.v[i][1]-z)*t]),x.type);
          };
-         const gap=t=>separation(shift(a,t),shift(b,t));
+         const gap=t=>separation(shift(a,t),shift(b,t),Infinity,short);
          const v=x=>[0,1].map(i=>member(x,to).v[0][i]-member(x,from).v[0][i]);
          const av=v(a),bv=v(b);
          const dx=x=>member(x,to).l-member(x,from).l;
@@ -1424,11 +1488,11 @@ const Motion=(()=>{
            if(gap(x)<gap(y))r=y;else l=x;
          }
          const best=[0,(l+r)/2,1].sort((x,y)=>gap(x)-gap(y))[0];
-         e.at=u0+(u1-u0)*best;e.axisGap=gap(best);
+         e.at=u0+(u1-u0)*best;e.axisGap=separation(shift(a,best),shift(b,best));
        }
-       if(d< -eps){
+       if(short||d< -eps){
+         if(measure)machineFailure=true;
          keep(a.name+' / '+b.name,e);
-         if(!deepest||e.axisGap<deepest.axisGap)deepest=e;
        }else if(!near||d<near.axisGap)near=e;
      });
    }
@@ -1443,16 +1507,36 @@ const Motion=(()=>{
      sample(a,(u+v)/2,'sweep',[from,b,u,v]);
      minTip=Math.min(minTip,b.tip);
    }
+   function rotate(u,v,n,angle){
+     const at=t=>{
+       const g=pose(c,phase,t,true);
+       sample(g,t,'pose');
+       return g;
+     };
+     const refine=(g,h,dq,depth)=>{
+       if(machineFailure||unresolved||intervalClear(c,g,h,dq))return;
+       // Fail closed if a near-tangent interval cannot be resolved.
+       if(depth===18){unresolved=true;return}
+       const mid=at((g.u+h.u)/2);
+       refine(g,mid,dq/2,depth+1);refine(mid,h,dq/2,depth+1);
+     };
+     let g=at(u);
+     for(let i=1;i<=n;i++){
+       const h=at(i===n?v:u+(v-u)*i/n);
+       refine(g,h,angle*rad/(2*n),0);
+       g=h;
+     }
+   }
    if(phase===0)sweep(0,1,'part');
    if(phase===1)sweep(0,1,'ram');
    if(phase===2){
-     for(let n=0;n<=steps;n++)sample(pose(c,phase,n/steps),n/steps,'pose');
+     rotate(0,1,steps,c.peak);
      // Include the exact target angle even when the sampling grid misses it.
      if(c.peak>c.turn)sample(pose(c,phase,c.turn/c.peak),c.turn/c.peak,'pose');
    }
    if(phase===3){
      const count=Math.max(6,Math.ceil(c.o.spring*steps/c.peak));
-     for(let n=0;n<=count;n++)sample(pose(c,3,n/(3*count)),n/(3*count),'pose');
+     rotate(0,1/3,count,c.o.spring);
      sweep(1/3,1,'ram');
    }
    if(phase===4){
@@ -1461,14 +1545,16 @@ const Motion=(()=>{
        const [u,a]=path[i-1],[v,b]=path[i];
        if(a===b){sweep(u,v,'part');continue}
        const count=Math.ceil((b-a)*steps);
-       for(let n=0;n<=count;n++){
-         const t=u+(v-u)*n/count;
-         sample(pose(c,phase,t),t,'pose');
-       }
+       rotate(u,v,count,(b-a)*c.turn);
      }
    }
+   // A permitted stop contact can be deeper than an unrelated obstruction.
+   let deepest=null;
+   for(const e of events.values())if(!deepest||severity(e)<severity(deepest))deepest=e;
+   const state=deepest&&severity(deepest)<0?'HIT':machineFailure||unresolved?'CLEARANCE':
+     deepest?'CONTACT':near&&near.axisGap<c.o.buffer?'NEAR':'SAMPLED';
    return {phase:phases[phase],count,minTip,events:[...events.values()],nearest:near,worst:deepest,
-     state:deepest?([...events.values()].every(e=>e.contact)?'CONTACT':'HIT'):near&&near.axisGap<c.o.buffer?'NEAR':'SAMPLED'};
+     state,unresolved,blocked:state==='HIT'||state==='CLEARANCE'};
  }
  const permutations=arr=>arr.length?arr.flatMap(x=>permutations(arr.filter(y=>y!==x)).map(v=>[x,...v])):[[]];
  function examine(c,stepDeg=2){
@@ -1481,18 +1567,22 @@ const Motion=(()=>{
      return {slide,removal:check(trial,4,steps),domain:trial.gaugeDomain};
    };
    let exit=tryExit(0);
-   if(exit.removal.events.some(e=>e.obstacle==='Punch')){
+   const punchHit=exit.removal.events.some(e=>e.obstacle==='Punch');
+   if(punchHit||exit.removal.state==='CLEARANCE'){
      const half=Math.max(...pose(c,3,1).work.map(w=>Math.max(-w.l,w.r)));
      const distance=half+Math.max(c.punch.total,c.die.total)/2+c.o.buffer+.05;
      // Stay between the two frame uprights. Recheck every solid along
      // the slide, the offset pivot, the forward pull and the return.
-     if(distance+half+c.o.buffer<=14.5)for(const slide of [distance,-distance]){
+     if(distance+half+Math.max(machineClearance,c.o.buffer)<=14.5+eps)for(const slide of [distance,-distance]){
        const candidate=tryExit(slide);
+       if(!candidate.removal.blocked){exit=candidate;break}
        // A clash already present at the end of retraction stays a failure.
-       // Never replace a punch collision with a new obstruction elsewhere.
-       const carried=candidate.removal.events.every(e=>e.at===0&&e.lastAt<sideExit[1][0]&&
-         checks[3].events.some(prev=>prev.part===e.part&&prev.obstacle===e.obstacle));
-       if(carried){exit=candidate;break}
+       // If neither side clears, prefer illustrating a shortfall to adding
+       // a punch impact. Never discard the shortfall from the fit result.
+       const carried=candidate.removal.events.every(e=>e.clearance!==undefined||
+         e.at===0&&e.lastAt<sideExit[1][0]&&checks[3].events.some(prev=>
+           prev.clearance===undefined&&prev.part===e.part&&prev.obstacle===e.obstacle));
+       if(punchHit&&!exit.slide&&carried)exit=candidate;
      }
    }
    c.slide=exit.slide;c.gaugeDomain=exit.domain;checks.push(exit.removal);
@@ -1507,7 +1597,7 @@ const Motion=(()=>{
       gaugeDomain:c.gaugeDomain,slide:c.slide,
       travel:c.travel,sideMargins:c.sideMargins,materialFace:c.b.dir==='Up'?'A':'B',constraints:c.constraints,warnings:c.warnings,maxStroke,checks,
       park:c.park,turnRadius:c.radius,frontBound:c.front,withdrawal:-pose(c,4,1).dy,feed:c.park-c.W/2-c.b.ba/2,tipStart:c.jog,tipOpen:c.open,
-      blocked:!!(c.constraints.length||checks.some(x=>x.state==='HIT')),near:checks.some(x=>['NEAR','CONTACT'].includes(x.state))};
+      blocked:!!(c.constraints.length||checks.some(x=>x.blocked)),near:checks.some(x=>['NEAR','CONTACT'].includes(x.state))};
  }
  function analyze(p,f,setups,params={},stepDeg=2,partCache){
    const o=inputs(params),cache=new Map(),seqs=permutations(p.bends.map((_,i)=>i));
@@ -1635,7 +1725,7 @@ const Motion=(()=>{
  function fixedRisk(r){
    let blocked=0,hits=0;
    for(const m of r.moves){
-     const failed=m.checks.filter(q=>q.events.some(e=>!/finger|gauge/i.test(e.part+' '+e.obstacle))).length;
+     const failed=m.checks.filter(q=>q.unresolved||q.events.some(e=>!/finger|gauge/i.test(e.part+' '+e.obstacle))).length;
      if(failed||m.constraints.some(s=>!m.travel.fingers.issues.includes(s)))blocked++;
      hits+=failed;
    }
@@ -1684,7 +1774,7 @@ const Motion=(()=>{
    }
    throw Error((reason||'No setup fits.')+' No changes applied.');
  }
- return {station,planFingers,optimizeFingers,sharedSetup,fingerPlan,transfer,resizeStudy,contactInterval,inputs,contour,context,span,analyze,pose,exitPath,exitSegment,prism,rect,separation,collidingParts,translatedSweep,phases,punchSpec,defaultInputs};
+ return {station,planFingers,optimizeFingers,sharedSetup,fingerPlan,transfer,resizeStudy,contactInterval,inputs,contour,context,span,analyze,pose,exitPath,exitSegment,prism,rect,separation,collidingParts,translatedSweep,phases,punchSpec,defaultInputs,machineClearance};
 })();
 
 
@@ -1742,10 +1832,15 @@ function fitProblem(m,load){
    m.constraints[0]||m.fingers.issues[0]);
  // A contact with the stops can accompany a genuine collision in the same
  // phase. Report the blocking pairs, even when a load check also failed.
- const strikes=new Map(),seen=new Set();
+ const strikes=new Map(),seen=new Set(),gaps=new Map();
  for(const check of m.checks)for(const e of check.events){
    const pair=e.obstacle+' / '+e.part;
    if(e.contact||seen.has(pair))continue;
+   if(e.clearance!==undefined){
+     if(!gaps.has(pair)||e.clearance<gaps.get(pair).clearance-1e-7)gaps.set(pair,{...e,phase:check.phase});
+     continue;
+   }
+   gaps.delete(pair);
    seen.add(pair);
    const key=e.obstacle+(check.phase==='Remove'?' / exit':'');
    if(!strikes.has(key))strikes.set(key,{obstacle:e.obstacle,phase:check.phase,parts:[]});
@@ -1761,6 +1856,19 @@ function fitProblem(m,load){
    }else reasons.push(obstacle+' hits '+target+(phase==='Remove'?' during removal.':'.'));
  }
  for(const [id,contacts] of flanges)reasons.push('The '+id+' flange hits '+contacts.join(' and ')+'.');
+ const minimum=dim(Motion.machineClearance),shortfalls=new Map();
+ for(const {part,obstacle,phase,clearance} of gaps.values()){
+   const gap=dim(clearance)===minimum?'':dim(clearance)===dim(0)?'less than 0.01″':dim(clearance);
+   const key=part+' '+phase+' '+gap;
+   if(!shortfalls.has(key))shortfalls.set(key,{part,phase,gap,targets:[]});
+   shortfalls.get(key).targets.push(obstacle.toLowerCase());
+ }
+ for(const {part,phase,gap,targets} of shortfalls.values()){
+   const target=targets.join(' and ').replace('left frame and right frame','frame on both sides');
+   if(gap)reasons.push(part+' has '+gap+' clearance to the '+target+' during '+when[phase]+' ('+minimum+' required).');
+   else reasons.push(part+' has less than '+minimum+' clearance to the '+target+' during '+when[phase]+'.');
+ }
+ for(const check of m.checks)if(check.unresolved)reasons.push('Could not verify '+minimum+' clearance during '+when[check.phase]+'.');
  return reasons.join(' ')||(m.blocked?'Insufficient clearance.':'');
 }
 const pieces=items=>items.map(n=>dim(n)).join(' + ');
@@ -1825,18 +1933,18 @@ function webHoles(ctx,web){
 }
 function facesFor(ctx,g,project,press=false){
  const faces=[];
- const hits=press?Motion.collidingParts(g):null;
+ const shortfalls=new Set(),hits=press?Motion.collidingParts(g,shortfalls):null;
  for(const solid of press?[...g.tools,...g.work]:g.work){
    const part=solid.type==='part',active=part&&(solid.name===g.active||solid.name==='Bend zone');
-   const hit=part&&hits?.has(solid.name);
+   const hit=part&&hits?.has(solid.name),short=part&&shortfalls.has(solid.name);
    const [l,r]=rings(solid).map(row=>row.map(project)),sides=[l,r];
    for(let i=0;i<l.length;i++){
      const j=(i+1)%l.length;
      sides.push([l[i],r[i],r[j],l[j]]);
    }
-   const fill=hit?'#f23439':active?'#f4922d':part?(solid.name==='Web'?'#a8d5e6':'#64aacb'):colors[solid.type];
-   const edge=hit?'#d91c2b':active?'#bf5b16':'#4181a0';
-   const stroke=hit?'#850f1a':active?'#9f4612':part?'#1e4e66':fill;
+   const fill=hit?'#f23439':short?'#ffda35':active?'#f4922d':part?(solid.name==='Web'?'#a8d5e6':'#64aacb'):colors[solid.type];
+   const edge=hit?'#d91c2b':short?'#d1a300':active?'#bf5b16':'#4181a0';
+   const stroke=hit?'#850f1a':short?'#765300':active?'#9f4612':part?'#1e4e66':fill;
    const layer=part?3:['frame','ram'].includes(solid.type)?0:['gauge','finger'].includes(solid.type)?1:2;
    // The gauge rails share the frame's collision type, but visually belong
    // with the support beam. Keep the fingers prominent at the sheet edge.
@@ -1900,9 +2008,9 @@ function bendRows(plan,mode='sheet'){
    const direction=Number(fmt(b.angle,2))+'° '+b.dir.toLowerCase();
    const contact=move?.checks.some(c=>c.state==='CONTACT');
    const reason=why||(contact?'Flange touches stops.':'');
-   const badge=mode==='pack'&&!why?'':'<span class="result'+(why?' failed':'')+'"><b>'+(why?'✕ FAIL':'✓ PASS')+'</b>'+(reason?'<span>'+reason+'</span>':'')+'</span>';
+   const badge='<span class="result'+(why?' failed':'')+'"><b>'+(why?'✕ FAIL':'✓ PASS')+'</b>'+(reason?'<span>'+reason+'</span>':'')+'</span>';
    const exit=move?.slide?'<small>Side removal · '+(move.slide>0?'right':'left')+'</small>':'';
-   const heading='<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small>'+exit+(mode==='pack'?badge:'')+'</span>';
+   const heading='<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small>'+exit+'</span>';
    const button='<button class="bend grid" data-move="'+i+'" '+(ctx?'title="View '+id+' in animation"':'disabled')+'>';
    if(mode==='analysis'){
      // The chosen sequence can differ from the order used for load calculations.
@@ -1943,7 +2051,7 @@ function frameAt(ms,count,rows){
 function poseFor(row,phase,u){
  return phase<0?Motion.transfer(row.ctx,row.move,row.previous,u):Motion.pose(row.ctx,phase,u);
 }
-let job=null,elapsed=0,animation=null,startedAt=null,drag=null;
+let job=null,elapsed=0,animation=null,startedAt=null,drag=null,activeRow=-1;
 let orbit=[.55,.47],camera=null;
 function cameraFor(rows){
  const project=projectAt(...orbit),points=[];
@@ -1993,13 +2101,8 @@ function showFrame(ms){
  elapsed=Math.max(0,Math.min(duration(),ms));
  const {index,phase,u}=frameAt(elapsed,job.rows.length,job.rows),row=job.rows[index];
  drawFrame(row,poseFor(row,phase,u));
- const turn=row.move.flip?(row.move.clockwise?'Flip & turn':'Flip'):(row.move.clockwise?'Turn':'Align');
- const side=phase===4&&row.move.slide?' · '+(row.move.slide>0?'Right side':'Left side'):'';
- const label=row.id+' · '+(phase===-1?turn:Motion.phases[phase])+side+(row.why?' · FAIL':'');
- if($('phase').textContent!==label){
-   $('phase').textContent=label;
-   $('phase').className=row.why?'failed':'';
-   $('phase').title=row.why;
+ if(activeRow!==index){
+   activeRow=index;
    for(const button of $('moves').querySelectorAll('.bend')){
      button.setAttribute('aria-current',Number(button.dataset.move)===index?'step':'false');
    }
@@ -2070,6 +2173,10 @@ let fileRequest=0,reading=false,sheetMode='sheet',acceptedPart=null;
 function hasAcceptedPart(requirePlan=false){
  return !!acceptedPart&&!reading&&$('errors').hidden&&(!requirePlan||!!job);
 }
+function hasPassingPart(){
+ return hasAcceptedPart(true)&&job.part===acceptedPart.part&&job.rows.length>0&&
+   job.rows.length===job.part.bends.length&&job.rows.every(row=>!row.why);
+}
 function showSheet(mode){
  pause();
  sheetMode=mode;
@@ -2091,38 +2198,15 @@ function renderDrop(){
  $('mNext').hidden=false;
  $('mNext').disabled=!accepted;
 }
-function showDecision(ready,failed){
- const analysis=sheetMode==='analysis';
- const errors=!$('errors').hidden;
- const notice=$('mDecision');
- if(analysis&&ready)$('mCaption').textContent=job.rows[0].ctx?'Select a bend to see it in the animation.':'Review the reason shown for each bend.';
- $('mNext').disabled=false;
- $('mNext').hidden=!ready||!!failed.length;
- notice.className=failed.length||errors?'issue':'';
- let outcome='',direction='';
- if(reading){
-   outcome='Checking file…';
- }else if(!ready){
-   outcome=errors?'The new file could not be analyzed.':'No part has been analyzed.';
-   direction=hasAcceptedPart()?'Select Continue in Analyze the bends to review the STEP file first.':
-     'Open the folded STEP in Analyze the bends to generate the shop pack.';
- }else if(failed.length){
-   outcome=failed.join(', ')+' failed the modeled fit check.';
-   if(!analysis)direction='Return to Analyze the bends to review the problems before preparing the shop instructions.';
-   else if(!positive(job.stock.tensileKsi))direction='No load estimate is available for “'+job.stock.grade+'”. In Fusion, check Physical Material on the part name at the top of the Browser and on the body. If you change it, export the folded STEP again and open it on the previous page.';
-   else direction='Return to Create the model to correct the flagged bends in Fusion. Export a new folded STEP and open it on the previous page to repeat the analysis.';
- }
- notice.hidden=!outcome;
- $('mOutcome').textContent=outcome;
- $('mDirection').textContent=direction;
-}
 function renderSheet(){
  const analysis=sheetMode==='analysis',pack=sheetMode==='pack',upload=sheetMode==='upload';
  const live=analysis||pack;
  // A failed replacement on the standalone sheet may leave its previous plan
  // visible there, but that plan cannot count as an accepted file in Modeling.
- const ready=live?hasAcceptedPart(true):sheetMode==='sheet'&&!!job;
- const failed=ready?job.rows.filter(row=>row.why).map(row=>row.id):[];
+ const passing=hasPassingPart();
+ const ready=pack?passing:analysis?hasAcceptedPart(true):sheetMode==='sheet'&&!!job;
+ // A new read can invalidate an earlier pass without a stage transition.
+ if(upload)window.dispatchEvent?.(new Event('partchange'));
  $('sheetView').hidden=sheetMode==='hidden'||(live&&!ready);
  $('workspace').hidden=!ready;
  $('empty').hidden=!upload&&(sheetMode!=='sheet'||ready||reading);
@@ -2131,7 +2215,7 @@ function renderSheet(){
  $('closePart').hidden=sheetMode!=='sheet'||!job;
  if(upload||sheetMode==='sheet')renderDrop();
  $('movie').hidden=!ready||pack||!job.rows[0].ctx;
- $('setupPanel').hidden=$('shopLabels').hidden=$('print').hidden=analysis||upload;
+ $('setupPanel').hidden=$('shopLabels').hidden=$('print').hidden=!ready||analysis;
  $('fitLabel').hidden=pack;
  $('analysisLabels').hidden=!analysis;
  $('chart').hidden=live;
@@ -2139,9 +2223,12 @@ function renderSheet(){
  const printLabel=pack?'Print shop pack':'Print sheet';
  $('printLabel').textContent=printLabel;
  $('print').setAttribute('aria-label',printLabel);
- $('packAlert').hidden=!pack||!failed.length;
- $('packAlert').textContent=pack&&failed.length?'Review only · Failed bends '+failed.join(', '):'';
- if(live)showDecision(ready,failed);
+ if(live){
+   $('mDecision').hidden=!analysis||!ready||passing;
+   $('mNext').hidden=!ready;
+   $('mNext').disabled=!passing;
+   if(analysis&&ready)$('mCaption').textContent=job.rows[0].ctx?'Select a bend to see it in the animation.':'Review the reason shown for each bend.';
+ }
  if(!ready)return;
  const {part,stock,rows}=job;
  const size=part.kind==='box'?[part.outsideX,part.outsideY,part.height].map(n=>dim(n)).join(' × '):null;
@@ -2152,13 +2239,13 @@ function renderSheet(){
  $('setup').innerHTML=analysis?'':startingSetup(job);
  $('moves').innerHTML=bendRows(job,sheetMode);
  // Reapply the current animation selection after replacing the bend rows.
- $('phase').textContent='';
+ activeRow=-1;
  if(!pack)showFrame(elapsed);
 }
 function clearPart(){
  ++fileRequest;pause();reading=false;
  acceptedPart=job=camera=drag=null;elapsed=0;orbit=[.55,.47];
- for(const id of ['title','info','errors','phase'])$(id).textContent='';
+ for(const id of ['title','info','errors'])$(id).textContent='';
  for(const id of ['drawing','setup','moves'])$(id).innerHTML='';
  $('errors').hidden=true;
  $('pick').value='';
@@ -2247,7 +2334,9 @@ $('drop').ondrop=e=>{
 $('box').onclick=()=>loadPart(boxText,'BOX-01.step',true);
 $('sample').onclick=()=>loadPart(sampleText,'DEMO-01_A.step',true);
 $('crs').onclick=()=>loadPart(crsText,'BOX-01_CRS120.step',true);
-$('print').onclick=()=>window.print();
+$('print').onclick=()=>{
+ if((sheetMode==='sheet'&&job)||(sheetMode==='pack'&&hasPassingPart()))window.print();
+};
 clearPart();
 </script>
 <main id="modeling" class="bound" hidden>
@@ -2275,10 +2364,7 @@ clearPart();
   <div id="mSteps"></div>
   <div id="mLive" hidden>
    <div id="mSheetSlot"></div>
-   <div id="mDecision" role="status" hidden>
-    <strong id="mOutcome"></strong>
-    <p id="mDirection"></p>
-   </div>
+   <p id="mDecision" role="status" hidden>Update bracket design and re-analyze.</p>
   </div>
   <div class="mFoot"><button id="mPrev">← Previous</button><button id="mNext" class="main"></button></div>
  </div>
@@ -2518,7 +2604,8 @@ function restore(data){
  const priorStages=savedVersion===13?[0,1,1,2,3]:[0,0,1,1,2,3];
  const prior=data.stage===priorStages.length && Number.isInteger(data.resume)?data.resume:data.stage;
  const current=savedVersion<14?priorStages[prior]:data.stage;
- if(guide[current])state.stage=current;
+ // A reload restores checkmarks, but the analyzed STEP was in memory only.
+ if(guide[current])state.stage=Math.min(current,1);
  const legacy=savedVersion<12;
  const previous=legacy?legacyChecks(data):data.checked||{};
  for(const stage of actions){
@@ -2639,13 +2726,19 @@ function render(){
  $('mPrev').textContent=reviewing?'← STEP file':i===1?'← Create the model':i===2?'← Analyze the bends':'← Previous';
  $('mNext').hidden=i>1;
  $('mNext').disabled=false;
- $('mNext').textContent=i===1&&!reviewing?'Continue →':i+1<stages.length?'Next · '+stages[i+1]+' →':'';
+ $('mNext').textContent=i===1?'Continue →':i+1<stages.length?'Next · '+stages[i+1]+' →':'';
  progress();
 }
+function syncGenerationAccess(){
+ const locked=!hasPassingPart();
+ for(const button of Array.from($('mNav').children).slice(2))button.disabled=locked;
+}
+window.addEventListener('partchange',syncGenerationAccess);
 function displayStage(){
  if(location.hash!=='#modeling')return showSheet('sheet');
- if(reviewing&&!hasAcceptedPart(true)){
-  reviewing=false;guideScroll=0;render();
+ syncGenerationAccess();
+ if((state.stage>=2&&!hasPassingPart())||(reviewing&&!hasAcceptedPart(true))){
+  state.stage=1;reviewing=hasAcceptedPart(true);guideScroll=0;render();
  }
  const i=state.stage;
  $('mLive').hidden=i!==1&&i!==2;
@@ -2653,7 +2746,7 @@ function displayStage(){
  showSheet(reviewing?'analysis':i===1?'upload':i===2?'pack':'hidden');
 }
 function go(i,results=false){
- if(!guide[i])return;
+ if(!guide[i]||(i>=2&&!hasPassingPart()))return;
  reviewing=i===1&&results&&hasAcceptedPart(true);
  guideScroll=0;state.stage=i;save();render();displayStage();
  $('mHeading').focus({preventScroll:true});window.scrollTo(0,0);
