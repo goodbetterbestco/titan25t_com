@@ -1944,13 +1944,13 @@ function fitProblem(m,load){
 }
 
 // Keep the original move and full diagnostics for the solver and gate.
-// The last withdrawal has its own result and seek position. Show an
-// intermediate withdrawal separately only if repositioning is blocked.
+// Each removal has its own result and seek position. Pair its number
+// with the original bend ID even if the chosen sequence starts at B3.
 function reviewSteps(plan){
  const steps=[];
  for(const [i,row] of plan.rows.entries()){
    const load=plan.loads.results.find(l=>l.bendId===row.id);
-   const {move}=row,last=i===plan.rows.length-1,start=i*bendMs;
+   const {move}=row,start=i*bendMs;
    if(!move||!positive(plan.stock.tensileKsi)){
      steps.push({row,load,start,failed:true,checks:[]});
      continue;
@@ -1959,8 +1959,8 @@ function reviewSteps(plan){
    const failed=!!row.why&&(!exit.blocked||load.failures.length>0||!positive(load.setup.tons)||
      move.constraints.length>0||checks.some(c=>c.blocked));
    steps.push({row,load,start,failed,checks});
-   if(last||exit.blocked)steps.push({row,start:start+bendMs-timings.at(-1),checks:[exit],
-     withdrawal:last?'Remove':'Reposition',failed:exit.blocked});
+   steps.push({row,start:start+bendMs-timings.at(-1),checks:[exit],
+     withdrawal:'R'+row.id.slice(1),failed:exit.blocked});
  }
  const failures=steps.filter(s=>s.failed);
  if(failures.length)designActions(plan,failures);
@@ -2100,16 +2100,17 @@ function startingSetup(plan){
 
 // All views use the simulation's surfaces. For the top drawing, screen up is
 // the gauge. On the incoming and outgoing views orange is the active flange.
-const colors={frame:'#c9dae3',ram:'#92aeba',gauge:'#899eb2',finger:'#7765a0',die:'#294f68',punch:'#10766f',holder:'#627e8a'};
+const toolGrey='#b5aea4';
+const colors={frame:'#d1d0cc',ram:'#aaa9a5',gauge:'#979691',finger:toolGrey,die:toolGrey,punch:toolGrey,holder:'#918c84'};
 function projectAt(yaw,tilt){
  const co=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
  return ([x,y,z])=>[x*co+y*si,st*(x*si-y*co)-z*ct,ct*(x*si-y*co)+z*st];
 }
 const rings=a=>a.rings||[a.l,a.r].map(x=>a.v.map(([y,z])=>[x,y,z]));
 // Map web holes through the same rigid turn, flip and forming transform as the web.
-function webHoles(ctx,web){
+function webHoles(ctx,web,z=ctx.b.dir==='Up'?1:0){
  const {p,i,b}=ctx;
- const [l,r]=rings(web),z=b.dir==='Up'?1:0;
+ const [l,r]=rings(web);
  const edge=l[z],opposite=l[3-z];
  return p.holes.map(h=>Array.from({length:24},(_,j)=>{
    const a=j*Math.PI/12,x=(h.x+h.r*Math.cos(a))/p.width,y=(h.y+h.r*Math.sin(a))/p.web;
@@ -2131,27 +2132,34 @@ function facesFor(ctx,g,project,press=false){
    const fill=hit?'#f23439':short?'#ffda35':active?'#f4922d':part?(solid.name==='Web'?'#a8d5e6':'#64aacb'):colors[solid.type];
    const edge=hit?'#d91c2b':short?'#d1a300':active?'#bf5b16':'#4181a0';
    const stroke=hit?'#850f1a':short?'#765300':active?'#9f4612':part?'#1e4e66':fill;
-   const layer=part?3:['frame','ram'].includes(solid.type)?0:['gauge','finger'].includes(solid.type)?1:2;
-   // The gauge rails share the frame's collision type, but visually belong
-   // with the support beam. Keep the fingers prominent at the sheet edge.
+   // The frame and backgauge supports are ghosted for visibility. All
+   // forming tools, fingers and sheet surfaces share the same depth test.
    const opacity=solid.name==='Rail'?.07:solid.type==='gauge'?.12:
-     solid.type==='frame'?.24:[.17,.46,.83,1][layer];
+     solid.type==='frame'?.24:solid.type==='ram'?.17:1;
    for(const [i,points] of sides.entries()){
-     let area=0,depth=0;
+     let area=0,depth=0,nx=0,ny=0;
      for(const [j,[x,y,d]] of points.entries()){
-       const next=points[(j+1)%points.length];area+=x*next[1]-y*next[0];depth+=d;
+       const [u,v,w]=points[(j+1)%points.length];
+       area+=x*v-y*u;depth+=d;
+       nx+=y*w-d*v;ny+=d*u-x*w;
      }
      if(Math.abs(area)<1e-9)continue;
      const thin=part&&(i<2||i===2||i===4);
-     faces.push({points,depth:depth/points.length,layer,fill:thin?edge:fill,
-       stroke,opacity,thin});
+     // One soft light above the viewer separates facets of the same metal.
+     const light=Math.max(0,Math.sign(area)*(-.36*nx-.78*ny+.51*area)/Math.hypot(nx,ny,area));
+     const shade=part?.89+.15*light:.67+.48*light;
+     faces.push({points,depth:depth/points.length,fill:thin?edge:fill,stroke,opacity,thin,shade});
    }
-   if(solid.name==='Web')for(const hole of webHoles(ctx,solid)){
+   const nearSide=press?Number(l[1][2]>l[0][2]):undefined;
+   if(solid.name==='Web')for(const hole of webHoles(ctx,solid,nearSide)){
      const points=hole.map(project);
-     faces.push({points,depth:Math.max(...l.concat(r).map(p=>p[2]))+.001,layer,fill:'#fff',stroke:'#254e64',opacity:1});
+     // Keep the hole marking on the visible web surface without projecting
+     // it onto a nearer tool or flange.
+     if(press)for(const p of points)p[2]+=1e-7;
+     faces.push({points,depth:Math.max(...l.concat(r).map(p=>p[2]))+.001,fill:'#ffffff',stroke:'#254e64',opacity:1,shade:1});
    }
  }
- return faces.sort((a,b)=>a.layer-b.layer||a.depth-b.depth);
+ return faces.sort((a,b)=>a.depth-b.depth);
 }
 function bounds(points){
  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
@@ -2197,14 +2205,13 @@ function bendRows(plan,mode='sheet'){
    const exit=move?.slide?'Side removal · '+(move.slide>0?'right':'left'):'';
    if(withdrawal){
      return '<button class="bend grid withdrawal" data-move="'+i+'" title="View '+withdrawal+' in animation">'+
-       '<span><strong>'+withdrawal+'</strong><small>'+(exit||'Straight out')+'</small></span>'+badge+'</button>';
+       '<span><strong>'+withdrawal+' · Remove</strong><small>'+(exit||'Straight out')+'</small></span>'+badge+'</button>';
    }
    const change=changes.length?'<div class="change"><b>Before '+id+'</b>'+changes.map(s=>'<span>'+s+'</span>').join(' · ')+'</div>':'';
    const title=id+(b.side?' · '+b.side:'');
    const direction=Number(fmt(b.angle,2))+'° '+b.dir.toLowerCase();
-   const showExit=pack||steps[i+1]?.row!==row;
    const heading='<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small>'+
-     (showExit&&exit?'<small>'+exit+'</small>':'')+'</span>';
+     (pack&&exit?'<small>'+exit+'</small>':'')+'</span>';
    const button='<button class="bend grid" data-move="'+i+'" '+(ctx?'title="View '+id+' in animation"':'disabled')+'>';
    if(mode==='analysis'){
      const tons=load.setup.tons;
@@ -2261,6 +2268,58 @@ function cameraFor(rows){
  }
  return {project,box:bounds(points)};
 }
+// Orthographic projection preserves linear depth along edges and across a
+// face. Each convex face covers one span per scanline. Keep the nearest
+// surface at each pixel, even if a flange wraps around the punch.
+function rasterize(faces,box,scale,image,depth){
+ const {width,height,data}=image;
+ data.fill(0);depth.fill(-Infinity);
+ for(const face of faces){
+   if(face.opacity!==1)continue;
+   const points=face.points.map(([x,y,z])=>[(x-box.x)*scale+width/2,(y-box.y)*scale+height/2,z]);
+   const ys=points.map(p=>p[1]);
+   const top=Math.max(0,Math.ceil(Math.min(...ys)-.5)),bottom=Math.min(height,Math.ceil(Math.max(...ys)-.5));
+   const rgb=parseInt(face.fill.slice(1),16),shade=face.shade;
+   const red=(rgb>>16)*shade,green=((rgb>>8)&255)*shade,blue=(rgb&255)*shade;
+   for(let y=top;y<bottom;y++){
+     const center=y+.5;
+     let left=Infinity,right=-Infinity,lz=0,rz=0;
+     for(let i=0;i<points.length;i++){
+       const a=points[i],b=points[(i+1)%points.length];
+       if((a[1]>center)===(b[1]>center))continue;
+       const t=(center-a[1])/(b[1]-a[1]),x=a[0]+t*(b[0]-a[0]),z=a[2]+t*(b[2]-a[2]);
+       if(x<left){left=x;lz=z}
+       if(x>right){right=x;rz=z}
+     }
+     const start=Math.max(0,Math.ceil(left-.5)),end=Math.min(width,Math.ceil(right-.5));
+     if(start>=end)continue;
+     const slope=(rz-lz)/(right-left);
+     let z=lz+(start+.5-left)*slope;
+     for(let i=y*width+start,stop=y*width+end;i<stop;i++,z+=slope){
+       if(z<=depth[i])continue;
+       depth[i]=z;
+       const j=i*4;
+       data[j]=red;data[j+1]=green;data[j+2]=blue;data[j+3]=255;
+     }
+   }
+ }
+}
+// Reuse a double-resolution surface for smooth edges on standard displays.
+let solids=null;
+function drawSolids(c,faces,box,k,width,height){
+ const w=width*2,h=height*2;
+ if(!solids||solids.image.width!==w||solids.image.height!==h){
+   const buffer=document.createElement('canvas');
+   buffer.width=w;buffer.height=h;
+   const ctx=buffer.getContext('2d');
+   solids={ctx,image:ctx.createImageData(w,h),depth:new Float64Array(w*h)};
+ }
+ const {ctx,image,depth}=solids;
+ rasterize(faces,box,k*2,image,depth);
+ ctx.putImageData(image,0,0);
+ c.setTransform(1,0,0,1,0,0);
+ c.drawImage(ctx.canvas,0,0,c.canvas.width,c.canvas.height);
+}
 function drawFrame(row,g){
  const canvas=$('scene'),c=canvas.getContext?.('2d');
  if(!c)return;
@@ -2276,7 +2335,9 @@ function drawFrame(row,g){
  c.clearRect(-width/2,-height/2,width,height);
  c.lineJoin='round';
  const halfW=width/(2*k),halfH=height/(2*k);
- for(const a of facesFor(row.ctx,g,project,true)){
+ const faces=facesFor(row.ctx,g,project,true);
+ for(const a of faces){
+   if(a.opacity===1)continue;
    if(a.points.every(p=>p[0]<box.x-halfW)||a.points.every(p=>p[0]>box.x+halfW)||
       a.points.every(p=>p[1]<box.y-halfH)||a.points.every(p=>p[1]>box.y+halfH))continue;
    c.beginPath();
@@ -2286,6 +2347,7 @@ function drawFrame(row,g){
    c.strokeStyle=a.stroke;c.lineWidth=a.thin?.32:.65;c.stroke();
  }
  c.globalAlpha=1;
+ drawSolids(c,faces,box,k,width,height);
 }
 const duration=()=>job.rows.length*bendMs;
 const timecode=ms=>'0:'+String(Math.floor(ms/1000)).padStart(2,'0');

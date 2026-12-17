@@ -168,6 +168,23 @@ test('Backgauge supports recede behind the frame while the fingers remain distin
  assert.ok(frame>.17&&frame<opacity('Left finger'));
  for(const name of ['Rail','Gauge block','Gauge riser','Gauge beam'])assert.ok(opacity(name)<frame);
 });
+test('Punch, die and both fingers share a single opaque warm grey finish',()=>{
+ const move=row.moves[0],ctx=M.context(p,f,tools,{},move.index,move.priorMask);
+ const g=M.pose(ctx,0,1);
+ const palette=new Set();
+ for(const name of ['Punch','Die','Left finger','Right finger']){
+   const geometry={...g,work:[],tools:g.tools.filter(t=>t.name===name)};
+   const faces=api.facesFor(ctx,geometry,api.projectAt(.55,.47),true);
+   assert.ok(faces.length);
+   for(const face of faces){
+     assert.equal(face.opacity,1);
+     palette.add(face.fill);
+   }
+ }
+ assert.equal(palette.size,1);
+ const [r,gc,b]=[...palette][0].slice(1).match(/../g).map(channel=>parseInt(channel,16));
+ assert.ok(r>gc&&gc>b&&r-b<30);
+});
 test('Isolated size comparison uses the original inventory and preserves the source',()=>{
  const result=M.resizeStudy(p,f,tools,{trial:5.5},2,'outsideY',6.5);
  assert.equal(result.orders,24);assert.equal(result.remaining,4);
@@ -210,7 +227,7 @@ test('Playback follows elapsed time across dropped frames, pause, replay and clo
  get('crs').click();
  get('play').click();tick(100);tick(350);tick(5100);
  assert.equal(api.elapsed,5000);
- assert.equal(get('moves').rows[1].attrs['aria-current'],'step');
+ assert.equal(get('moves').rows[2].attrs['aria-current'],'step');
  get('play').click();assert.equal(pending.size,0);
  get('play').click();tick(9000);tick(9150);
  assert.equal(api.elapsed,5150);
@@ -232,21 +249,21 @@ test('Playback follows elapsed time across dropped frames, pause, replay and clo
 test('Selecting a bend or scrubbing pauses playback and highlights only that row',()=>{
  get('crs').click();get('play').click();
  const moves=get('moves');
- moves.onclick({target:moves.rows[2]});
+ moves.onclick({target:moves.rows[4]});
  assert.equal(pending.size,0);assert.equal(api.elapsed,10000);
- assert.equal(moves.rows[2].attrs['aria-current'],'step');
+ assert.equal(moves.rows[4].attrs['aria-current'],'step');
  assert.match(moves.content,/Widen base A between flanges B and C/);
  assert.doesNotMatch(moves.content,/Punch hits/);
  const seek=key=>get('seek').onkeydown({key,preventDefault(){}});
  seek('ArrowLeft');assert.equal(api.elapsed,9750);
- assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','step','false','false','false']);
+ assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','false','false','step','false','false','false','false']);
  seek('End');seek('ArrowRight');assert.equal(api.elapsed,20000);
- assert.equal(moves.rows[4].attrs['aria-current'],'step');
+ assert.equal(moves.rows[7].attrs['aria-current'],'step');
  seek('Home');seek('ArrowLeft');assert.equal(api.elapsed,0);
  get('sample').click();
  assert.equal(get('time').textContent,'0:00 / 0:10');
  assert.equal(get('seek').attrs['aria-valuemax'],'10');
- assert.equal(moves.rows.length,3);
+ assert.equal(moves.rows.length,4);
 });
 
 test('BOX-01 default fingers fit every edge in every sequence. CONTACT stays visible',()=>{
@@ -400,17 +417,20 @@ test('Shift count matches independent exhaustive partitions for irregular ranges
    assert.equal(plan.cost[0],best);
  }
 });
-test('Top views and fit actions stay in the chosen order, with removal last',()=>{
+test('Top views and fit actions stay in the chosen order, with a removal after each bend',()=>{
  get('crs').click();
  const html=get('moves').content;
  const {rows}=api.job;
  assert.deepEqual(rows.map(r=>r.id),['B1','B2','B3','B4']);
  assert.deepEqual(rows.map(r=>r.why),['','','Punch hits B1 and B2.','Punch hits B1 and B2.']);
- assert.equal(html.match(/✓ PASS/g).length,3);assert.equal(html.match(/✕ FAIL/g).length,2);
- assert.match(html,/<strong>Remove<.*PASS/);
+ assert.equal(html.match(/✓ PASS/g).length,6);assert.equal(html.match(/✕ FAIL/g).length,2);
  assert.doesNotMatch(html,/undefined|NaN|Infinity/);
+ const entries=html.split('data-move="').slice(1).map(s=>s.split('</button>')[0]);
  for(const [i,row] of rows.entries()){
-   const entry=html.split('data-move="')[i+1].split('</button>')[0];
+   const entry=entries[2*i],removal=entries[2*i+1];
+   assert.ok(removal.includes('<strong>R'+row.id.slice(1)+' · Remove</strong>'));
+   assert.match(removal,/✓ PASS/);
+   assert.doesNotMatch(removal,/<svg|tons|Flange touches stops/);
    assert.ok(entry.includes(row.move.clockwise+'° CW · Side '+(row.move.materialFace==='A'?1:2)+' up'));
    for(const when of ['before','after'])assert.ok(entry.includes(row.id+' '+when+' bending'));
    assert.equal(entry.match(/<svg/g).length,3);

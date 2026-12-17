@@ -68,7 +68,7 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.match(get('info').textContent,/Plastic, Opaque White/);
       assert.ok(rows.every(row=>row.why==='No load estimate for this material.'));
       assert.match(get('moves').content,/Assign a supported physical material in Fusion/);
-      assert.doesNotMatch(get('moves').content,/No load estimate|<strong>Remove/);
+      assert.doesNotMatch(get('moves').content,/No load estimate|<strong>R\d/);
     }else{
       assert.equal(stock.grade,steel);
       assert.equal(stock.family,'mild');
@@ -82,26 +82,33 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.match(rows[1].why,/B2.*clearance.*removal/);
       assert.doesNotMatch(rows[1].why,/B2 flange hits/);
       assert.doesNotMatch(rows[1].why,/finger|Punch/);
-      assert.match(get('moves').content,/Side removal · right/);
       const results=get('moves').content.split('</button>').filter(Boolean);
-      assert.equal(results.length,3);
+      assert.equal(results.length,4);
       assert.match(results[0],/<strong>B1<.*PASS/);
-      assert.match(results[1],/<strong>B2<.*FAIL.*Shorten flange B by 0\.69″\./);
-      assert.match(results[2],/<strong>Remove<.*FAIL.*Shorten flange C by 0\.19″\./);
-      assert.doesNotMatch(results[2],/tons|Shorten flange B/);
+      assert.match(results[1],/<strong>R1 · Remove<.*Side removal · right.*PASS/);
+      assert.match(results[2],/<strong>B2<.*FAIL.*Shorten flange B by 0\.69″\./);
+      assert.match(results[3],/<strong>R2 · Remove<.*Side removal · right.*FAIL.*Shorten flange C by 0\.19″\./);
+      assert.doesNotMatch(results[0]+results[2],/Side removal/);
+      assert.doesNotMatch(results[1]+results[3],/tons|Shorten flange B/);
       assert.doesNotMatch(get('moves').content,/hits|clearance|during removal|at least/);
       // The recommendation must not modify the working part or award a pass.
       close(rows[0].b.leg,3.5);close(rows[1].b.leg,4.25);
       assert.equal(api.hasPassingPart(),false);
       const moves=get('moves');
-      moves.onclick({target:moves.rows[2]});
-      assert.equal(api.elapsed,8950);
-      assert.equal(api.frameAt(api.elapsed,2,rows).phase,4);
-      assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','false','step']);
-      api.showFrame(8949);
+      for(const [index,start] of [3950,8950].entries()){
+        const removal=index*2+1;
+        moves.onclick({target:moves.rows[removal]});
+        assert.equal(api.elapsed,start);
+        assert.deepEqual(api.frameAt(api.elapsed,2,rows),{index,phase:4,u:0});
+        assert.equal(moves.rows[removal].attrs['aria-current'],'step');
+        api.showFrame(start-1);
+        assert.equal(moves.rows[removal-1].attrs['aria-current'],'step');
+        assert.equal(moves.rows[removal].attrs['aria-current'],'false');
+      }
+      api.showFrame(4999);
       assert.equal(moves.rows[1].attrs['aria-current'],'step');
-      api.showFrame(4250);
-      assert.equal(get('moves').rows[0].attrs['aria-current'],'step');
+      api.showFrame(5000);
+      assert.equal(moves.rows[2].attrs['aria-current'],'step');
     }
     assert.equal(get('mDecision').hidden,false);
     assert.equal(get('mNext').hidden,false);
@@ -155,6 +162,41 @@ test('Bracket slides clear of the punch before leveling, then recenters outside 
   assert.ok(M.collidingParts(api.poseFor(wide,4,.5)).has('B1'));
 });
 
+test('At full bend the punch hides the far flange but the nearer return hides the punch',()=>{
+  const {rows}=api.planPart(api.readPart(steelBracket),api.loadStock(steelBracket),.41);
+  const project=api.projectAt(.55,.47);
+  const image={width:101,height:101,data:new Uint8ClampedArray(101*101*4)};
+  const depth=new Float64Array(image.width*image.height);
+  // Both samples are covered by the punch and the part in both views.
+  // The return passes in front of only the first sample on B2.
+  const sample=faces=>{
+    api.rasterize(faces,{x:0,y:0},16,image,depth);
+    return [[0,-2.5],[1.5,-1.5]].map(([x,y])=>{
+      const pixel=(50+y*16)*image.width+50+x*16;
+      return {z:depth[pixel],color:image.data.slice(pixel*4,pixel*4+4)};
+    });
+  };
+  for(const row of rows){
+    const g=api.poseFor(row,2,1);
+    const faces=api.facesFor(row.ctx,g,project,true);
+    const punch=sample(api.facesFor(row.ctx,{...g,work:[],tools:g.tools.filter(t=>t.type==='punch')},project,true));
+    const part=sample(api.facesFor(row.ctx,{...g,tools:[]},project,true));
+    const actual=sample(faces);
+    assert.deepEqual(sample(faces.reverse()),actual,'visibility must not depend on drawing order');
+    for(const i of [0,1]){
+      assert.ok(Number.isFinite(punch[i].z)&&Number.isFinite(part[i].z));
+      if(row.id==='B2'&&i===0){
+        assert.ok(part[i].z>punch[i].z);
+        close(actual[i].z,part[i].z);
+        assert.ok(actual[i].color[0]>2*actual[i].color[1],'visible collision remains red');
+      }else{
+        assert.ok(punch[i].z>part[i].z);
+        assert.deepEqual(actual[i],punch[i]);
+      }
+    }
+  }
+});
+
 // Move the free edges on the steel variant of R2.
 // The straight legs start at Z = −0.5″, where the bends end.
 function analyzeBracket(shortLeg,longLeg){
@@ -179,8 +221,11 @@ test('The combined bracket edits pass on reimport and neither smaller edit is su
   assert.equal(revised.why,'');
   assert.equal(api.hasPassingPart(),true);
   assert.equal(get('mNext').disabled,false);
-  assert.equal(get('moves').content.match(/✓ PASS/g).length,3);
+  assert.equal(get('moves').content.match(/✓ PASS/g).length,4);
   assert.doesNotMatch(get('moves').content,/Shorten|FAIL/);
+  api.showSheet('pack');
+  assert.equal(get('moves').content.match(/Side removal · right/g).length,2);
+  assert.doesNotMatch(get('moves').content,/<strong>R\d|class="result/);
   for(const [b,c] of [[3.5-.68,4.25-.19],[3.5-.69,4.25-.18]]){
     analyzeBracket(b,c);
     assert.equal(api.hasPassingPart(),false);
@@ -188,7 +233,7 @@ test('The combined bracket edits pass on reimport and neither smaller edit is su
   }
 });
 
-test('Remove accepts 0.250″ and 0.251″ but blocks 0.249″ independently of B2',()=>{
+test('R2 accepts 0.250″ and 0.251″ but blocks 0.249″ independently of B2',()=>{
   // Fully open ram above D1D, less the lift and the outside bend radius.
   const available=7.480315-60/25.4-.05-.75;
   for(const gap of [.249,.250,.251]){
@@ -210,8 +255,9 @@ test('Remove accepts 0.250″ and 0.251″ but blocks 0.249″ independently of 
       assert.match(row.why,/ram/i);
       assert.doesNotMatch(row.why,/\bhits?\b|collision/i);
       const results=get('moves').content.split('</button>');
-      assert.match(results[1],/<strong>B2<.*PASS/);
-      assert.match(results[2],/<strong>Remove<.*FAIL.*Shorten flange C by 0\.01″/);
+      assert.match(results[1],/<strong>R1 · Remove<.*PASS/);
+      assert.match(results[2],/<strong>B2<.*PASS/);
+      assert.match(results[3],/<strong>R2 · Remove<.*FAIL.*Shorten flange C by 0\.01″/);
       assert.doesNotMatch(get('moves').content,/0\.25″|clearance|ram and clamps/);
       assert.equal(api.hasPassingPart(),false);
     }else{

@@ -55,10 +55,11 @@ Titan25T_Part_Review.html
   time is illustrative. Pause or drag the timeline to inspect a pose.
   With the timeline focused, use the left and right arrows to move by
   0.25 s, Home to return to the start or End to see the finished pose.
-  Select a bend to pause at its turn or Remove to jump to final
-  withdrawal. A blocked transfer gets a separate Reposition row.
-  Drag the view to orbit and
-  double-click it to reset. The replay button starts over.
+  Select a bend to pause at its turn or its matching removal row to
+  jump to withdrawal. B1 is followed by R1, B2 by R2 and so on, even
+  when the planner changes the order. Each removal has its own fit
+  result and direction. Drag the view to orbit and double-click it to
+  reset the camera. The replay button starts over.
 
   During replay, yellow marks part surfaces within the required machine
   clearance. Red marks a modeled collision at the displayed position.

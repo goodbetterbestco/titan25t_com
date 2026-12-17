@@ -81,10 +81,10 @@ test('Failed analysis keeps results in the bend rows and blocks both Continue an
   assert.equal(get('print').hidden, true);
   assert.equal(get('setup').content, '');
   const moves = get('moves');
-  assert.equal(moves.rows.length, 5);
+  assert.equal(moves.rows.length, 8);
   assert.doesNotMatch(moves.content, /<svg|class="change"|Gauge X|Side 1 up|Punch hits/);
   assert.match(moves.content, /FAIL.*Widen base A between flanges B and C by 0\.34″/);
-  assert.match(moves.content, /<strong>Remove<.*PASS/);
+  assert.match(moves.content, /<strong>R4 · Remove<.*PASS/);
   assert.equal((moves.content.match(/class="estimate"/g)||[]).length,4);
   assert.equal(api.hasPassingPart(),false);
   assert.equal(get('mDecision').hidden,false);
@@ -92,8 +92,8 @@ test('Failed analysis keeps results in the bend rows and blocks both Continue an
   assert.doesNotMatch(src,/failed the modeled fit check|id="phase"|id="packAlert"/);
   assert.equal(get('mNext').hidden,false);
   assert.equal(get('mNext').disabled,true);
-  moves.onclick({target:moves.rows[2]});
-  assert.equal(moves.rows[2].attrs['aria-current'],'step');
+  moves.onclick({target:moves.rows[4]});
+  assert.equal(moves.rows[4].attrs['aria-current'],'step');
   api.showSheet('upload');
   assert.equal(get('mDecision').hidden,true);
   assert.equal(get('mNext').disabled,false);
@@ -106,11 +106,13 @@ test('Failed analysis keeps results in the bend rows and blocks both Continue an
   assert.equal(get('mNext').hidden, true);
 });
 
-test('Analysis follows the chosen order and pairs each estimate with the correct bend', () => {
+test('Analysis pairs each estimate and numbered removal with its original bend in the chosen order', () => {
   const part = api.boxGeometry({kind:'box', t:.1875, outsideX:8.24, outsideY:6.25,
     height:1.52, r:.1, sourceUnit:'mm', holes:[]});
   const plan = api.planPart(part,api.loadStock(''),.410);
   const html = api.bendRows(plan,'analysis');
+  assert.deepEqual(Array.from(html.matchAll(/<strong>([BR]\d)/g), m=>m[1]),
+    ['B3','R3','B4','R4','B1','R1','B2','R2']);
   assert.deepEqual(Array.from(html.matchAll(/<strong>(B\d).*?class="estimate">([\d.]+) tons/g),
     ([, id, tons]) => [id, tons]), [['B3','6.94'],['B4','6.94'],['B1','9.37'],['B2','9.37']]);
 });
@@ -123,8 +125,8 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.equal(get('mNext').hidden, false);
   assert.equal(get('mNext').disabled,false);
   assert.equal(get('mDecision').hidden,true);
-  assert.equal((get('moves').content.match(/✓ PASS/g)||[]).length, 3);
-  assert.match(get('moves').content, /<strong>Remove<.*PASS/);
+  assert.equal((get('moves').content.match(/✓ PASS/g)||[]).length, 4);
+  assert.match(get('moves').content, /<strong>R1 · Remove<.*PASS.*<strong>R2 · Remove<.*PASS/);
   assert.match(get('moves').content, /Flange touches stops/);
   get('play').click();
   api.showSheet('pack');
@@ -134,7 +136,7 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.match(get('setup').content, /Punch.*Die.*Gauge X/i);
   assert.match(get('drawing').content, /<svg/);
   assert.match(get('moves').content, /Top view.*Before.*After/);
-  assert.doesNotMatch(get('moves').content,/class="result|PASS|Flange touches stops|<strong>Remove/);
+  assert.doesNotMatch(get('moves').content,/class="result|PASS|Flange touches stops|<strong>R\d/);
   assert.equal(get('fitLabel').hidden,true);
   assert.doesNotMatch(get('moves').content, /<button|data-move=/);
   assert.equal(get('mDecision').hidden,true);

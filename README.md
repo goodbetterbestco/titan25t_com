@@ -21,14 +21,16 @@ The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
 actual catalog opening for the load estimate. The press, punch, available
 tool lengths and shop limits can still rule out a bend.
 
-Select a bend or **Remove** to jump to that action. Play runs five seconds per bend. Pause,
-scrub the timeline or drag the view to inspect the motion. Double-click the
-view to reset the camera. If the part would hit the punch on withdrawal,
-the planner checks for room to slide past either end. The bend row shows
-the selected side for a transfer. **Remove** checks the final withdrawal
-separately. A blocked withdrawal between bends appears as **Reposition**.
-Print sheet keeps the orientation and before/after
-drawings. Only **Machine limits by stock thickness** expands and collapses.
+Each modeled bend has a matching removal row with its own fit result.
+**R1 · Remove** follows **B1** even if the sequence starts with another
+bend. If the part would hit the punch on withdrawal, the planner checks
+for room to slide past either end and shows the direction in the removal row.
+
+Select a bend or removal to jump to that action. Play runs five seconds
+per bend, including removal. Pause, scrub the timeline or drag the view
+to inspect the motion. Double-click the view to reset the camera.
+Print sheet keeps the orientation and before/after drawings. Only
+**Machine limits by stock thickness** expands and collapses.
 
 In **Bend locations**, A marks the base. B, C, D and E mark the flanges
 at B1, B2, B3 and B4, even if the planner starts with a different bend.
