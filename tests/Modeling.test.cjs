@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {src} = require('./bend-sheet.cjs');
 
-const key = 'titan25t.modeling.v4';
+const key = 'titan25t.modeling.v14';
 const legacyKey = 'titan25t.modeling.v1';
 const modeling = src.split('<main id="modeling"')[1].split('</main>')[0];
 const legacyStore = data => new Map([[legacyKey, JSON.stringify(data)]]);
@@ -20,63 +20,111 @@ function worksheet(storage = new Map(), confirm = () => true) {
   }
   const get = id => nodes[id] ??= element();
   let paused = false;
-  const window = {scrollTo() {}, addEventListener() {}};
+  const location = {hash:'#modeling'};
+  const events = {};
+  const window = {scrollTo() {}, addEventListener(name, listener) {events[name]=listener}};
+  get.navigate=hash=>{location.hash=hash;events.hashchange()};
   const localStorage = {getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v)};
   const script = src.split('<script>')[2].split('</script>')[0];
-  new Function('$','document','window','location','localStorage','pause','confirm',script)(
-    get, {createElement: element}, window, {hash:'#modeling'}, localStorage, () => paused=true, confirm);
-  assert.ok(paused && get('sheetView').hidden && !get('modeling').hidden);
+  // File validation and the real Continue state are exercised in Modeling_Live.
+  // Here a successful import lets us test the guide's own routing and progress.
+  let accepted=false,analyzed=false;
+  get.analysisCalls=0;
+  const hasAcceptedPart=requireAnalysis=>accepted&&(!requireAnalysis||analyzed);
+  const prepareAnalysis=()=>{get.analysisCalls++;analyzed=accepted;return analyzed};
+  const showSheet=mode=>{
+    get('sheetView').mode=mode;
+    if(mode==='upload')get('mNext').disabled=!accepted;
+    if(mode==='analysis'||mode==='pack')get('mNext').hidden=!analyzed;
+  };
+  get.setAcceptedPart=value=>{accepted=value;analyzed=false;showSheet(get('sheetView').mode)};
+  new Function('$','document','window','location','localStorage','pause','confirm','showSheet','hasAcceptedPart','prepareAnalysis',script)(
+    get, {createElement: element}, window, location, localStorage, () => paused=true, confirm, showSheet, hasAcceptedPart, prepareAnalysis);
+  assert.ok(paused && !get('modeling').hidden);
   return get;
 }
 
-function fill(get, id, value) {
-  const field = get(id);
-  field.value = value;
-  field.oninput({target:field});
-}
 function check(get, id, checked = true) {
   get('mSteps').onchange({target:{checked,dataset:{id}}});
 }
-const steps = get => get('mLead').innerHTML + get('mTail').innerHTML;
+const steps = get => get('mSteps').innerHTML;
+const text = html => html.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
+const ids = get => Array.from(steps(get).matchAll(/data-id="([^"]+)"/g), m=>m[1]);
+const checkedIds = get => Array.from(steps(get).matchAll(/data-id="([^"]+)" checked/g), m=>m[1]);
+const stageNames = ['Create the model','Analyze the bends',
+  'Generate bending instructions','Generate cutting instructions'];
+const stageLabel=(index,page=1)=>'STAGE 0'+(index+1)+' / 04'+(index===1?' · PAGE '+page+' OF 2':'');
+function openStage(get,index) {
+  get('mNav').children[index].onclick();
+  return steps(get).split('<h2>').slice(1).map(section=>({
+    title:text(section.split('</small>')[1].split('</h2>')[0]),
+    actions:Array.from(section.matchAll(/<label\b[^>]*>(.*?)<\/label>/gs),m=>text(m[1])),
+    html:section
+  }));
+}
 
-test('Modeling only asks for material ID and nominal thickness after the paper steps',()=>{
-  assert.deepEqual(Array.from(modeling.matchAll(/<input\b[^>]*\bid="([^"]+)"/g),m=>m[1]), ['mMaterial','mNominal']);
-  assert.match(modeling,/Material ID/i);
-  assert.match(modeling,/Nominal thickness/i);
+// Each successive match must be a separate checklist action.
+function inOrder(actions,patterns) {
+  let i=0;
+  for(const pattern of patterns){
+    while(i<actions.length && !pattern.test(actions[i]))i++;
+    assert.ok(i<actions.length,'Missing or out-of-order action '+pattern);
+    i++;
+  }
+}
+
+test('Modeling starts directly with the Fusion sheet metal rule and has no stock form',()=>{
+  assert.doesNotMatch(modeling,/<input(?![^>]*type="file")|<textarea|<select|id="m(?:Material|Nominal|Fields|Summary)"|mCalc|mPrior|New job/i);
   assert.match(modeling,/Reset checklist/i);
-  assert.doesNotMatch(modeling,/<textarea|<select|mCalc|mPrior|New job/i);
   assert.doesNotMatch(src,/Fusion_Sheet_Metal\.pdf/i);
   const get=worksheet();
-  const [paper,site]=get('mLead').innerHTML.split('<small>Titan25T website</small>');
-  assert.equal((paper.match(/data-id=/g)||[]).length,4);
-  assert.doesNotMatch(paper,/Titan25T|Modeling|Fusion|BendControl/);
-  assert.match(site,/Material ID/i);
-  assert.match(site,/Nominal thickness/i);
+  assert.equal(get('mStatus').textContent ?? '','');
+  assert.equal(get('mHeading').textContent,'Create the model');
+  assert.equal(get('mStage').textContent,'STAGE 01 / 04');
+  assert.equal(get('mPrev').hidden,true);
+  assert.equal(ids(get)[0],'design-new');
+  const [rule]=openStage(get,0);
+  assert.equal(rule.title,'Create a sheet metal rule');
+  assert.match(rule.actions[0],/File > New/i);
+  const ruleIds=ids(get);
+  const material=ruleIds.indexOf('rule-material');
+  const thickness=ruleIds.indexOf('rule-thickness');
+  assert.ok(material>=0 && material<thickness);
+  assert.doesNotMatch(rule.actions.slice(0,material).join(' '),/thickness|enter.*material/i);
+  assert.match(rule.actions[material],/Info.*Material/i);
+  assert.match(rule.actions[material],/grade|alloy/i);
+  assert.match(rule.actions[thickness],/Info.*measured.*Thickness/i);
 });
 
-test('Stock details persist as plain text across stage changes and reloads',()=>{
-  const store=new Map();
-  let get=worksheet(store);
-  const material='<b>A1008</b>';
-  fill(get,'mMaterial',material);
-  fill(get,'mNominal','0.125');
-  get('mNext').onclick();
-  get=worksheet(store);
-  assert.equal(get('mFields').hidden,true);
-  assert.ok(get('mSummary').textContent.includes(material));
-  assert.match(get('mSummary').textContent,/0\.125/);
-  get('mPrev').onclick();
-  assert.equal(get('mFields').hidden,false);
-  assert.equal(get('mMaterial').value,material);
-  assert.equal(get('mNominal').value,'0.125');
+test('Version 12 drops stock fields and stock checks without changing the Fusion checks',()=>{
+  const previous='titan25t.modeling.v12';
+  const prior=JSON.stringify({version:12,stage:0,resume:0,material:'<b>Old stock</b>',nominal:'0.125',
+    checked:{'part-revision':true,'stock-material':true,'stock-nominal':true,'sketch-radius':true,
+      'rule-material':true,'inspect-close':true,'cam-export':true}});
+  const store=new Map([[previous,prior]]);
+  const get=worksheet(store);
+  assert.equal(get('mHeading').textContent,'Create the model');
+  assert.deepEqual(checkedIds(get),['rule-material','inspect-close']);
+  assert.equal(get('mProgress').value,3);
+  openStage(get,3);
+  assert.deepEqual(checkedIds(get),['cam-export']);
+  assert.deepEqual(JSON.parse(store.get(key)),{
+    version:14,stage:3,checked:{'rule-material':true,'inspect-close':true,'cam-export':true}
+  });
+  assert.equal(store.get(previous),prior);
+  const again=worksheet(store);
+  assert.deepEqual(checkedIds(again),['cam-export']);
+  assert.equal(again('mProgress').value,3);
 });
 
-test('Reset can be cancelled and clears both fields and progress only after confirmation',()=>{
+test('Reset can be cancelled and only clears progress after confirmation',()=>{
   const store=new Map();
-  let get=worksheet(store,()=>false);
-  fill(get,'mMaterial','A1008');
-  fill(get,'mNominal','0.125');
-  check(get,'0-0');
+  let get=worksheet(store,message=>{
+    assert.match(message,/checkmarks/i);
+    assert.doesNotMatch(message,/material|thickness|stock/i);
+    return false;
+  });
+  check(get,'design-new');
   get('mNext').onclick();
   const before=store.get(key);
   get('mNew').onclick();
@@ -85,110 +133,473 @@ test('Reset can be cancelled and clears both fields and progress only after conf
   assert.equal(get('mProgress').value,1);
   get('mNew').onclick();
   get=worksheet(store);
-  assert.equal(get('mFields').hidden,false);
+  assert.equal(get('mHeading').textContent,'Create the model');
   assert.equal(get('mProgress').value,0);
-  assert.equal(get('mMaterial').value,'');
-  assert.equal(get('mNominal').value,'');
+  assert.deepEqual(checkedIds(get),[]);
 });
 
-test('Stock details and checkmarks still work in the current tab with storage blocked',()=>{
+test('Checkmarks still work in the current tab with storage blocked',()=>{
   const get=worksheet(null);
-  fill(get,'mMaterial','A1008');
-  fill(get,'mNominal','0.125');
-  check(get,'0-0');
+  const id=ids(get)[0];
+  check(get,id);
   get('mNext').onclick();
-  assert.match(get('mSummary').textContent,/A1008.*0\.125/);
   assert.equal(get('mProgress').value,1);
   assert.match(get('mStatus').textContent,/unavailable/i);
   get('mPrev').onclick();
-  check(get,'0-0',false);
+  assert.deepEqual(checkedIds(get),[id]);
+  check(get,id,false);
   assert.equal(get('mProgress').value,0);
 });
 
-test('All 53 workflow tasks are checkable and the nine Reference steps are read-only',()=>{
+test('Create the model includes all openings before inspection and defers the flat pattern',()=>{
   const get=worksheet();
-  assert.equal(get('mProgress').max,53);
-  let done=0;
-  for(const [i,n] of [9,9,8,7,10,10,9].entries()){
-    get('mNav').children[i].onclick();
-    const rendered=steps(get);
-    assert.equal(get('mFields').hidden,i!==0);
-    assert.match(rendered,/^<h2><small>[^<]+<\/small>[^<]+<\/h2>/);
-    assert.doesNotMatch(rendered,/undefined|\*|job record|stock record|At the bench|Notes for this stage|five fields|calculator|<textarea|<select/i);
-    const numbers=Array.from(rendered.matchAll(/class="mNum">(\d+)</g),m=>Number(m[1]));
-    assert.deepEqual(numbers,Array.from({length:n},(_,j)=>j+1));
-    const ids=Array.from(rendered.matchAll(/data-id="([^"]+)"/g),m=>m[1]);
-    if(i===6){
-      assert.doesNotMatch(rendered,/<input|data-id=/);
-    }else{
-      assert.deepEqual(ids,Array.from({length:n},(_,j)=>i+'-'+j));
-      assert.equal((rendered.match(/<input\b/g)||[]).length,n);
-      for(const id of ids)check(get,id);
-      done+=n;
-    }
-    assert.equal(get('mProgress').value,done);
-  }
-  assert.equal(done,53);
+  const sections=openStage(get,0);
+  const rendered=steps(get);
+  assert.doesNotMatch(rendered,/<dl\b|mNotice|physical material|drag the material|create flat pattern/i);
+  assert.deepEqual(sections.map(s=>s.title),[
+    'Create a sheet metal rule','Model the sheet metal part','Inspect the sheet metal model'
+  ]);
+  const [labels,build,inspect]=sections.map(s=>s.actions);
+  inOrder(labels,[
+    /new/i,/part/i,/sheet metal/i,/create new/i,/units/i,/save/i,
+    /rules library/i,/default rules/i,/copy/i,/shared rules/i,/edit/i,
+    /name/i,/description/i,/info.*units/i,/info.*material/i,
+    /thickness/i,/minimum gap/i,/bend radius/i,/unfold method.*type.*linear/i,/k[- ]factor/i,
+    /bend relief.*shape/i,/width/i,/depth/i,/bend relief.*remnant/i,
+    /2[- ]bend corner relief.*shape.*trim to bend/i,/3[- ]bend corner relief/i,
+    /continue/i,/save/i,/close/i,/switch rule/i,/select from library/i,/shared rules/i,/\bOK\b/i
+  ]);
+  assert.doesNotMatch(labels.join(' '),/K[- ]factor.*stage 3/i);
+  const remnant=labels.findIndex(action=>/remnant/i.test(action));
+  assert.doesNotMatch(labels.slice(remnant,remnant+3).join(' '),/\b(size|placement)\b/i);
+  assert.doesNotMatch(labels[remnant],/corner relief/i);
+  assert.doesNotMatch(labels[remnant+1],/remnant|3[- ]bend/i);
+  assert.doesNotMatch(labels[remnant+2],/remnant|2[- ]bend/i);
+  assert.match(labels[remnant+2],/leave|skip|unchanged|do not change/i);
+  assert.match(build.slice(0,6).join(' '),/create sketch.*finish sketch/i);
+  assert.match(build.slice(6,13).join(' '),/flange.*new body/i);
+  const wall=[
+    /flange/i, /first.*icon.*type|type.*first.*icon/i, /edge.*edge flange/i,
+    /edge 1.*full edge/i, /edges\s*\/\s*profiles.*1 selected/i, /extent type.*distance/i,
+    /height/i, /angle/i, /height datum.*outer faces/i, /bend position.*inside/i, /flip/i, /bend radius/i,
+    /bend override.*relief shape.*default/i, /2[- ]bend corner override.*relief shape/i,
+    /3[- ]bend corner override.*relief shape.*default/i, /preview/i, /\bOK\b/i,
+    /complete the new wall.*missing features.*holes, slots, and other cutouts/i,
+    /repeat.*14\s*[–-]\s*31.*remaining wall/i
+  ];
+  wall.forEach((pattern,i)=>assert.match(build[i+13],pattern,'Build step '+(i+14)));
+  assert.doesNotMatch(build.join(' '),/override rules/i);
+  assert.match(build[26],/default\s*\(round\).*(select|choose|change|set).*trim to bend/i);
+  assert.equal(build.length,32);
+  assert.doesNotMatch(sections[1].html,/<details|how to (?:cut|create) a hole or slot/i);
+  const inspection=[/inspect.*measure/i,/thickness/i,/outside dimension/i,/radius/i,/angle/i,/opening/i,/close.*measure/i,/save/i];
+  inspection.forEach((pattern,i)=>assert.match(inspect[i],pattern,'Inspection step '+(i+1)));
 });
 
-test('Reference returns to the originating stage, including after a reload',()=>{
+test('The folded STEP export is a numbered checklist above the drop zone',()=>{
+  const get=worksheet();
+  const sections=openStage(get,1);
+  assert.equal(sections.length,1);
+  const [section]=sections;
+  assert.equal(section.title,'Export the folded STEP file');
+  assert.match(section.html,/^<small>Autodesk Fusion · Design<\/small>/);
+  assert.equal(section.actions.length,6);
+  inOrder(section.actions,[/folded/i,/File > Export/i,/name.*revision/i,/type.*STEP/i,/folder/i,/Export/i]);
+  assert.match(modeling,/id="mSteps".*id="mSheetSlot"/s);
+  assert.doesNotMatch(modeling+section.html,/<details|<summary|mExport/i);
+  assert.doesNotMatch(text(section.html),/Create Bend|Punch-to-Material Clearance|Save each bend|Build the bend program|Create Drawing|Enter the measured thickness/i);
+  assert.equal(get('mLive').hidden,false);
+  assert.equal(get('mSteps').hidden,false);
+});
+
+test('Continue needs an accepted part even when all export steps have been checked',()=>{
   const store=new Map();
   const get=worksheet(store);
-  get('mNav').children[4].onclick();
-  get('mNav').children[6].onclick();
-  const again=worksheet(store);
-  assert.match(again('mNext').textContent,/Return to BendControl/);
-  again('mNext').onclick();
-  assert.equal(again('mStage').textContent,'STAGE 05 / 06');
+  get('mNext').onclick();
+  const exportIds=ids(get);
+  for(const id of exportIds)check(get,id);
+  assert.equal(get('sheetView').mode,'upload');
+  assert.match(get('mNext').textContent,/Continue/i);
+  assert.equal(get('mNext').hidden,false);
+  assert.equal(get('mNext').disabled,true);
+  get('mNext').onclick();
+  assert.equal(get('sheetView').mode,'upload');
+  get.setAcceptedPart(true);
+  get('mNext').onclick();
+  assert.equal(get('sheetView').mode,'analysis');
+  const reloaded=worksheet(store);
+  assert.equal(reloaded('sheetView').mode,'upload');
+  assert.deepEqual(checkedIds(reloaded),exportIds);
+  assert.equal(reloaded('mNext').disabled,true);
+  reloaded('mPrev').onclick();
+  assert.equal(reloaded('mNext').disabled,false);
 });
 
-test('Version 3 migration retains stock and workflow progress without copying retired fields',()=>{
+test('Opening the shop pack before Continue cannot skip the analysis page',()=>{
+  const get=worksheet();
+  openStage(get,1);
+  get.setAcceptedPart(true);
+  openStage(get,2);
+  assert.equal(get('sheetView').mode,'pack');
+  assert.equal(get('mNext').hidden,true);
+  get('mPrev').onclick();
+  assert.equal(get('sheetView').mode,'upload');
+  assert.equal(get('mNext').disabled,false);
+  assert.equal(get.analysisCalls,0);
+  get('mNext').onclick();
+  assert.equal(get('sheetView').mode,'analysis');
+  assert.equal(get.analysisCalls,1);
+});
+
+test('Continue shows results within Analyze the bends and Back retraces the same pages',()=>{
+  const store=new Map();
+  const get=worksheet(store);
+  check(get,'design-new');
+  get('mNext').onclick();
+  assert.equal(get('sheetView').mode,'upload');
+  assert.deepEqual(checkedIds(get),[]);
+  get.setAcceptedPart(true);
+  get('mNext').onclick();
+  assert.equal(get('mHeading').textContent,stageNames[1]);
+  assert.equal(get('mStage').textContent,stageLabel(1,2));
+  assert.equal(get('sheetView').mode,'analysis');
+  assert.equal(get('mSteps').hidden,true);
+  assert.equal(get('mLive').hidden,false);
+  assert.match(get('mPrev').textContent,/STEP file/i);
+  assert.equal(get('mNext').disabled,false);
+  assert.equal(get('mNext').hidden,false);
+  assert.ok(get('mNext').textContent.includes(stageNames[2]));
+  assert.equal(get('mProgress').value,1);
+  get('mNext').onclick();
+  assert.equal(get('mHeading').textContent,stageNames[2]);
+  assert.equal(get('sheetView').mode,'pack');
+  assert.deepEqual(ids(get),[]);
+  const reloaded=worksheet(store);
+  assert.equal(reloaded('sheetView').mode,'pack');
+  assert.equal(reloaded('mNext').hidden,true);
+  reloaded('mPrev').onclick();
+  assert.equal(reloaded('sheetView').mode,'upload');
+  get('mPrev').onclick();
+  assert.equal(get('mHeading').textContent,stageNames[1]);
+  assert.equal(get('sheetView').mode,'analysis');
+  get('mPrev').onclick();
+  assert.equal(get('sheetView').mode,'upload');
+  assert.equal(get('mStage').textContent,stageLabel(1));
+  assert.equal(get('mSteps').hidden,false);
+  assert.equal(get('mNext').disabled,false);
+  get('mPrev').onclick();
+  assert.equal(get('sheetView').mode,'hidden');
+  assert.deepEqual(checkedIds(get),['design-new']);
+});
+
+test('Switching between the standalone bend sheet and Modeling restores the active view',()=>{
+  const get=worksheet();
+  check(get,'inspect-close');
+  for(const [i,mode] of ['hidden','upload','pack','hidden'].entries()){
+    openStage(get,i);
+    get.navigate('#bend-sheet');
+    assert.equal(get('modeling').hidden,true);
+    assert.equal(get('sheetView').mode,'sheet');
+    get.navigate('#modeling');
+    assert.equal(get('modeling').hidden,false);
+    assert.equal(get('sheetView').mode,mode);
+    assert.equal(get('mHeading').textContent,stageNames[i]);
+    assert.equal(get('mProgress').value,1);
+  }
+  openStage(get,1);
+  get.setAcceptedPart(true);
+  get('mNext').onclick();
+  get.navigate('#bend-sheet');
+  get.navigate('#modeling');
+  assert.equal(get('sheetView').mode,'analysis');
+  openStage(get,1);
+  assert.equal(get('sheetView').mode,'upload');
+  assert.equal(get('mNext').disabled,false);
+  get('mNext').onclick();
+  get.navigate('#bend-sheet');
+  get.setAcceptedPart(false);
+  get.navigate('#modeling');
+  assert.equal(get('sheetView').mode,'upload');
+  assert.equal(get('mStage').textContent,stageLabel(1));
+  assert.equal(get('mNext').disabled,true);
+});
+
+test('Cutting instructions start with the Fusion flat pattern and end with FireControl G-code in Downloads',()=>{
+  const get=worksheet();
+  const [flat,...sections]=openStage(get,3);
+  assert.match(flat.title,/flat pattern/i);
+  inOrder(flat.actions,[/design.*STEP/i,/inside bend radius/i,/k[- ]factor/i,
+    /create flat pattern/i,/stationary.*face|face.*stationary/i,/\bOK\b/i,/overlap/i,
+    /holes?|openings?|cutouts?/i,/bend relief.*corner relief/i,/finish flat pattern/i,/save/i]);
+  const resume=flat.html.match(/continue at step (\d+)/i);
+  assert.ok(resume,'Readers who already have a flat pattern need a resume step');
+  assert.match(flat.actions[Number(resume[1])-1],/overlap/i);
+  const cam=sections.flatMap(s=>s.actions);
+  assert.doesNotMatch(steps(get),/<details|<summary/i);
+  const install=sections.findIndex(s=>/add the FireControl post/i.test(s.title));
+  assert.ok(install>=0);
+  assert.ok(text(sections[install].html).includes('skip to '+sections[install+1].title));
+  assert.doesNotMatch(get('mCaption').textContent+' '+text(steps(get)),/finalize the model|finalized in stage 3|flat pattern.*in stage 3|BendControl|STEP files/i);
+  inOrder(cam,[/manufacture/i,/models/i,/flat pattern/i,/new setup/i,/crossfire pro/i,/cutting/i,
+    /fixed size box/i,/width/i,/depth/i,/thickness/i,/stock box point/i,/lower.left/i,
+    /2D Profile/i,/kerf/i,/feedrate/i,/hole.*slot/i,/perimeter/i,/compensation/i,
+    /keep nozzle down/i,/lead.out/i,/simulate/i,/exit simulation/i,/post process/i,
+    /download/i,/post library/i,/local/i,/import/i,/\.cps/i,/FireControl/i,
+    /file name/i,/downloads/i,/pierce delay/i,/pierce height/i,/cut height/i,/operations/i]);
+  assert.match(cam.at(-1),/post.*g-code.*downloads/i);
+});
+
+test('Four stages have independent progress and restart each checklist section at 01',()=>{
+  const store=new Map();
+  const get=worksheet(store);
+  const nav=get('mNav').children;
+  assert.deepEqual(nav.map(b=>text(b.innerHTML.split('</i>')[1])),stageNames);
+  const all=new Set();
+  for(const [i,name] of stageNames.entries()){
+    const sections=openStage(get,i);
+    const rendered=steps(get);
+    assert.equal(get('mHeading').textContent,name);
+    assert.equal(get('mStage').textContent,stageLabel(i));
+    assert.equal(get('mPrev').hidden,i===0);
+    const live=i===1 || i===2;
+    assert.equal(get('mLive').hidden,!live);
+    assert.equal(get('mSteps').hidden,i===2);
+    assert.doesNotMatch(get('mCaption').textContent+' '+text(rendered),/Part & stock|material ID|stage [56]|Identify the part and stock|finalize the model|view reference/i);
+    assert.doesNotMatch(rendered,/<input(?! type="checkbox")|data-id="(?:part|stock|sketch)-/i);
+    assert.doesNotMatch(rendered,/undefined|\*|job record|stock record|At the bench|Notes for this stage|five fields|calculator|<textarea|<select/i);
+    if(i===2){
+      assert.deepEqual(ids(get),[]);
+      assert.doesNotMatch(nav[i].innerHTML,/<small>/);
+      assert.equal(get('mProgress').value,all.size);
+      continue;
+    }
+    assert.equal(get('sheetView').mode,i===1?'upload':'hidden');
+    assert.match(rendered,/^<h2><small>[^<]+<\/small>[^<]+<\/h2>/);
+    let count=0;
+    for(const {html,title,actions} of sections){
+      const numbers=Array.from(html.matchAll(/class="mNum">(\d+)</g),m=>m[1]);
+      assert.ok(numbers.length>0,name+' / '+title);
+      assert.equal(actions.length,numbers.length,title);
+      assert.deepEqual(numbers,numbers.map((_,j)=>String(j+1).padStart(2,'0')),title);
+      count+=numbers.length;
+    }
+    assert.equal(ids(get).length,count);
+    assert.equal((rendered.match(/<input\b/g)||[]).length,count);
+    for(const id of ids(get)){
+      assert.match(id,/^[a-z][a-z0-9-]*$/);
+      assert.ok(!all.has(id),'Duplicate action '+id);
+      all.add(id);
+      check(get,id);
+    }
+    assert.equal(nav[i].querySelector('small').textContent,count+'/'+count);
+    assert.equal(get('mProgress').value,all.size);
+  }
+  assert.equal(get('mProgress').max,all.size);
+  assert.equal(get('mCount').textContent,all.size+' of '+all.size+' steps');
+  const again=worksheet(store);
+  assert.equal(again('mProgress').value,all.size);
+  assert.deepEqual(new Set(Object.keys(JSON.parse(store.get(key)).checked)),all);
+});
+
+test('The final stage ends at the G-code export, with a way back to the bending instructions',()=>{
+  const get=worksheet();
+  openStage(get,3);
+  assert.equal(ids(get).at(-1),'cam-export');
+  assert.equal(get('mNext').hidden,true);
+  assert.doesNotMatch(get('mNext').textContent??'',/Reference|undefined/i);
+  get('mPrev').onclick();
+  assert.equal(get('mHeading').textContent,stageNames[2]);
+  openStage(get,0);
+  assert.equal(get('mNext').hidden,false);
+  assert.ok(get('mNext').textContent.includes(stageNames[1]));
+});
+
+// Migration uses one-based positions across the whole stage, independent of displayed numbers.
+const range=(start,end)=>Array.from({length:end-start+1},(_,i)=>start+i);
+// No old check confirms the new cutouts step (53) or flat pattern steps (61–67).
+const inspections=range(54,60);
+const buildGroups=[range(22,27),range(28,34),[...range(35,38),...range(40,46),50,51,52],inspections];
+// Discard the three former Physical Material checks while retaining all seven inspections.
+const inspectionSteps=[[],[],[],...inspections.map(n=>[n])];
+const priorBuild=[...range(1,16),19,22,20,21,17,23,24,null,null,25,...range(29,31)]
+  .map(n=>n===null?[]:[21+n]).concat(inspectionSteps);
+// Old Shape and Size checks cannot confirm Trim to Bend. Old step 19 covered two settings.
+const priorRules=[...range(1,16).map(n=>[n]),[],[],[17,19],[20],[21]];
+const oldFusion={
+  4:[[1],[2],[3,4],[5],[21],...buildGroups],
+  5:[[1],[2],[3],[4,5,7,8],[9],[10],[11],[13],[14,15,16],[],[20],[21],...buildGroups],
+  6:[...priorRules,...buildGroups],
+  7:[...priorRules,...priorBuild],
+  8:[...range(1,21).map(n=>[n]),...priorBuild],
+  9:[...range(1,52).map(n=>[n]),...inspectionSteps],
+  10:[...range(1,52),...inspections].map(n=>[n]),
+  11:range(1,60).map(n=>[n])
+};
+// One old check may cover several actions, e.g. creating a design and setting its units.
+const fusionGroups=[
+  'design-new design-part design-type design-create design-units design-save',
+  'rule-library','rule-defaults rule-copy','rule-shared rule-edit',
+  'rule-name','rule-description','rule-units','rule-material','rule-thickness','rule-gap',
+  'rule-radius','rule-linear','rule-k','rule-relief','rule-width','rule-depth',
+  'rule-remnant','rule-trim','rule-three','rule-continue rule-save rule-close',
+  'rule-component rule-switch rule-source rule-reopen rule-select rule-apply',
+  'base-component','base-sketch','base-plane','base-outline','base-size','base-finish',
+  'base-flange','base-type','base-profile','base-orientation','base-operation','base-ok','base-body',
+  'wall-flange','wall-type','wall-edge','wall-width','wall-count','wall-extent','wall-height',
+  'wall-angle','wall-datum','wall-position','wall-flip','wall-radius','wall-relief','wall-corner',
+  'wall-three','wall-preview','wall-ok','wall-repeat','model-openings',
+  'inspect-open','inspect-thickness','inspect-size','inspect-radius','inspect-angle',
+  'inspect-close','inspect-save'
+].map(group=>group.split(' '));
+for(const [version,mapping] of Object.entries(oldFusion)){
+  test('Version '+version+' migrates each Fusion check to the corresponding retained steps',()=>{
+    const oldKey='titan25t.modeling.v'+version;
+    for(const [j,expected] of mapping.entries()){
+      const prior=JSON.stringify({version:Number(version),stage:1,material:'A1008',nominal:'0.125',
+        checked:{['1-'+j]:true,'0-4':true}});
+      const store=legacyStore({version:3,stage:0,material:'Other',checked:{}});
+      store.set(oldKey,prior);
+      const get=worksheet(store);
+      const expectedIds=expected.flatMap(n=>fusionGroups[n-1]);
+      assert.deepEqual(checkedIds(get),expectedIds,'Old Fusion position '+(j+1));
+      assert.equal(get('mProgress').value,expectedIds.length);
+      get('mNext').onclick();
+      const saved=JSON.parse(store.get(key));
+      assert.equal(saved.version,14);
+      assert.deepEqual(Object.keys(saved.checked).sort(),expectedIds.sort());
+      assert.equal(worksheet(store)('mProgress').value,expectedIds.length);
+      assert.equal(store.get(oldKey),prior);
+    }
+  });
+}
+
+test('A completed version 10 Fusion stage leaves the new openings actions unchecked',()=>{
+  const checked=Object.fromEntries(range(0,58).map(i=>['1-'+i,true]));
+  const store=new Map([['titan25t.modeling.v10',JSON.stringify({version:10,stage:1,checked})]]);
+  const get=worksheet(store);
+  const done=new Set(checkedIds(get));
+  const remaining=ids(get).filter(id=>!done.has(id));
+  assert.deepEqual(remaining,['model-openings','inspect-openings']);
+  for(const id of remaining)check(get,id);
+  assert.equal(worksheet(store)('mProgress').value,ids(get).length);
+});
+
+for(const [version,mapping] of [[11,[0,0,1,1,2,3]],[12,[0,0,1,1,2,3]],[13,[0,1,1,2,3]]]){
+  test('Version '+version+' restores the active stage or the stage that opened Reference',()=>{
+    const previous='titan25t.modeling.v'+version;
+    const restore=state=>worksheet(new Map([[previous,JSON.stringify({version,...state})]]));
+    const reference=mapping.length;
+    for(const [oldStage,newStage] of mapping.entries()){
+      for(const state of [{stage:oldStage},{stage:reference,resume:oldStage}]){
+        const get=restore(state);
+        assert.equal(get('mHeading').textContent,stageNames[newStage]);
+        assert.equal(get('mStage').textContent,stageLabel(newStage));
+      }
+    }
+    assert.equal(restore({stage:reference})('mHeading').textContent,stageNames[0]);
+  });
+}
+
+test('Version 13 keeps model, flat pattern and CAM progress while retiring manual analysis and pack checks',()=>{
+  const previous='titan25t.modeling.v13';
+  const prior=JSON.stringify({version:13,stage:2,resume:2,
+    checked:{'inspect-close':true,'load-material':true,'trial-load':true,'final-k':true,'flat-ok':true,
+      'drawing-start':true,'print-copy':true,'program-save':true,'cam-profile':true,'cam-export':false}});
+  const store=new Map([[previous,prior]]);
+  const get=worksheet(store);
+  assert.equal(get('mHeading').textContent,stageNames[1]);
+  assert.deepEqual(checkedIds(get),[]);
+  openStage(get,0);
+  assert.deepEqual(checkedIds(get),['inspect-close']);
+  openStage(get,3);
+  assert.deepEqual(checkedIds(get),['flat-ok','cam-profile']);
+  assert.equal(get('mProgress').value,3);
+  assert.deepEqual(JSON.parse(store.get(key)),{
+    version:14,stage:3,checked:{'inspect-close':true,'flat-ok':true,'cam-profile':true}
+  });
+  assert.equal(store.get(previous),prior);
+});
+
+test('Version 14 independently saves model, flat pattern and CAM checkboxes across the analysis and pack views',()=>{
+  const store=new Map();
+  let get=worksheet(store);
+  check(get,'wall-repeat');
+  openStage(get,3);
+  check(get,'flat-start');
+  check(get,'cam-export');
+  openStage(get,2);
+  get=worksheet(store);
+  assert.equal(get('mHeading').textContent,stageNames[2]);
+  assert.equal(get('mProgress').value,3);
+  openStage(get,0);
+  assert.deepEqual(checkedIds(get),['wall-repeat']);
+  openStage(get,3);
+  assert.deepEqual(checkedIds(get),['flat-start','cam-export']);
+  check(get,'flat-start',false);
+  get=worksheet(store);
+  assert.deepEqual(checkedIds(get),['cam-export']);
+  assert.equal(get('mProgress').value,2);
+});
+
+test('Earlier flat pattern checks move to the start of cutting instructions',()=>{
+  const checked=Object.fromEntries(range(60,66).map(i=>['1-'+i,true]));
+  const store=new Map([['titan25t.modeling.v11',JSON.stringify({version:11,stage:1,checked})]]);
+  const get=worksheet(store);
+  assert.deepEqual(checkedIds(get),[]);
+  openStage(get,3);
+  assert.deepEqual(checkedIds(get),['flat-start','flat-face','flat-ok','flat-exit']);
+  assert.equal(get('mProgress').value,4);
+});
+
+test('Old review, controller and drawing checks do not complete model or cutting steps',()=>{
+  const prior={version:11,stage:3,checked:{'3-2':true,'4-4':true,'4-9':true,'5-0':true,'5-4':true}};
+  const store=new Map([['titan25t.modeling.v11',JSON.stringify(prior)]]);
+  const get=worksheet(store);
+  assert.equal(get('mHeading').textContent,stageNames[1]);
+  assert.equal(get('mProgress').value,0);
+  openStage(get,3);
+  assert.deepEqual(JSON.parse(store.get(key)).checked,{});
+});
+
+test('Version 3 migration retains workflow progress without copying retired fields',()=>{
   const store=legacyStore({version:3,stage:6,resume:4,checked:{'1-0':true,'3-2':true,'6-0':true},
     material:'A1008',nominal:'0.125',name:'Old job',range:'0.119–0.121',thickness:'0.120',die:'1.378',notes:{1:'Old notes'}});
   const backup=store.get(legacyKey);
   const get=worksheet(store);
-  assert.equal(get('mProgress').value,2);
-  get('mNext').onclick();
-  const saved=JSON.parse(store.get(key));
-  assert.equal(saved.version,4);
-  assert.equal(saved.stage,4);
-  assert.equal(saved.material,'A1008');
-  assert.equal(saved.nominal,'0.125');
-  assert.equal(saved.checked['1-0'],true);
-  assert.equal(saved.checked['3-2'],true);
-  assert.ok(!('6-0' in saved.checked));
-  assert.deepEqual(Object.keys(saved).sort(),['checked','material','nominal','resume','stage','version']);
+  const expected=fusionGroups[0];
+  assert.equal(get('mProgress').value,expected.length);
+  assert.equal(get('mHeading').textContent,stageNames[2]);
+  openStage(get,0);
+  assert.deepEqual(JSON.parse(store.get(key)),{
+    version:14,stage:0,checked:Object.fromEntries(expected.map(id=>[id,true]))
+  });
   assert.equal(store.get(legacyKey),backup);
-  assert.equal(worksheet(store)('mProgress').value,2);
+  assert.equal(worksheet(store)('mProgress').value,expected.length);
   get('mNew').onclick();
   const reset=worksheet(store);
   assert.equal(reset('mProgress').value,0);
-  assert.equal(reset('mMaterial').value,'');
-  assert.equal(reset('mNominal').value,'');
+  assert.equal(reset('mHeading').textContent,'Create the model');
   assert.equal(store.get(legacyKey),backup);
 });
 
-test('Original worksheets retain unrelated progress without carrying over superseded tasks',()=>{
+test('Original worksheets drop obsolete stock and STEP import progress',()=>{
   const store=legacyStore({stage:0,checked:{'0-0':true,'0-4':true,'0-8':true,'2-1':true},
     notes:{0:'Bracket'},name:'A',thickness:'0.120',die:'1.378'});
   const get=worksheet(store);
-  assert.equal(get('mProgress').value,2);
-  assert.equal(get('mMaterial').value,'');
-  assert.equal(get('mNominal').value,'');
-  check(get,'0-4');
-  assert.equal(worksheet(store)('mProgress').value,3);
+  assert.equal(get('mHeading').textContent,'Create the model');
+  assert.equal(get('mProgress').value,0);
+  check(get,'rule-material');
+  assert.equal(worksheet(store)('mProgress').value,1);
 });
 
-test('Version 2 migration associates completed import checks with the revised steps',()=>{
-  const store=legacyStore({version:2,stage:0,checked:{'0-0':true,'0-1':true,'0-2':true,'0-4':true,'2-4':true,'2-6':true},
+test('Version 2 retains the original model setup without the retired import checks',()=>{
+  const store=legacyStore({version:2,stage:2,checked:{'0-0':true,'0-1':true,'0-2':true,'0-4':true,'1-0':true,'2-4':true,'2-6':true},
     notes:{0:'Drawing'},name:'Tray',material:'CRS',nominal:'0.125',range:'0.119–0.121',thickness:'0.120'});
   const get=worksheet(store);
-  assert.equal(get('mMaterial').value,'CRS');
-  assert.equal(get('mNominal').value,'0.125');
-  for(const j of [4,5,6])assert.match(steps(get),new RegExp('data-id="0-'+j+'" checked'));
-  assert.doesNotMatch(steps(get),/data-id="0-[78]" checked/);
-  get('mNav').children[2].onclick();
-  assert.doesNotMatch(steps(get),/data-id="2-4" checked/);
-  assert.match(steps(get),/data-id="2-7" checked/);
+  assert.equal(get('mHeading').textContent,stageNames[1]);
+  assert.deepEqual(checkedIds(get),[]);
+  assert.equal(get('mProgress').value,fusionGroups[0].length);
+  openStage(get,0);
+  assert.deepEqual(checkedIds(get),fusionGroups[0]);
   assert.equal(worksheet(store)('mProgress').value,get('mProgress').value);
 });

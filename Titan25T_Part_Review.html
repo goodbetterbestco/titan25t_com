@@ -15,6 +15,7 @@ button{color:inherit;border:1px solid #bdcfd8;border-radius:6px;padding:9px 14px
 button:hover{background:#edf6f8}
 button.main{background:var(--teal);border-color:var(--teal);color:white}
 button.main:hover{background:#005550}
+button.main:disabled{background:#e3e8eb;border-color:#d4dde2;color:#647682;cursor:not-allowed}
 button:focus-visible,summary:focus-visible{outline:3px solid #ee8b2c;outline-offset:3px}
 .bound{max-width:1352px;margin:auto;padding:0 24px}
 header{background:#102d40;color:white}
@@ -168,35 +169,27 @@ tr.match{background:#d9f1e9}
 .mActions{border-top:1px solid var(--line);margin:14px 7px 0;padding-top:16px;font-size:14px}
 .mActions button{width:100%;font-size:13px;padding:7px 9px}
 #mStatus{display:block;margin:13px 7px 0}
+#mStatus:empty,#mCaption:empty{display:none}
 .mTitle{background:#f4f9fa;border-bottom:1px solid var(--line);padding:21px 29px}
 .mTitle svg{width:142px;flex:none}
 #modeling .mTitle small{font-size:12px;color:var(--teal);font-weight:700;letter-spacing:1.5px}
 .mTitle h1{margin:4px 0}
 .mBody{padding:20px 30px}
-#mFields{padding:16px;margin-top:14px;background:#f1f6f8;border-radius:8px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
-#mFields label{font-size:13px;font-weight:650}
-#mFields input{display:block;border:1px solid #b7ccd4;width:100%;border-radius:6px;padding:9px;line-height:1.4;font-family:inherit;font-size:16px;color:var(--ink);margin:6px 0 0}
-#mSummary{overflow-wrap:anywhere;margin:0 0 16px;padding:10px 14px;background:#f1f6f8;color:var(--ink);border-radius:6px}
-#modeling h2 small{display:block;font-size:12px;letter-spacing:.55px;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
-#modeling h2{margin:28px 0 6px;font-size:18px}
-#mLead h2:first-child{margin-top:0}
-.mCheck{cursor:pointer}
-.mCheck,.mReference{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #e3ebee;line-height:1.55}
+#mSteps h2 small{display:block;font-size:12px;letter-spacing:.55px;text-transform:uppercase;color:var(--teal);margin-bottom:5px}
+#mSteps h2{margin:28px 0 6px;font-size:18px}
+#mSteps h2:first-child{margin-top:0}
+.mCheck{cursor:pointer;display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #e3ebee;line-height:1.55}
 .mCheck input{flex:none;margin:2px 0 0;width:19px;height:19px;accent-color:var(--teal)}
 .mCheck:has(:checked){color:#436964;background:#f5fbfa}
 .mCheck:hover{background:#f3f8fa}
-.mCheck span,.mReference span{min-width:0}
-#modeling dl{margin:12px 0;background:#f1f6f8;padding:5px 16px;border-radius:6px}
-#modeling dl div{display:grid;grid-template-columns:26% 1fr;gap:12px;padding:9px 0;font-size:14px}
-#modeling dt{font-weight:650}
-#modeling dd{text-align:left;font-weight:400}
+.mCheck span{min-width:0}
 #modeling .mNotice{padding:12px 15px;border-left:3px solid #cb7428;background:#fff6eb;margin:16px 0;line-height:1.5;font-size:14px}
 .mFoot{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
 @media(max-width:960px){
  #modeling{grid-template-columns:1fr;gap:12px;margin-top:12px}
  #modeling aside{position:static;padding:12px}
  #mNav{display:flex;overflow:auto;gap:5px}
- #mNav button{white-space:nowrap;width:auto;flex:none}
+ #mNav button{width:max-content;max-width:100%;flex:none}
  .mActions{margin-top:8px;padding-top:8px}
  #mStatus{margin-top:6px}
  .mBody,.mTitle{padding:16px}
@@ -206,20 +199,87 @@ tr.match{background:#d9f1e9}
  .brand nav{margin-left:8px;font-size:13px}.brand a{padding:8px}
  .brand{max-width:100%;flex-wrap:wrap}
  .mTitle svg{display:none}
- #mFields{display:flex;flex-direction:column}
- #modeling dl div{grid-template-columns:1fr;gap:3px}
  .mFoot button{white-space:normal}
 }
-@media print{#modeling aside,.mFoot{display:none}#modeling{display:block}#modeling article{border:0}.mCheck,.mReference{break-inside:avoid}}
+@media print{#modeling aside,.mFoot{display:none}#modeling{display:block}#modeling article{border:0}.mCheck{break-inside:avoid}}
 #mSteps .mNum{color:var(--teal);font-size:13px;font-weight:650;min-width:18px;margin-top:2px}
 #mNext{margin-left:auto}
+@media(max-width:540px){
+ .mFoot{flex-wrap:wrap}
+ .mFoot button{max-width:100%}
+}
 body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 #modeling aside{top:78px}
 #modeling{scroll-margin-top:86px}
 #modeling :focus{scroll-margin-top:88px}
 @media(max-height:650px){#modeling aside{position:static}}
+#mLive{display:flex;flex-direction:column;container-type:inline-size}
+#mLive .bound{padding:0}
+#mLive #empty{min-height:0;padding:0;background:none}
+#mLive #drop{width:100%;padding:20px;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;justify-items:start;align-items:center;border-radius:10px;background:#f7fafb}
+#mLive #drop.dragging{border-color:var(--teal);background:#e2f7f5}
+#mLive #drop svg{grid-row:1/3;width:58px;height:auto;margin:0}
+#mLive #dropTitle{font-size:18px;letter-spacing:-.24px}
+#mLive #dropHint{grid-column:2;margin:0;font-size:14px}
+#mLive #fileButtons{grid-column:3;grid-row:1/3;flex-wrap:wrap}
+#mLive #browse{padding:9px 14px;font-size:14px}
+#mLive #title{font-size:20px}
+#mLive #errors{margin:0 0 12px}
+#mLive #movie{scroll-margin-top:75px}
+#mLive #print{background:var(--teal);color:white;border-color:var(--teal)}
+#mLive #print:hover{background:#005550}
+#mLive #print span{display:inline}
+#mDecision{margin-top:16px;border-left:4px solid #96b2c0;background:#f3f7fa;padding:13px 16px;line-height:1.5}
+#mDecision.issue,#packAlert{background:#fff1e7;border-color:#b34e23;color:#822f0e}
+#mDirection{margin-top:3px}
+#packAlert{padding:7px 12px;margin-bottom:10px;font-weight:650}
+.analysis .grid{grid-template-columns:1fr .85fr 2.1fr;text-align:left}
+.analysis .bend{min-height:65px;padding-block:11px}
+.analysis .estimate{font-size:14px;font-weight:600}
+.analysis .result{flex-direction:row;align-items:center;gap:6px 12px}
+.analysis .result span{flex:1;min-width:min(130px,100%)}
+.pack .grid{grid-template-columns:1.2fr 1.8fr 1fr 1fr}
+.pack .failed{margin-top:4px;gap:4px 8px}
+@media screen{
+ #mLive .overview{grid-template-columns:minmax(0,1fr) minmax(0,1.33fr)}
+ #mLive #movie{grid-column:auto}
+ #mLive .overview:has(#movie[hidden]):has(#setupPanel[hidden]){grid-template-columns:1fr}
+ #mLive .monitor{min-height:200px}
+ .pack .grid{gap:9px;padding-inline:12px}
+ .pack .bend:hover{background:white}
+ .pack .bend strong{font-size:16px}
+ .pack .result span,.pack .bend small,.pack .turn b{font-size:13px}
+}
+@container (max-width:670px){
+ #mLive .overview{grid-template-columns:minmax(0,1fr)}
+ #mLive .fileBar{flex-wrap:wrap}
+ #mLive .labels{display:none}
+ #mLive .bend{grid-template-columns:1fr 1fr;gap:7px 12px;padding:12px}
+ #mLive .analysis .result{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;justify-content:flex-end;text-align:right}
+ .analysis .estimate{grid-column:1;font-size:13px;color:var(--muted)}
+ .analysis .estimate::before{content:"Est. load ";}
+ .pack .bend>span:first-child{grid-column:1/-1}
+ .pack .result{align-items:start;text-align:left}
+ .pack .turn{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:space-between}
+ .pack .turn svg{width:54%;height:auto;max-height:85px}
+ .pack .pose .caption{display:block}
+ .pack .pose svg{height:auto;max-height:110px}
+ #mLive #drop{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:18px 10px}
+ #mLive #drop svg{display:none}
+ #mLive #dropHint,#mLive #fileButtons{grid-column:1;grid-row:auto}
+ #mLive #fileButtons{margin-top:10px;justify-content:center}
+}
+@media print{
+ #modeling:has(.pack) .mTitle,#mDecision{display:none}
+ #modeling:has(.pack){margin:0;padding:0;max-width:none}
+ #modeling:has(.pack) article{border:0;overflow:visible}
+ #modeling:has(.pack) .mBody{padding:0}
+ #mLive{display:block;container-type:normal}
+ #mLive #title{font-size:19px}
+ #packAlert{padding:3px 8px;margin-bottom:5px;font-size:12px}
+}
 </style></head><body>
-<header><div class="bound">
+<header><div class="bound" id="sheetBar">
 <div class="brand"><svg width="29" height="26" viewBox="0 0 32 28" fill="none" stroke="#ffad68" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h28M5 9l11 14L27 9M16 3v11"/></svg><strong>TITAN 25T</strong><nav aria-label="Workspace"><a href="#bend-sheet" id="sheetLink" aria-current="page">Bend sheet</a><a href="#modeling" id="modelLink">Modeling</a></nav></div>
 <div class="row" id="sheetActions">
 <div id="examples" role="group" aria-label="Examples"><span>Examples</span>
@@ -229,7 +289,7 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 <button id="load" hidden>Open STEP</button>
 <input id="pick" type="file" accept=".stp,.step" hidden>
 </div></div></header>
-<div id="sheetView">
+<div id="sheetHome"><div id="sheetView">
 <div class="bound"><div hidden role="alert" id="errors"></div></div>
 <div id="empty">
 <div id="drop">
@@ -239,19 +299,23 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 <path d="M55 69V46L96 24v22Z" fill="#b4d6d5"/>
 <path d="M9 47 50 25M55 69 96 46" stroke="#c65a21" stroke-dasharray="4 3"/>
 </svg>
-<h1>Open a STEP file</h1>
-<p>Drop a .step or .stp file here</p>
+<h1 id="dropTitle">Open a STEP file</h1>
+<p id="dropHint" role="status">Drop a .step or .stp file here</p>
+<div id="fileButtons" class="row">
+<button id="removeFile" hidden>Remove</button>
 <button id="browse" class="main">Choose file</button>
 </div>
 </div>
-<main class="bound" id="workspace" hidden>
+</div>
+<div class="bound" id="workspace" hidden>
 <div class="fileBar">
 <div><h1 id="title"></h1><p id="info"></p></div>
-<button id="print" aria-label="Print sheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2"/></svg><span>Print sheet</span></button>
+<button id="print"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2"/></svg><span id="printLabel">Print sheet</span></button>
 </div>
+<p id="packAlert" hidden></p>
 <div class="overview">
-<section class="panel"><div class="panelHead"><h2>Flat pattern</h2></div><div id="drawing"></div></section>
-<section class="panel"><div class="panelHead"><h2>Starting setup</h2></div><dl id="setup"></dl></section>
+<section class="panel"><div class="panelHead"><h2 id="drawingLabel">Flat pattern</h2></div><div id="drawing"></div></section>
+<section class="panel" id="setupPanel"><div class="panelHead"><h2>Starting setup</h2></div><dl id="setup"></dl></section>
 <section class="panel" id="movie">
 <div class="panelHead"><h2>Bend animation</h2><span id="phase"></span></div>
 <div class="monitor"><canvas id="scene" aria-label="3D view of the press and part"></canvas></div>
@@ -263,14 +327,15 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 </div></section>
 </div>
 <section class="panel" id="sequence" aria-label="Bend sequence">
-<div class="labels grid"><span>Bend</span><span>Orientation · Gauge ↑</span><span>Before</span><span>After</span><span>Modeled fit</span></div>
+<div class="labels grid" id="shopLabels"><span>Bend</span><span>Orientation · Gauge ↑</span><span>Before</span><span>After</span><span id="fitLabel">Modeled fit</span></div>
+<div class="labels grid" id="analysisLabels" hidden><span>Bend</span><span>Est. load</span><span>Modeled fit</span></div>
 <div id="moves"></div>
 </section>
 <details id="chart"><summary>Machine limits by stock thickness</summary>
 <div class="scroll"><table><thead><tr><th>Stock</th><th>Thickness (in)</th><th>V (in)</th><th>OEM length (in)</th><th>OEM tons at length</th><th>Shop length (in)</th><th>Shop ceiling (tons)</th></tr></thead><tbody id="capacityRows"></tbody></table></div>
 </details>
-</main>
 </div>
+</div></div>
 <script>
 // Read the end sections of an analytic, uniform extrusion. All working distances are in inches.
 const sub=(a,b)=>a.map((u,i)=>u-b[i]), mul=(a,f)=>a.map(u=>u*f), dot=(a,b)=>a.reduce((s,u,i)=>s+u*b[i],0);
@@ -364,7 +429,14 @@ function developBox(p,k){
 function readPart(raw){
  need(raw.length<12e6 && /ISO-10303-21\s*;/.test(raw),'Choose a text STEP file under 12 MB.');
  const src=raw.replace(/\/\*[\s\S]*?\*\//g,'').replace(/'(?:''|[^'])*'/g,q=>/^'(inches|inch|in)'$/i.test(q)?"'INCH'":"''").replace(/\s/g,'').toUpperCase();
- const db=new Map();for(const m of src.matchAll(/#(\d+)=([^;]+);/g))db.set(+m[1],m[2]);
+ need(src.startsWith('ISO-10303-21;HEADER;') && /;ENDSEC;DATA[;(]/.test(src) &&
+   src.endsWith(';ENDSEC;END-ISO-10303-21;'),'The STEP file is incomplete. Export the folded model again.');
+ const db=new Map();
+ for(const m of src.matchAll(/#(\d+)=([^;]+);/g)){
+   const id=Number(m[1]);
+   need(!db.has(id),'The STEP file contains duplicate entity IDs. Export the folded model again.');
+   db.set(id,m[2]);
+ }
  function get(id){let s=db.get(id);need(s,'A reference is missing in this STEP export.');return s}
  const tag=id=>get(id).split('(')[0],refs=s=>[...s.matchAll(/#(\d+)/g)].map(m=>+m[1]),ids=id=>refs(get(id)),first=id=>ids(id)[0],last=id=>ids(id).at(-1);
  const list=k=>[...db.keys()].filter(id=>tag(id)===k);
@@ -617,7 +689,7 @@ function loadStock(raw){
     const grade=label.replace(/''/g,"'").trim();
     if(grade&&!/^(?:unknown|unspecified|none|default)$/i.test(grade))labels.add(grade);
   }
-  if(!labels.size)return {family:'mild',grade:stockPresets.mild[0],tensileKsi:stockPresets.mild[1]};
+  if(!labels.size)return {family:'mild',grade:stockPresets.mild[0],tensileKsi:stockPresets.mild[1],assumed:true};
   const grade=labels.size===1?[...labels][0]:'Mixed materials';
   const family=/\b6061[\s-]*T6\b/i.test(grade)?'al6061':
     /\b(?:304L?|stainless)\b/i.test(grade)?'stainless':
@@ -1448,7 +1520,7 @@ function planPart(part,material,k){
      const why=loads.results[index].failures[0]||(cause.startsWith(b.id)?cause:'Sequence blocked by '+cause.slice(0,2)+'.');
      return {id:b.id,b,why,changes:[]};
    });
-   return {part,flat,stock,loads,rows};
+   return {part,flat,stock,loads,rows,k};
  }
  let best=report.results[0];
  if(best.moves.some(m=>m.fingers.status==='BLOCKED')||best.relocations){
@@ -1466,7 +1538,7 @@ function planPart(part,material,k){
    const why=fitProblem(move,load);
    return {id:move.id,b,move,previous,ctx,why,changes:previous?setupChanges(previous,move):[]};
  });
- return {part,flat,stock,loads,rows};
+ return {part,flat,stock,loads,rows,k};
 }
 function fitProblem(m,load){
  if(load.failures.length)return load.failures[0];
@@ -1611,7 +1683,7 @@ function turnView(row){
    pair.map(({faces,box},i)=>vectorView(faces,box,48+160*i,36,scale,true)).join('')+
    '<g stroke="#006b65" fill="#006b65" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">'+arrow+'</g></svg><b>'+label+'</b>';
 }
-function bendRows(plan){
+function bendRows(plan,mode='sheet'){
  return plan.rows.map((row,i)=>{
    const {id,b,move,why,changes,ctx}=row;
    const change=changes.length?'<div class="change"><b>Before '+id+'</b>'+changes.map(s=>'<span>'+s+'</span>').join(' · ')+'</div>':'';
@@ -1619,12 +1691,19 @@ function bendRows(plan){
    const direction=Number(fmt(b.angle,2))+'° '+b.dir.toLowerCase();
    const contact=move?.checks.some(c=>c.state==='CONTACT');
    const reason=why||(contact?'Flange touches stops.':'');
-   const badge='<span class="result'+(why?' failed':'')+'"><b>'+(why?'✕ FAIL':'✓ PASS')+'</b>'+(reason?'<span>'+reason+'</span>':'')+'</span>';
+   const badge=mode==='pack'&&!why?'':'<span class="result'+(why?' failed':'')+'"><b>'+(why?'✕ FAIL':'✓ PASS')+'</b>'+(reason?'<span>'+reason+'</span>':'')+'</span>';
+   const heading='<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small>'+(mode==='pack'?badge:'')+'</span>';
+   const button='<button class="bend grid" data-move="'+i+'" '+(ctx?'title="View '+id+' in animation"':'disabled')+'>';
+   if(mode==='analysis'){
+     // The chosen sequence can differ from the order used for load calculations.
+     const tons=plan.loads.results.find(load=>load.bendId===id)?.setup.tons;
+     return button+heading+'<span class="estimate">'+(positive(tons)?fmt(tons,2)+' tons':'Unavailable')+'</span>'+badge+'</button>';
+   }
    const diagrams=ctx?'<span class="turn">'+turnView(row)+'</span>'+
      '<span class="pose"><span class="caption">Before</span>'+foldView(ctx,false)+'</span>'+
      '<span class="pose"><span class="caption">After</span>'+foldView(ctx,true)+'</span>':'<span></span><span></span><span></span>';
-   return change+'<button class="bend grid" data-move="'+i+'" '+(ctx?'title="View '+id+' in animation"':'disabled')+'>'+
-     '<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small></span>'+diagrams+badge+'</button>';
+   if(mode==='pack')return change+'<div class="bend grid">'+heading+diagrams+'</div>';
+   return change+button+heading+diagrams+badge+'</button>';
  }).join('');
 }
 
@@ -1694,7 +1773,7 @@ function drawFrame(row,g){
 const duration=()=>job.rows.length*bendMs;
 const timecode=ms=>'0:'+String(Math.floor(ms/1000)).padStart(2,'0');
 function showFrame(ms){
- if(!job?.rows[0].ctx)return;
+ if(!job?.rows[0].ctx||!['sheet','analysis'].includes(sheetMode))return;
  elapsed=Math.max(0,Math.min(duration(),ms));
  const {index,phase,u}=frameAt(elapsed,job.rows.length),row=job.rows[index];
  drawFrame(row,poseFor(row,phase,u));
@@ -1737,7 +1816,7 @@ $('play').onclick=()=>animation===null?play():pause();
 $('restart').onclick=()=>{pause();showFrame(0);play()};
 $('moves').onclick=e=>{
  const button=e.target.closest('.bend');
- if(!button||!job?.rows[0].ctx)return;
+ if(button?.dataset.move==null||!job?.rows[0].ctx)return;
  pause();showFrame(Number(button.dataset.move)*bendMs);
  $('movie').scrollIntoView?.({block:'nearest'});
 };
@@ -1768,64 +1847,185 @@ $('scene').onlostpointercapture=()=>{drag=null};
 $('scene').ondblclick=()=>{orbit=[.55,.47];camera=null;showFrame(elapsed)};
 globalThis.addEventListener?.('resize',()=>showFrame(elapsed));
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)pause()});
-let fileRequest=0;
+// A valid STEP can be ready for review without a bend plan. The dedicated Bend
+// sheet opens files directly. The guide waits for Continue before planning.
+let fileRequest=0,reading=false,sheetMode='sheet',acceptedPart=null;
+function hasAcceptedPart(requirePlan=false){
+ return !!acceptedPart&&!reading&&$('errors').hidden&&(!requirePlan||!!job);
+}
+function showSheet(mode){
+ pause();
+ sheetMode=mode;
+ const live=mode==='upload'||mode==='analysis'||mode==='pack';
+ $(live?'mSheetSlot':'sheetHome').append($('sheetView'));
+ $('sheetView').className=mode;
+ $('sheetActions').hidden=mode!=='sheet';
+ if(mode==='sheet'&&hasAcceptedPart()&&!job)prepareAnalysis();
+ renderSheet();
+}
+function renderDrop(){
+ const upload=sheetMode==='upload',accepted=upload&&hasAcceptedPart();
+ $('dropTitle').textContent=accepted?acceptedPart.filename:upload?'Analyze a STEP file':'Open a STEP file';
+ $('dropHint').textContent=reading?'Checking file…':accepted?'File accepted. Select Continue to analyze the bends.':'Drop a .step or .stp file here';
+ $('browse').textContent=accepted?'Replace file':'Choose file';
+ $('removeFile').hidden=!accepted;
+ if(!upload)return;
+ $('mDecision').hidden=true;
+ $('mNext').hidden=false;
+ $('mNext').disabled=!accepted;
+}
+function showDecision(ready,failed){
+ const analysis=sheetMode==='analysis';
+ const errors=!$('errors').hidden;
+ const notice=$('mDecision');
+ if(analysis&&ready)$('mCaption').textContent=job.rows[0].ctx?'Select a bend to see it in the animation.':'Review the reason shown for each bend.';
+ $('mNext').disabled=false;
+ $('mNext').hidden=!ready||!!failed.length;
+ notice.className=failed.length||errors?'issue':'';
+ let outcome='',direction='';
+ if(reading){
+   outcome='Checking file…';
+ }else if(!ready){
+   outcome=errors?'The new file could not be analyzed.':'No part has been analyzed.';
+   direction=hasAcceptedPart()?'Select Continue in Analyze the bends to review the STEP file first.':
+     'Open the folded STEP in Analyze the bends to generate the shop pack.';
+ }else if(failed.length){
+   outcome=failed.join(', ')+' failed the modeled fit check.';
+   direction=analysis?'Return to Create the model to correct the flagged bends in Fusion. Export a new folded STEP and open it on the previous page to repeat the analysis.':
+     'Return to Analyze the bends to review the problems before preparing the shop instructions.';
+ }
+ notice.hidden=!outcome;
+ $('mOutcome').textContent=outcome;
+ $('mDirection').textContent=direction;
+}
+function renderSheet(){
+ const analysis=sheetMode==='analysis',pack=sheetMode==='pack',upload=sheetMode==='upload';
+ const live=analysis||pack;
+ // A failed replacement on the standalone sheet may leave its previous plan
+ // visible there, but that plan cannot count as an accepted file in Modeling.
+ const ready=live?hasAcceptedPart(true):sheetMode==='sheet'&&!!job;
+ const failed=ready?job.rows.filter(row=>row.why).map(row=>row.id):[];
+ $('sheetView').hidden=sheetMode==='hidden'||(live&&!ready);
+ $('workspace').hidden=!ready;
+ $('empty').hidden=!upload&&(sheetMode!=='sheet'||ready||reading);
+ $('examples').hidden=sheetMode!=='sheet'||ready||reading;
+ $('load').hidden=sheetMode!=='sheet'||!ready;
+ $('closePart').hidden=sheetMode!=='sheet'||!job;
+ if(upload||sheetMode==='sheet')renderDrop();
+ $('movie').hidden=!ready||pack||!job.rows[0].ctx;
+ $('setupPanel').hidden=$('shopLabels').hidden=$('print').hidden=analysis||upload;
+ $('fitLabel').hidden=pack;
+ $('analysisLabels').hidden=!analysis;
+ $('chart').hidden=live;
+ $('drawingLabel').textContent=analysis?'Bend locations':pack?'Calculated flat pattern':'Flat pattern';
+ const printLabel=pack?'Print shop pack':'Print sheet';
+ $('printLabel').textContent=printLabel;
+ $('print').setAttribute('aria-label',printLabel);
+ $('packAlert').hidden=!pack||!failed.length;
+ $('packAlert').textContent=pack&&failed.length?'Review only · Failed bends '+failed.join(', '):'';
+ if(live)showDecision(ready,failed);
+ if(!ready)return;
+ const {part,stock,rows}=job;
+ const size=part.kind==='box'?[part.outsideX,part.outsideY,part.height].map(n=>dim(n)).join(' × '):null;
+ const material=stock.grade+(live&&stock.assumed?' (assumed)':'');
+ const thickness=live?Number(part.t.toPrecision(10))+'″':dim(part.t);
+ $('info').textContent=[material,thickness+' thick',size,rows.length+(rows.length===1?' bend':' bends'),
+   pack?'K = '+fmt(job.k,3):null].filter(Boolean).join('  ·  ');
+ $('setup').innerHTML=analysis?'':startingSetup(job);
+ $('moves').innerHTML=bendRows(job,sheetMode);
+ // Reapply the current animation selection after replacing the bend rows.
+ $('phase').textContent='';
+ if(!pack)showFrame(elapsed);
+}
 function clearPart(){
- ++fileRequest;pause();
- job=camera=drag=null;elapsed=0;orbit=[.55,.47];
+ ++fileRequest;pause();reading=false;
+ acceptedPart=job=camera=drag=null;elapsed=0;orbit=[.55,.47];
  for(const id of ['title','info','errors','phase'])$(id).textContent='';
  for(const id of ['drawing','setup','moves'])$(id).innerHTML='';
- $('workspace').hidden=$('closePart').hidden=$('errors').hidden=$('load').hidden=true;
- $('empty').hidden=$('examples').hidden=false;
+ $('errors').hidden=true;
  $('pick').value='';
+ renderSheet();
 }
 function loadError(message){
+ reading=false;
+ $('pick').value='';
  $('errors').textContent=message;$('errors').hidden=false;
+ renderSheet();
 }
-function loadPart(raw,filename,example=false){
- ++fileRequest;
- let plan;
- try{
-   const part=readPart(raw),stock=loadStock(raw);
-   plan=planPart(part,stock,example&&raw!==crsText?.400:.410);
- }catch(err){
-   loadError(filename+' could not be loaded. '+(err instanceof TypeError?'Unsupported STEP topology.':err.message));
-   return;
- }
- clearPart();job=plan;
- const {part,stock,flat,rows}=plan;
- $('title').textContent=filename;
- const size=part.kind==='box'?[part.outsideX,part.outsideY,part.height].map(n=>dim(n)).join(' × '):null;
- $('info').textContent=[stock.grade,dim(part.t)+' thick',size,rows.length+(rows.length===1?' bend':' bends')].filter(Boolean).join('  ·  ');
+function fileError(filename,error){
+ loadError(filename+' could not be loaded. '+(error instanceof TypeError?'Unsupported STEP geometry.':error.message));
+}
+function installPlan(plan){
+ job=plan;
+ const {part,flat}=plan;
  $('info').title='STEP thickness '+Number(part.t.toPrecision(10))+'″';
  $('drawing').innerHTML=part.kind==='box'?boxPattern(flat):stripPattern(flat);
- $('setup').innerHTML=startingSetup(plan);
- $('moves').innerHTML=bendRows(plan);
  $('chart').open=false;chartRows(plan.loads.limits);
- $('empty').hidden=$('examples').hidden=true;
- $('load').hidden=$('workspace').hidden=$('closePart').hidden=false;
- $('movie').hidden=!rows[0].ctx;
  $('seek').setAttribute('aria-valuemax',String(duration()/1000));
- showFrame(0);
- globalThis.scrollTo?.(0,0);
+}
+function prepareAnalysis(){
+ if(!hasAcceptedPart())return false;
+ if(job)return true;
+ const {part,stock,filename,k}=acceptedPart;
+ try{
+   installPlan(planPart(part,stock,k));
+   return true;
+ }catch(error){
+   clearPart();
+   fileError(filename,error);
+   return false;
+ }
+}
+function loadPart(raw,filename,example=false,defer=sheetMode==='upload'){
+ ++fileRequest;
+ let candidate,plan;
+ try{
+   const part=readPart(raw),stock=loadStock(raw),k=example&&raw!==crsText?.400:.410;
+   candidate={part,stock,filename,k};
+   if(!defer||sheetMode==='sheet')plan=planPart(part,stock,k);
+ }catch(error){
+   fileError(filename,error);
+   return;
+ }
+ clearPart();
+ if(!example)acceptedPart=candidate;
+ $('title').textContent=filename;
+ if(plan)installPlan(plan);
+ renderSheet();
+ if(sheetMode==='sheet')globalThis.scrollTo?.(0,0);
 }
 async function openFile(file){
  if(!file)return;
+ const defer=sheetMode==='upload';
+ if(defer)clearPart();
  const request=++fileRequest;
+ pause();
  if(!/\.(step|stp)$/i.test(file.name))return loadError('Choose a .step or .stp file.');
  if(file.size>=12e6)return loadError('Choose a STEP file smaller than 12 MB.');
+ reading=true;
+ $('errors').hidden=true;
+ renderSheet();
  let text;
  try{text=await file.text()}catch{
    if(request===fileRequest)loadError('Could not read '+file.name+'.');
    return;
  }
- if(request===fileRequest)loadPart(text,file.name);
+ if(request===fileRequest)loadPart(text,file.name,false,defer);
 }
 $('browse').onclick=$('load').onclick=()=>{$('pick').click()};
 $('pick').onchange=e=>{const file=e.target.files[0];e.target.value='';openFile(file)};
-$('closePart').onclick=clearPart;
+$('removeFile').onclick=$('closePart').onclick=clearPart;
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('dragging')};
 $('drop').ondragleave=()=>$('drop').classList.remove('dragging');
-$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('dragging');openFile(e.dataTransfer.files[0])};
+$('drop').ondrop=e=>{
+ e.preventDefault();$('drop').classList.remove('dragging');
+ const files=e.dataTransfer.files;
+ if(files.length!==1){
+   if(sheetMode==='upload')clearPart();
+   return loadError('Drop one .step or .stp file at a time.');
+ }
+ return openFile(files[0]);
+};
 $('box').onclick=()=>loadPart(boxText,'BOX-01.step',true);
 $('sample').onclick=()=>loadPart(sampleText,'DEMO-01_A.step',true);
 $('crs').onclick=()=>loadPart(crsText,'BOX-01_CRS120.step',true);
@@ -1854,239 +2054,336 @@ clearPart();
   </svg>
  </div>
  <div class="mBody">
-  <p class="mCaption" id="mSummary"></p>
-  <div id="mSteps">
-   <div id="mLead"></div>
-   <div id="mFields">
-    <label>Material ID<input id="mMaterial" maxlength="100" placeholder="e.g. A1008 CRS or 6061-T6"></label>
-    <label>Nominal thickness (in)<input id="mNominal" type="number" min="0" step="any" placeholder="e.g. 0.125"></label>
+  <div id="mSteps"></div>
+  <div id="mLive" hidden>
+   <div id="mSheetSlot"></div>
+   <div id="mDecision" role="status" hidden>
+    <strong id="mOutcome"></strong>
+    <p id="mDirection"></p>
    </div>
-   <div id="mTail"></div>
   </div>
   <div class="mFoot"><button id="mPrev">← Previous</button><button id="mNext" class="main"></button></div>
  </div>
 </article>
 </main>
 <script>
-// Checklist stock details are for comparison only. The STEP plan stays independent.
 (()=>{
-const stages=['Part & stock','Fusion model','STEP export','Bend review','BendControl','Cut & inspect','Reference'];
-const titles=['Identify and measure the sheet','Model the folded part','Bring the folded part into Titan25T','Check the proposed bend sequence','Program and check each bend','Cut the blank and inspect the first part','Save material and tool details for reuse'];
+const stages=['Create the model','Analyze the bends','Generate bending instructions','Generate cutting instructions'];
 const captions=[
- 'For steps 1–4, take your drawing or sketch, a pencil and a micrometer or caliper to the sheet. Return to this page for step 5.',
- 'Open Autodesk Fusion with your sketch nearby. Use the measured thickness you marked on the sketch. If you reuse a rule or body, check off its steps after verifying the existing work.',
- 'Export one folded solid from Fusion. Titan25T uses this file to select tooling and plan the bends.',
- 'Click Bend sheet at the top to review the plan. Click Modeling to return to this checklist. Wait until stage 6 to set up the press.',
- 'Use the press touchscreen to program bends. Keep your sketch and tool ratings with you. Repeat steps 1–10 in bend order. Check off each step here once you have done it for every bend.',
- 'Start with the verified Fusion model. Cut one blank and check the finished part before making the rest.',
- 'Optional. Use steps 1–5 for a material or steps 6–9 for a tool. Keep reusable information in a shop spreadsheet or notebook. These instructions are separate from the checklist.'
+ '',
+ '',
+ 'The shop pack uses the folded STEP from the bend analysis.',
+ 'Create the flat pattern in Fusion Design, then use it in Manufacture to post CrossFire PRO G-code.'
 ];
+// A step has an instruction, a stable action ID and, where applicable, its old v11 checkbox ID.
+// Several actions may share a previous ID when one instruction was split into separate actions.
 const guide=[
   [
-    ["section", "In the shop · Paper and pencil", "Identify the material and take measurements"],
-    ["step", "Start with a drawing or sketch of the finished part. Write the part name, revision, units and tolerances on it. For a first design, a name like “Bracket Rev A” is enough to identify it."],
-    ["step", "Read the sheet label or supplier’s paperwork. Write down the grade or alloy, temper if specified, and listed thickness. Check them against the drawing. Ask the supplier about missing or conflicting details."],
-    ["step", "Measure the sheet in several places away from burrs. Write down each reading in inches. Circle the lowest and highest readings."],
-    ["step", "On the sketch, label each bend with its length, finished inside angle, flange dimensions and allowed inside radius. For nearby holes or cutouts, note the distance from the closest edge to the start of the bend curve."],
-    ["section", "Titan25T website", "Enter the two details from the stock label"],
-    ["step", "In *Material ID*, enter the grade or alloy and the temper if specified, for example 6061-T6."],
-    ["step", "In *Nominal thickness*, enter the supplier’s listed thickness in inches. Both entries stay visible for comparison as you work through the checklist."],
-    ["fields"],
-    ["section", "On your sketch", "Mark the values to use in Fusion"],
-    ["step", "Mark the measured thickness you will use in Fusion. For readings of 0.119, 0.120 and 0.121 in, mark 0.120 in. Resolve any variation outside the drawing’s tolerance before continuing."],
-    ["step", "Check the intended inside radius against the supplier’s minimum for this material, thickness and angle. If the drawing gives no radius, mark a documented starting value from similar work."],
-    ["step", "If you have a verified K-factor for this material and setup, write it and its source on the sketch. Otherwise flag it for review in Fusion. The K-factor affects the length of the flat blank."],
-    ["note", "Keep your sketch. Use the same revision for your files and programs. Titan25T selects the punch and die when you open the STEP file in stage 3."]
+    ["section", "Autodesk Fusion", "Create a sheet metal rule"],
+    ["step", "Choose *File > New*.", "design-new", "1-0"],
+    ["step", "Select *Part*.", "design-part", "1-0"],
+    ["step", "Set the type to *Sheet Metal*.", "design-type", "1-0"],
+    ["step", "Click *Create New*.", "design-create", "1-0"],
+    ["step", "In the Browser, check *Document Settings > Units* against your sketch.", "design-units", "1-0"],
+    ["step", "Save the design with the part name and revision.", "design-save", "1-0"],
+    ["step", "Open *Sheet Metal > Modify > Sheet Metal Rules Library*.", "rule-library", "1-1"],
+    ["step", "Open *Default rules*.", "rule-defaults", "1-2"],
+    ["step", "Choose *Copy* from the right-click menu of the rule closest to your material and units.", "rule-copy", "1-2"],
+    ["step", "Open *Shared rules*.", "rule-shared", "1-3"],
+    ["step", "Choose *Edit* from the copied rule’s right-click menu.", "rule-edit", "1-3"],
+    ["step", "In *Name*, give the rule a unique name, for example *Bracket Rev A*.", "rule-name", "1-4"],
+    ["step", "Skip the optional *Description* field.", "rule-description", "1-5"],
+    ["step", "Under *Info*, set *Units* to match your measurements.", "rule-units", "1-6"],
+    ["step", "Under *Info*, set *Material* to the grade or alloy on the stock label, including any temper (for example, *6061-T6*).", "rule-material", "1-7"],
+    ["step", "Under *Info*, enter the measured sheet thickness in *Thickness*.", "rule-thickness", "1-8"],
+    ["step", "Under *Info*, set *Minimum gap* to the clearance between adjoining edges shown on your drawing, such as the gap at a box corner. Keep the copied value if no gap is specified.", "rule-gap", "1-9"],
+    ["step", "Under *Info*, enter the design inside bend radius from your sketch in *Bend radius*.", "rule-radius", "1-10"],
+    ["step", "Under *Unfold Method*, set *Type* to *Linear*.", "rule-linear", "1-11"],
+    ["step", "Under *Unfold Method*, keep the copied *K-factor* as a starting estimate. You’ll verify it before creating the flat pattern.", "rule-k", "1-12"],
+    ["step", "Under *Bend Relief*, choose the *Shape* specified for the end of a bend. If none is specified, keep the default.", "rule-relief", "1-13"],
+    ["step", "Under *Bend Relief*, enter the specified *Width* or keep the default.", "rule-width", "1-14"],
+    ["step", "Under *Bend Relief*, enter the specified *Depth* or keep the default.", "rule-depth", "1-15"],
+    ["step", "Under *Bend Relief*, leave *Remnant* unchanged unless the drawing specifies otherwise.", "rule-remnant", "1-16"],
+    ["step", "Under *2-Bend Corner Relief*, set *Shape* to *Trim to Bend*.", "rule-trim", "1-17"],
+    ["step", "Leave the *3-Bend Corner Relief* settings unchanged unless the drawing specifies otherwise.", "rule-three", "1-18"],
+    ["step", "Click *Continue*.", "rule-continue", "1-19"],
+    ["step", "Click *Save*.", "rule-save", "1-19"],
+    ["step", "Close the library.", "rule-close", "1-19"],
+    ["step", "Expand the sheet metal component in the Browser.", "rule-component", "1-20"],
+    ["step", "Click *Switch rule* beside *Rule*. The button appears on hover.", "rule-switch", "1-20"],
+    ["step", "Choose *Select from library*.", "rule-source", "1-20"],
+    ["step", "Open *Shared rules*.", "rule-reopen", "1-20"],
+    ["step", "Select your new rule.", "rule-select", "1-20"],
+    ["step", "Click *OK* to apply it to the component.", "rule-apply", "1-20"],
+    ["section", "Autodesk Fusion", "Model the sheet metal part"],
+    ["step", "In the Browser, activate the component that uses your new sheet metal rule.", "base-component", "1-21"],
+    ["step", "Click *Create Sketch*.", "base-sketch", "1-22"],
+    ["step", "Select the *XY* plane.", "base-plane", "1-23"],
+    ["step", "Draw a closed outline of the base.", "base-outline", "1-24"],
+    ["step", "Use *Sketch Dimension* to size the outline to match your drawing.", "base-size", "1-25"],
+    ["step", "Click *Finish Sketch*.", "base-finish", "1-26"],
+    ["step", "Choose *Sheet Metal > Create > Flange*.", "base-flange", "1-27"],
+    ["step", "In the Flange dialog, select *Flange (Base/Edge/Contour)*.", "base-type", "1-28"],
+    ["step", "Click inside the closed outline of the base.", "base-profile", "1-29"],
+    ["step", "Set *Orientation* to *Side 1*.", "base-orientation", "1-30"],
+    ["step", "Set *Operation* to *New Body*.", "base-operation", "1-31"],
+    ["step", "Click *OK* to create the base.", "base-ok", "1-32"],
+    ["step", "In the Browser, confirm that the component’s *Bodies* folder contains one sheet metal body.", "base-body", "1-33"],
+    ["step", "Choose *Sheet Metal > Create > Flange* to start a wall.", "wall-flange", "1-34"],
+    ["step", "Under *Type*, select the first icon, the sheet with a bent edge.", "wall-type", "1-35"],
+    ["step", "Select the edge of the base where the wall begins. The dialog title changes to *Edge Flange*.", "wall-edge", "1-36"],
+    ["step", "In the *Edge 1* row, select *Full edge* for a full-length wall.", "wall-width", "1-37"],
+    ["step", "Confirm that *Edges/Profiles* shows *1 selected*.", "wall-count", "1-38"],
+    ["step", "Set *Extent type* to *Distance*.", "wall-extent", "1-39"],
+    ["step", "Enter the wall height from your drawing in *Height*.", "wall-height", "1-40"],
+    ["step", "Set *Angle* to match the wall in your drawing. A perpendicular wall uses 90°.", "wall-angle", "1-41"],
+    ["step", "Set *Height datum* to match the drawing. *Outer faces* measures the overall outside height.", "wall-datum", "1-42"],
+    ["step", "Set *Bend position* to match the drawing. *Inside* keeps the wall within the sketched base outline.", "wall-position", "1-43"],
+    ["step", "Use *Flip* if the preview shows the wall on the wrong side of the base.", "wall-flip", "1-44"],
+    ["step", "Set *Bend radius* to the design inside bend radius for this wall.", "wall-radius", "1-45"],
+    ["step", "Under *Bend override*, leave *Relief shape* at *Default* to use the rule’s bend relief.", "wall-relief", "1-46"],
+    ["step", "Under *2-Bend corner override*, if *Relief shape* shows *Default (Round)*, select *Trim to Bend*. *Default (Trim to Bend)* already matches the rule.", "wall-corner", "1-47"],
+    ["step", "Under *3-Bend corner override*, leave *Relief shape* at *Default*.", "wall-three", "1-48"],
+    ["step", "Compare the wall’s height, angle and direction in the preview with your sketch.", "wall-preview", "1-49"],
+    ["step", "Click *OK* to create the wall.", "wall-ok", "1-50"],
+    ["step", "Complete the new wall by adding in any missing features, including holes, slots, and other cutouts.", "model-openings", "1-52"],
+    ["step", "Repeat steps 14–31 for each remaining wall.", "wall-repeat", "1-51"],
+    ["section", "Autodesk Fusion", "Inspect the sheet metal model"],
+    ["step", "Open *Inspect > Measure*.", "inspect-open", "1-53"],
+    ["step", "Measure between the top and bottom faces of the base. The distance should match your measured sheet thickness.", "inspect-thickness", "1-54"],
+    ["step", "Check each outside dimension against the drawing using the corresponding outside faces.", "inspect-size", "1-55"],
+    ["step", "Select the inside curved face of each bend to check its *Radius* against your sketch.", "inspect-radius", "1-56"],
+    ["step", "Check each finished angle against the drawing by selecting the two flat faces on either side of the bend.", "inspect-angle", "1-57"],
+    ["step", "Compare the size and position of each opening with the drawing.", "inspect-openings"],
+    ["step", "Close the *Measure* dialog.", "inspect-close", "1-58"],
+    ["step", "Save the folded model.", "inspect-save", "1-59"]
   ],
   [
-    ["section", "Autodesk Fusion", "Open the design and check the rule"],
-    ["step", "Open your sheet metal design. For a new design, choose *File > New*, select *Part*, set the type to *Sheet Metal* and click *Create New*. In the left Browser panel, check *Document Settings > Units*. Save with the part name and revision."],
-    ["step", "In *Design*, choose *Sheet Metal > Modify > Sheet Metal Rules Library*. Select a rule for your material. Compare its details with the table below. If they match, close the library and go to step 5."],
-    ["table", [
-      ["Thickness", "Enter the measurement marked on your sketch. If a sheet labeled 0.125 in measures 0.120 in, use 0.120 in. Convert to the rule’s units if needed."],
-      ["Bend radius", "Use the intended inside radius. If the drawing gives a range, choose a value within it that meets the material minimum. Compare it with the controller prediction in stage 5."],
-      ["K-factor", "Use a verified value for this material, thickness and tooling. If you start with the rule’s estimate, mark it on the sketch and verify it before cutting."],
-      ["Minimum gap", "Start with one sheet thickness. Check that the gaps and corner reliefs fit your drawing."]
-    ]],
-    ["step", "To make a new rule, select *Default rules*, right-click a similar rule and choose *Copy*. Under *Shared rules*, right-click the copy and choose *Edit*."],
-    ["step", "Name the copy with the material, thickness and units. Enter the values above, check the bend and corner reliefs, then click *Continue* and *Save*. Close the library."],
-    ["step", "Expand the component in the Browser. If the *Rule* row already shows the right name, keep it. Otherwise hover over that row, click the *Switch rule* icon on the right, select the rule from the library and click *OK*."],
-    ["section", "Autodesk Fusion", "Build the base and walls"],
-    ["step", "For an existing body, edit its sketch and flanges as needed and go to step 9. For a new body, activate the component, click *Create Sketch* and select the XY plane. Draw and dimension a closed outline of the base. Click *Finish Sketch*."],
-    ["step", "Choose *Sheet Metal > Create > Flange*. Click inside the sketch outline. Choose *Side 1* for orientation and *New Body* for operation. Click *OK*. You should see a flat sheet at the rule thickness."],
-    ["step", "Choose *Flange* again and select a base edge. Set the height, angle, width and bend position. For a different inside radius, use *Override rules > Bend override*. Check the preview against the sketch and click *OK*. Repeat for each wall."],
-    ["step", "Open *Modify > Physical Material*. Drag the specified material onto the body and close the panel. Use *Inspect > Measure* to check thickness, outside dimensions, inside radii and finished angles against the sketch. Save the folded model."]
+    ["section", "Autodesk Fusion · Design", "Export the folded STEP file"],
+    ["step", "Open the folded model in Fusion.", "export-folded"],
+    ["step", "Choose *File > Export*.", "export-command"],
+    ["step", "Enter the part name and revision in *Name*.", "export-name"],
+    ["step", "Set *Type* to *STEP Files*.", "export-type"],
+    ["step", "Choose the destination folder.", "export-folder"],
+    ["step", "Click *Export*.", "export-save"]
   ],
+  [], // Printable shop pack for the same plan
   [
-    ["section", "Autodesk Fusion", "Check what you are exporting"],
-    ["step", "If a flat pattern is open, click *Finish Flat Pattern*. Expand *Bodies* in the Browser. The part to export must be one folded solid with flat faces, circular bends and uniform thickness."],
-    ["step", "Find your shape below. If it falls outside these limits, stop and have the complete part reviewed separately. Keep all holes and cutouts in the production model."],
-    ["table", [
-      ["Open box", "Four equal-height, full-length 90° walls with the same inside radius. Each wall ends where the adjacent bend starts. Corners are square and open. No holes or cutouts."],
-      ["Angle", "One full-width bend. The longer panel is the web. The shorter leg is B1. Only round through-holes entirely within the straight web are supported."],
-      ["Channel or Z", "Two parallel bends that span the full width. The center panel is the web. Only round through-holes entirely within the straight web are supported."]
-    ]],
-    ["step", "Choose *File > Export*. Name the file with the part and revision, choose *STEP Files* and select a folder you can find again. Click *Export* and wait for it to finish."],
-    ["section", "Finder or File Explorer", "Check the saved file"],
-    ["step", "Open the export folder. Select the .step or .stp file. Use *Get Info* on Mac or *Properties* on Windows to check that the revision and modification time are current and the file is under 12 MB."],
-    ["section", "Titan25T website", "Load the STEP and verify the result"],
-    ["step", "Click *Bend sheet* at the top. Click *Choose file* on the empty screen or *Open STEP* to replace a part. Select the file you just checked and click *Open*."],
-    ["step", "Look for your filename above the flat pattern. If you see an error, read the reason, correct the model or export in Fusion and repeat steps 3–5. A previous part may still be on screen."],
-    ["step", "Compare the material under the filename with your *Material ID*. Hover over that line and compare the exact STEP thickness with the measurement marked on your sketch. If the material is missing from the STEP, Titan25T assumes A1008 cold-rolled steel at 60 ksi. Stop if that assumption is wrong."],
-    ["step", "Compare the flat pattern and bend count with your sketch. For boxes, also check the outside dimensions under the filename. Check hole locations from the left edge and where the flat web meets the B1 curve. Click *Modeling* to resume the checklist."],
-    ["note", "The bend sheet is read-only. To correct a part, change it in Fusion, export it again and click *Open STEP*. Material ID and nominal thickness in Modeling do not change the plan."]
-  ],
-  [
-    ["section", "Titan25T · Bend sheet", "Read the plan from top to bottom"],
-    ["step", "Follow the bend rows from top to bottom, even if B3 comes before B1. Match each ID to the flat pattern. On boxes, B1 is front, B2 back, B3 left and B4 right."],
-    ["step", "Find *Starting setup*. Copy the first row’s settings onto your sketch using the labels below. If you see *Setup unavailable* or no replay, read the failure messages and stop until the cause is resolved."],
-    ["table", [
-      ["Punch, Die, H1 holders", "Copy the tool IDs, section lengths and quantities. Include holders when listed. V is the width of the opening at the top of the die."],
-      ["Fingers L / R", "Copy both finger positions. From the operator’s side, negative is left of bed center and positive is right."],
-      ["Projection E", "Both fingers use this distance from the front of the block to the lower stop."],
-      ["Gauge X / R", "X is the distance from the die centerline. R is the height relative to the die top. The planner uses the lower finger edge."]
-    ]],
-    ["step", "Read each amber *Before B…* strip. Write the changes next to that bend. Carry every other setting forward. For example, “P2 and D5 → 4″ + 2″ each” means one 4″ and one 2″ section of each tool."],
-    ["step", "Read the top views left to right, with the gauge at the top. Apply *Flip* first if shown, then the clockwise (*CW*) turn. *Straight* means no turn. Face A is the inside face of B1. Compare the orange flange in *Before* and *After*."],
-    ["step", "Click *Play*. Click a bend row to pause at its turn. Drag the timeline to inspect the approach, bend and removal. Drag the view to rotate it and double-click to reset it."],
-    ["step", "Check every *PASS* or *FAIL*. Red marks a collision at the displayed instant. A failure still applies after the red clears. Investigate any “Flange touches stops” message, even on a pass. Stop until all issues are resolved."],
-    ["section", "Tool specifications and sketch", "Check the proposed tools"],
-    ["step", "Match the listed IDs and lengths to tools you have. Check continuous holder support, clearance during overbend and access to the finger locks. Compare the punch nose radius with the material minimum. Verify the limits below for each setup."],
-    ["table", [
-      ["Die opening", "Use the manufacturer’s exact V. The shop minimum is 8 × measured thickness. The bend sheet rounds the displayed opening."],
-      ["Nearby features", "From the start of the bend curve to the nearest feature edge, allow at least 0.75 × V along the flat sheet."],
-      ["Flange length", "Compare each flange with the die maker’s minimum for the planned angle and opening."]
-    ]],
-    ["note", "*PASS* covers modeled fit only. Check actual clearances and loads separately. If you change the design, repeat the export and bend review."]
-  ],
-  [
-    ["section", "Press touchscreen · BendControl", "Enter one bend"],
-    ["step", "Open *Create Bend*. Select the punch and die for this row, including the changes you wrote on the sketch. Check the installed heights, holder and V opening against the tool specifications. Select the material that matches the sheet label."],
-    ["step", "Enter the values below in *Create Bend*. Use the full values from your sketch and measurements. Titan25T rounds the angle and length shown under each bend ID."],
-    ["table", [
-      ["Desired Bend Angle (Included)", "The final angle inside the two legs. For a square corner, enter 90°."],
-      ["Material Thickness", "The measured thickness you used in Fusion, in inches."],
-      ["Bend Width", "The length of sheet being bent along the punch for this operation. This can be shorter than the overall part."]
-    ]],
-    ["step", "Compare *Angle Compensation* with the correction established for this setup. Account for material springback only once. Review the starting clearance and *Additional Retract After Bend* for the shape at this point in the sequence."],
-    ["step", "For a powered gauge move, enable *Add Backgauge Move*. Verify that *Reference Edge Stop* and the X and R zero positions match the lower-edge setup in stage 4. Only then enter this row’s X and R. If the references differ, stop and resolve them."],
-    ["step", "On the right of *Create Bend*, read *Predicted Inside Bend Radius* and *Calculated Bend Tonnage*. Write both beside the bend ID on your sketch. If the radius differs from Fusion, resolve it before saving. Repeat stages 2–4 if the model changes."],
-    ["section", "Titan25T · Bend sheet", "Check the machine limits"],
-    ["step", "On the website, open *Bend sheet* and expand *Machine limits by stock thickness*. Check both the nominal thickness from *Modeling* and the measured thickness on your sketch. Highlighting uses only the STEP thickness. Hover over a row for exact thickness. If no row matches, obtain the manufacturer’s rating."],
-    ["table", [
-      ["Both below 0.375″", "Shop maximums are 25 short tons total and 12.5 per ram. Use the rated bend length for this setup, up to 33″."],
-      ["Either 0.375″ or more", "Shop maximums are 20 short tons total and 10 per ram. Use 80% of the rated length. The chart’s Shop length already includes this reduction. For 3/8″ and 1/2″ mild steel the caps are 12″ and 7.2″."],
-      ["Which limit applies?", "Use the lower of the shop and manufacturer limits. Never reduce the controller’s calculated load to make it fit."]
-    ]],
-    ["section", "Sketch and tool ratings", "Check the load for this bend"],
-    ["step", "Check the full calculated load and bend length against the applicable limits. For a centered, symmetric load, divide the total by two and check each ram. For an uneven or offset load, obtain a verified load distribution first."],
-    ["step", "Divide the load by the length being bent. For example, short tons divided by inches gives short tons per inch. Convert to the units on each tool rating. Check the punch, die and holder ratings, minimum supported lengths and mounting requirements."],
-    ["section", "Press touchscreen · BendControl", "Review and save"],
-    ["step", "Read all warnings and review the calculated positions in *Create Bend*. Stop for a missing rating, exceeded limit or unresolved warning. If the setup changes, repeat the affected checks before saving."],
-    ["step", "Click *Save*. Include the part, revision and bend ID in the name, for example *Bracket Rev A B2*. Repeat for each row in order. When finished, check that every row has a saved bend."],
-    ["note", "Use *Calculated Bend Tonnage* for each bend. Titan25T’s *Est. peak load* is the largest single 90° estimate, even if your bends have other angles. Do not add successive bend loads."]
-  ],
-  [
-    ["section", "Autodesk Fusion", "Make a drawing from the flat pattern"],
-    ["step", "Verify the radius and K-factor for this setup. If either changes, repeat stages 2–5. Activate the existing flat pattern or select the sheet metal component and choose *Sheet Metal > Create > Create Flat Pattern*. Click the broad base face to hold it stationary, then click *OK*."],
-    ["step", "Save the design. Right-click the component in the Browser and choose *Create Drawing*. Choose the flat pattern representation, click *OK* and place the flat view. Use *Base View* to add the folded part."],
-    ["step", "Choose *Tables > Bend Table*, select the flat view and click to place the table. Match bends by location because Fusion may number them differently. Dimension each bend centerline from the edge that contacts the gauge for that bend."],
-    ["section", "Titan25T · Bend sheet", "Compare the drawing and the plan"],
-    ["step", "Open *Bend sheet*. Compare the blank and gauge moves with the bend locations on the Fusion drawing. Resolve any differences. Click *Print sheet* and choose US Letter, landscape. Keep the printout with the drawing. The animation and limits chart stay on screen."],
-    ["note", "Use the verified Fusion flat pattern for cutting. Titan25T starts STEP imports at K = 0.410 and rounds most dimensions to 0.01″ and X/R to 0.005″. Use the drawing for tolerances."],
-    ["section", "Autodesk Fusion · Manufacture", "Prepare the plasma program"],
-    ["step", "Return to the part in Fusion. In *Manufacture*, choose *Setup > New Setup* for the flat pattern. Select the plasma machine, cutting operation and stock. Follow the table below to create the NC file."],
-    ["table", [
-      ["Origin", "From the front of the table, place the origin at the stock’s lower-left corner. Confirm X points right and Y points away from you."],
-      ["Cut contours", "Choose *Fabrication > Cutting > 2D Profile*. Select the plasma tool and profiles to cut. Simulate the toolpath and confirm it stays on the stock."],
-      ["NC file", "Choose *Post Process*, select the post processor for your machine and save the file with the part name and revision."]
-    ]],
-    ["section", "Plasma table", "Cut and check one blank"],
-    ["step", "Load the NC file for this revision. Verify that its origin and cutting area match the sheet on the table. Follow the table’s operating procedure to cut one blank. Deburr it and check the outline and feature locations against the flat drawing."],
-    ["section", "Press touchscreen · BendControl", "Assemble the program"],
-    ["step", "Choose *Run > New*. Click *Add Bend*, select the saved bend for the first row and click *Add Bend* again. Repeat in the printed order. Compare the tools, angles, gauge moves and loads with your sketch, then save the program with the part and revision."],
-    ["section", "Press and inspection area", "Form and measure the first part"],
-    ["step", "Follow the <a href=\"https://www.langmuirsystems.com/pages/titan25t-assembly\" target=\"_blank\" rel=\"noopener\">Langmuir Titan 25T guide</a> for safeguarding, energy isolation, tool installation and homing. Check the starting tools, finger spacing, projection, reference edge, X/R zeros and actual clearances against the reviewed plan."],
-    ["step", "Before each bend, read its printed row. Stop for any listed setup change. Follow the machine’s setup procedure and recheck the reference zeros after tooling changes. Verify which face is up and which edge contacts the stops before proceeding."],
-    ["step", "Measure the finished angles, flange heights, outside dimensions and critical features. Write actual values beside the drawing dimensions. Make the remaining parts only after you verify any corrections and the first part meets tolerance."]
-  ],
-  [
-    ["section", "Shop spreadsheet or notebook", "Identify a material"],
-    ["step", "Look for the same grade or alloy, temper and nominal thickness. If there is no match, start a new entry. Copy the material ID and nominal thickness from *Part & stock*. Record the lowest and highest measurements from your sketch separately. Include units."],
-    ["step", "Look up the producer’s minimum inside radius for this thickness and angle. Find the tensile strength in the mill report or supplier data. Write both values and their sources in the entry. Use psi for tensile strength."],
-    ["section", "Press touchscreen · BendControl", "Check the material settings"],
-    ["step", "Open *Punch / Die &amp; Materials*. Look for a verified match. Check its tensile strength, inside bend radius percentage and springback. If no match exists, get documented values for this material before creating an entry."],
-    ["table", [
-      ["Known radius", "Divide the verified inside radius by the die opening V, using the same units. Multiply by 100 to get the percentage Q. For 16%, use 16."],
-      ["Shop estimate", "If you need an estimate, use the shop formula P = Q × (60,000 ÷ Su), where Su is tensile strength in psi. P is an estimated controller percentage. Verify it against documented results for this material and die."],
-      ["Predicted radius", "For a shop estimate, multiply V × (P ÷ 100) × (Su ÷ 60,000). Compare with the prediction in *Create Bend*. Resolve differences before relying on the entry."],
-      ["Springback", "This is the angle the material recovers after the load is released. Record it in degrees, separately from any correction on an individual bend."]
-    ]],
-    ["step", "Keep a matching entry. Otherwise duplicate a similar material or create one, give it a distinct name and enter the verified values. Save it. Use *Create Bend* to compare the predicted radius with your source for the same setup."],
-    ["section", "Shop spreadsheet or notebook", "Connect the material to your tools"],
-    ["step", "Write the controller’s material name beside the grade. Add a row for each thickness, punch, die opening and holder combination. Record the K-factor and its source. Mark estimates so they can be verified before cutting."],
-    ["step", "For a new punch, die or holder, assign a short ID and write it beside the manufacturer’s part number. Attach the profile drawing and list the length and quantity of each section you own."],
-    ["step", "For a punch, record the angle, nose radius and shoulder-to-tip height. For each die opening, record V, minimum flange length by angle, holder ID and total installed height including the holder."],
-    ["step", "Copy the manufacturer’s load rating with its original units, minimum engagement and mounting restrictions. Mark unverified dimensions and confirm them on the actual tools before use."],
-    ["section", "Press touchscreen · BendControl", "Match the controller to the tool list"],
-    ["step", "Open *Punch / Die &amp; Materials*. Save the punch height and a die entry for each opening and installed height you use. Write the controller names beside the shop IDs in your tool list."],
-    ["note", "Changing the controller or a spreadsheet does not update Titan25T’s built-in tool list. Confirm that the site models the same tools before using the plan. Use the return button below to resume the checklist."]
+    ["section", "Autodesk Fusion · Design", "Create the flat pattern"],
+    ["step", "Open the Fusion design that matches the STEP file you analyzed.", "cam-design"],
+    ["step", "Check the design inside bend radius against the drawing.", "cut-radius"],
+    ["step", "Check the sheet metal rule’s *K-factor* against the verified value for this stock and tooling.", "cut-k"],
+    ["note", "If the Browser already lists a *Flat Pattern*, activate it and continue at step 7."],
+    ["step", "Choose *Sheet Metal > Create > Create Flat Pattern*.", "flat-start", "1-60"],
+    ["step", "For *Stationary Face*, click the large flat face of the base. Fusion holds this face in place as it unfolds the walls.", "flat-face", "1-61"],
+    ["step", "Click *OK* to display the flat pattern.", "flat-ok", "1-62"],
+    ["step", "Check for overlap between the unfolded walls and the base. No panels should overlap.", "flat-overlap"],
+    ["step", "Compare the blank dimensions in Fusion with the calculated flat pattern in the shop pack. Resolve any difference outside the drawing tolerance before posting.", "flat-compare"],
+    ["step", "Check every hole, slot and cutout against the drawing for both position and size.", "flat-features"],
+    ["step", "Check the bend reliefs and corner reliefs against the drawing at every bend end.", "flat-relief"],
+    ["step", "Click *Finish Flat Pattern* to return to the folded model.", "flat-exit", "1-65"],
+    ["step", "Save the design with its flat pattern.", "flat-save"],
+    ["note", "If you change the folded part, reopen the revised STEP in *Analyze the bends* before generating a new shop pack or cutting program."],
+    ["section", "Autodesk Fusion · Manufacture", "Set up the CrossFire PRO"],
+    ["step", "Switch to the *Manufacture* workspace.", "cam-workspace"],
+    ["step", "Expand *Models* in the Browser.", "cam-models"],
+    ["step", "Activate the component’s *Flat Pattern*. The canvas should show the complete blank with all openings.", "cam-flat"],
+    ["step", "Choose *Fabrication > Setup > New Setup*.", "cam-setup"],
+    ["step", "On the *Setup* tab, select your *CrossFire PRO* under *Machine* if you have a machine definition. Otherwise leave *Machine* blank.", "cam-machine"],
+    ["step", "Set *Operation Type* to *Cutting*.", "cam-type"],
+    ["step", "Under *Model*, select only the flat pattern body.", "cam-body"],
+    ["section", "Autodesk Fusion · Manufacture", "Orient the part on the table"],
+    ["step", "Under *Work Coordinate System (WCS)*, set *Orientation* to *Select Z axis/plane &amp; X axis*.", "cam-orientation"],
+    ["step", "For *Z Axis*, select the broad face of the blank that will face the torch.", "cam-z-face"],
+    ["step", "For *X Axis*, select a straight edge that will run parallel to the front of the table.", "cam-x-edge"],
+    ["step", "Use *Flip Z Axis* if +Z points down into the sheet.", "cam-flip-z"],
+    ["step", "Use *Flip X Axis* if +X points left when viewed from the front of the table.", "cam-flip-x"],
+    ["step", "Confirm that +Y points away from you.", "cam-axis-y"],
+    ["section", "Autodesk Fusion · Manufacture", "Enter the sheet size and set zero"],
+    ["step", "On the *Stock* tab, set *Mode* to *Fixed size box*.", "cam-box"],
+    ["step", "Clear *Ground stock at model origin* to make the position controls available.", "cam-ground"],
+    ["step", "In *Width (X)*, enter the sheet’s actual left-to-right dimension.", "cam-width"],
+    ["step", "In *Depth (Y)*, enter the sheet’s actual front-to-back dimension.", "cam-depth"],
+    ["step", "In *Height (Z)*, enter the measured sheet thickness.", "cam-thickness"],
+    ["step", "For *Model position X*, choose *Offset from left side (−X)*.", "cam-position-x"],
+    ["step", "Enter the distance from the sheet’s left edge to the blank. Allow room for the torch to enter the cut in scrap.", "cam-margin-x"],
+    ["step", "For *Model position Y*, choose *Offset from front side (−Y)*.", "cam-position-y"],
+    ["step", "Enter the distance from the sheet’s front edge to the blank. Allow room for the lead-in here too.", "cam-margin-y"],
+    ["step", "Confirm the top of the blank is flush with the top of the sheet.", "cam-flush"],
+    ["step", "On the *Setup* tab, set *Origin* to *Stock box point*.", "cam-origin"],
+    ["step", "Click the top corner of the stock nearest you on the left. In top view this is the lower-left corner of the sheet.", "cam-corner"],
+    ["step", "Click *OK* to save the setup.", "cam-accept"],
+    ["section", "Autodesk Fusion · Manufacture", "Choose the plasma tool and cutting speed"],
+    ["step", "Find the row in your plasma cutter’s cut chart for this material, thickness, amperage and consumables.", "cam-chart"],
+    ["step", "Choose *Fabrication > Cutting > 2D Profile*.", "cam-profile"],
+    ["step", "On the *Tool* tab, click *Select*.", "cam-library"],
+    ["step", "Choose the plasma tool that matches your torch and consumables.", "cam-plasma"],
+    ["step", "Check the tool’s kerf width against the cut chart or a verified cut with this setup.", "cam-kerf"],
+    ["step", "Click *Select* to use the tool.", "cam-tool"],
+    ["step", "Set *Cutting Mode* to *Through – auto*.", "cam-through"],
+    ["step", "Set *Quality Control* to *Machine uses feeds*.", "cam-quality"],
+    ["step", "In *Cutting Feedrate*, enter the cut chart speed in the units shown.", "cam-feed"],
+    ["section", "Autodesk Fusion · Manufacture", "Select the openings and outer perimeter"],
+    ["step", "On the *Geometry* tab, activate *Contour Selections*.", "cam-selection"],
+    ["step", "Select the top edge of each closed hole, slot and cutout once. Bend lines and centerlines are guides only.", "cam-openings"],
+    ["step", "Select the outside perimeter last, including every edge notch, bend relief and corner relief.", "cam-outside"],
+    ["step", "Viewed from above, flip any inside contour arrow that does not run counterclockwise.", "cam-ccw"],
+    ["step", "Set the outside contour arrow clockwise.", "cam-cw"],
+    ["step", "Keep the defaults on the *Heights* tab. The FireControl post sets the actual pierce and cut heights.", "cam-heights"],
+    ["step", "On *Passes*, set *Sideways Compensation* to *Left*.", "cam-left"],
+    ["step", "Set *Compensation Type* to *In computer* so Fusion offsets the path by half the kerf.", "cam-computer"],
+    ["step", "Enable *Preserve Order* to cut the openings before the outside perimeter.", "cam-order"],
+    ["step", "On *Linking*, clear *Keep Nozzle Down* for the powered Z-axis.", "cam-nozzle"],
+    ["step", "Adjust *Lead-In (Entry)* so each pierce starts in scrap with room for the approach.", "cam-lead-in"],
+    ["step", "If you use torch height control (THC), clear *Lead-Out (Exit)*.", "cam-lead-out"],
+    ["step", "Click *OK* to generate the toolpath.", "cam-paths"],
+    ["section", "Autodesk Fusion · Manufacture", "Simulate the cut"],
+    ["step", "Select the cutting setup in the Browser.", "cam-simulate-setup"],
+    ["step", "Choose *Fabrication > Actions > Simulate*.", "cam-simulate"],
+    ["step", "On the *Display* tab, enable *Stock*.", "cam-display"],
+    ["step", "Click *Play*.", "cam-play"],
+    ["step", "Check that each opening is cut once before the outside perimeter.", "cam-inner-first"],
+    ["step", "Confirm the torch stays on the scrap side of each contour.", "cam-scrap"],
+    ["step", "Check that all pierces and cuts fit on the sheet clear of clamps.", "cam-clearance"],
+    ["step", "Compare the simulated blank with the flat pattern for missing openings or unintended cuts.", "cam-compare"],
+    ["step", "Click *Exit Simulation*.", "cam-exit"],
+    ["step", "Resolve any warnings or missed cuts before posting.", "cam-resolve"],
+    ["step", "If the toolpath changed, repeat the simulation for the corrected setup.", "cam-resimulate"],
+    ["step", "Save the Fusion design with its verified cutting setup.", "cam-save"],
+    ["section", "Autodesk Fusion · Manufacture", "Open the NC program"],
+    ["step", "Select the simulated setup in the Browser.", "cam-post-setup"],
+    ["step", "Choose *Actions > Post Process* to open *NC Program*.", "cam-process"],
+    ["section", "Autodesk Fusion · Manufacture", "Add the FireControl post the first time"],
+    ["note", "If *FireControl Plasma* is already available under *Post*, skip to *Choose the FireControl post and output file*."],
+    ["step", "Download the Fusion 360 post for the CrossFire PRO from <a href=\"https://www.langmuirsystems.com/pages/downloads\" target=\"_blank\" rel=\"noopener\">Langmuir’s FireControl Post Processors</a>.", "cam-post-download"],
+    ["step", "In Fusion, open the *Post Library* beside *Post*.", "cam-post-library"],
+    ["step", "Select *Local*.", "cam-post-local"],
+    ["step", "Click *Import*.", "cam-post-import"],
+    ["step", "Open the downloaded *FireControl* .cps file.", "cam-post-open"],
+    ["section", "Autodesk Fusion · Manufacture", "Choose the FireControl post and output file"],
+    ["step", "On *Settings*, select Langmuir’s *FireControl Plasma* post for the CrossFire PRO under *Post*.", "cam-post"],
+    ["step", "In *File name*, enter the part name and revision, for example *Bracket_Rev_A*.", "cam-name"],
+    ["step", "Select *Downloads* on this computer with the folder button beside *Output folder*.", "cam-folder"],
+    ["step", "Leave *Post to Fusion Hub* unchecked for a local file.", "cam-local"],
+    ["step", "Check that *NC extension* is *nc*.", "cam-extension"],
+    ["step", "Set *Unit* to *Inches*.", "cam-units"],
+    ["section", "Autodesk Fusion · Manufacture", "Set the post properties and export G-code"],
+    ["step", "Under *Post Properties*, set *IHS* to match the table’s initial height sensing setup.", "cam-ihs"],
+    ["step", "Set *THC* to match the torch height control setup used for this program.", "cam-thc"],
+    ["step", "Set *IHS Springback (in)* to the verified compensation for sheet deflection during height sensing.", "cam-springback"],
+    ["step", "Enter the cut chart’s *Pierce Delay (sec)*.", "cam-delay"],
+    ["step", "Enter the cut chart’s *Pierce Height (in)*.", "cam-pierce"],
+    ["step", "Enter the cut chart’s *Cut Height (in)*.", "cam-cut"],
+    ["step", "Set *Retract Height (in)* to clear the work within the available Z travel.", "cam-retract"],
+    ["step", "On *Operations*, select only the plasma toolpaths you simulated.", "cam-operations"],
+    ["step", "Click *Post* to save the G-code in *Downloads*, for example *Bracket_Rev_A.nc*.", "cam-export"]
   ]
 ];
-const reference=guide.length-1;
-const counts=guide.slice(0,reference).map(blocks=>blocks.filter(([type])=>type==='step').length);
-const total=counts.reduce((a,b)=>a+b,0);
-const key='titan25t.modeling.v4';
-const blank=()=>({version:4,stage:0,resume:0,checked:{},material:'',nominal:''});
-let state=blank();
-const saved='This browser saves your progress and stock details for one checklist.';
+const actions=guide.map(blocks=>blocks.filter(([type])=>type==='step'));
+const total=actions.reduce((sum,stage)=>sum+stage.length,0);
+const version=14;
+const key='titan25t.modeling.v'+version;
+const blank=()=>({version,stage:0,checked:{}});
+let state=blank(),reviewing=false;
 const temporary='Storage unavailable. Progress lasts only until you reload.';
 function restore(data){
- if(!data || !Number.isInteger(data.stage) || !guide[data.stage])return;
- state.stage=data.stage;
- if(Number.isInteger(data.resume) && data.resume>=0 && data.resume<reference)state.resume=data.resume;
- if(typeof data.material==='string')state.material=data.material;
- if(typeof data.nominal==='string')state.nominal=data.nominal;
-
- // Retain only checks for the six workflow stages, including older step orderings.
- const previous=data.checked||{};
- counts.forEach((count,i)=>{
-  for(let j=0;j<count;j++){
-   const id=i+'-'+j;
-   if(previous[id]===true)state.checked[id]=true;
+ if(!data || !Number.isInteger(data.stage))return;
+ const savedVersion=data.version??1;
+ // Return readers of the retired Reference to their last working stage.
+ // Old finalization belongs with the design review. Its flat pattern checks moved to CAM.
+ const priorStages=savedVersion===13?[0,1,1,2,3]:[0,0,1,1,2,3];
+ const prior=data.stage===priorStages.length && Number.isInteger(data.resume)?data.resume:data.stage;
+ const current=savedVersion<14?priorStages[prior]:data.stage;
+ if(guide[current])state.stage=current;
+ const legacy=savedVersion<12;
+ const previous=legacy?legacyChecks(data):data.checked||{};
+ for(const stage of actions){
+  for(const [,,id,oldId] of stage){
+   const from=legacy?oldId:id;
+   if(from && previous[from]===true)state.checked[id]=true;
   }
- });
- if(!data.version || data.version===2){
-  for(let j=4;j<counts[0];j++)delete state.checked['0-'+j];
-  if(data.version===2){
-   state.checked['0-4']=!!(previous['0-1'] && state.material);
-   state.checked['0-5']=!!(previous['0-2'] && state.nominal);
-   state.checked['0-6']=!!(previous['0-2'] && data.thickness);
-   state.checked['0-7']=!!(previous['0-0'] && previous['0-7']);
-   state.checked['0-8']=!!(previous['0-6'] && previous['0-7']);
-  }
-  state.checked['2-4']=!!(previous['2-4'] && previous['2-5']);
-  state.checked['2-5']=!!previous['2-7'];
-  state.checked['2-7']=!!previous['2-6'];
-  state.checked['3-6']=!!(previous['3-1'] && previous['3-6']);
  }
+}
+// Normalize the position-based worksheets to their final (v11) layout before matching actions.
+function legacyChecks(data){
+ const previous=data.checked||{};
+ const checked={};
+ const version=data.version??1;
+ // Only Fusion model and flat pattern actions retain positional IDs.
+ if(version<7){
+  // Expand early rule checks into the version 7 order.
+  const ruleSteps=version===6 ? Array.from({length:21},(_,j)=>[j+1]) : version===5
+   ? [[1],[2],[3],[4,5,7,8],[9],[10],[11],[13],[14,15,16],[17,18],[20],[21]]
+   : [[1],[2],[3,4],[5],[21]];
+  ruleSteps.forEach((steps,index)=>{
+   if(previous['1-'+index]===true)for(const step of steps)checked['1-'+(step-1)]=true;
+  });
+  // The four former modeling checks covered the sketch, base, walls and inspection.
+  const buildRanges=[[1,6],[7,13],[14,29],[30,39]];
+  buildRanges.forEach(([first,last],index)=>{
+   if(previous['1-'+(ruleSteps.length+index)]!==true)return;
+   for(let step=first;step<=last;step++)checked['1-'+(21+step-1)]=true;
+  });
+ }else{
+  const savedCount=({7:60,8:60,9:62,10:59}[version]??67);
+  for(let j=0;j<savedCount;j++){
+   if(previous['1-'+j]===true)checked['1-'+j]=true;
+  }
+ }
+ if(version<8){
+  // Old step 19 covered both Remnant and 3-Bend Corner Relief.
+  // Neither the previous shape nor its size confirms Trim to Bend.
+  delete checked['1-16'];
+  delete checked['1-17'];
+  if(checked['1-18'])checked['1-16']=true;
+ }
+ if(version<9){
+  // Reorder the old wall checks to match Edge Flange. Drop the obsolete
+  // radius toggles and leave the new selection and relief checks open.
+  const buildId=step=>'1-'+(21+step-1);
+  const oldChecks={...checked};
+  const wallSteps=[19,22,20,21,17,23,24,null,null,25]; // Former steps 17–26
+  for(let step=17;step<=41;step++)delete checked[buildId(step)];
+  for(let step=17;step<=39;step++){
+   const target=step<27?wallSteps[step-17]:step+2;
+   if(target && oldChecks[buildId(step)])checked[buildId(target)]=true;
+  }
+ }
+ if(version<10){
+  // Drop the three Physical Material checks between modeling and inspection.
+  for(let j=52;j<62;j++){
+   if(checked['1-'+(j+3)])checked['1-'+j]=true;
+   else delete checked['1-'+j];
+  }
+ }
+ if(version<11){
+  // Move the seven inspection checks past the new openings check.
+  for(let j=58;j>=52;j--){
+   if(checked['1-'+j])checked['1-'+(j+1)]=true;
+   delete checked['1-'+j];
+  }
+ }
+ return checked;
 }
 try{
  // Leave older worksheets intact. A saved reset takes precedence over them.
- restore(JSON.parse(localStorage.getItem(key)??localStorage.getItem('titan25t.modeling.v1')));
- $('mStatus').textContent=saved;
+ for(let v=version;v>=1;v--){
+  const data=localStorage.getItem('titan25t.modeling.v'+v);
+  if(data!==null){restore(JSON.parse(data));break}
+ }
+ $('mStatus').textContent='';
 }catch{$('mStatus').textContent=temporary}
 function save(){
- try{localStorage.setItem(key,JSON.stringify(state));$('mStatus').textContent=saved}
+ try{localStorage.setItem(key,JSON.stringify(state));$('mStatus').textContent=''}
  catch{$('mStatus').textContent=temporary}
 }
 function progress(){
  let done=0;
  stages.forEach((_,i)=>{
   const b=$('mNav').children[i];
-  if(i!==reference){
-   const count=counts[i];
-   const n=Array.from({length:count},(_,j)=>state.checked[i+'-'+j]).filter(Boolean).length;
+  if(actions[i].length){
+   const count=actions[i].length;
+   const n=actions[i].filter(([,,id])=>state.checked[id]).length;
    done+=n;
    b.classList.toggle('done',n===count);
    b.querySelector('i').textContent=n===count?'✓':i+1;
@@ -2097,48 +2394,50 @@ function progress(){
  $('mCount').textContent=done+' of '+total+' steps';
  $('mProgress').max=total;$('mProgress').value=done;
 }
-$('mMaterial').oninput=()=>{state.material=$('mMaterial').value;save()};
-$('mNominal').oninput=()=>{state.nominal=$('mNominal').value;save()};
 const bold=s=>s.replace(/\*([^*]+)\*/g,'<strong>$1</strong>');
 function render(){
  const i=state.stage;
- $('mHeading').textContent=titles[i];
- $('mStage').textContent=i===reference?'REFERENCE':'STAGE 0'+(i+1)+' / 06';
+ $('mHeading').textContent=stages[i];
+ $('mStage').textContent='STAGE 0'+(i+1)+' / 0'+stages.length+(i===1?' · PAGE '+(reviewing?2:1)+' OF 2':'');
  $('mCaption').textContent=captions[i];
- $('mFields').hidden=i!==0;
- $('mMaterial').value=state.material;
- $('mNominal').value=state.nominal;
- const stock=[state.material.trim()&&'Material ID · '+state.material.trim(),state.nominal&&'Nominal thickness · '+state.nominal+'″'].filter(Boolean);
- $('mSummary').hidden=i===0||!stock.length;
- $('mSummary').textContent=stock.join('   /   ');
- let j=0;
- // Only authored guide text reaches innerHTML. User fields are assigned through value.
- const renderBlocks=blocks=>blocks.map(([kind,text,title])=>{
-  if(kind==='section')return '<h2><small>'+text+'</small>'+title+'</h2>';
-  if(kind==='table')return '<dl>'+text.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+bold(v)+'</dd></div>').join('')+'</dl>';
+ let sectionStep=0;
+ $('mSteps').innerHTML=reviewing?'':guide[i].map(([kind,text,detail])=>{
+  if(kind==='section'){
+   sectionStep=0;
+   return '<h2><small>'+text+'</small>'+detail+'</h2>';
+  }
   if(kind==='note')return '<p class="mNotice">'+bold(text)+'</p>';
-  const id=i+'-'+j++;
-  const line='<span class="mNum">'+String(j).padStart(2,'0')+'</span><span>'+bold(text)+'</span>';
-  if(i===reference)return '<div class="mReference">'+line+'</div>';
+  const id=detail;
+  const line='<span class="mNum">'+String(++sectionStep).padStart(2,'0')+'</span><span>'+bold(text)+'</span>';
   return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'>'+line+'</label>';
  }).join('');
- // Keep the live controls in place between the instructions they belong to.
- const split=guide[i].findIndex(([kind])=>kind==='fields');
- $('mLead').innerHTML=renderBlocks(split<0?guide[i]:guide[i].slice(0,split));
- $('mTail').innerHTML=split<0?'':renderBlocks(guide[i].slice(split+1));
- $('mPrev').hidden=i===0||i===reference;
- $('mNext').textContent=i===5?'Open bend sheet →':i===reference?'Return to '+stages[state.resume]:'Next: '+stages[i+1]+' →';
+ $('mPrev').hidden=i===0;
+ $('mPrev').textContent=reviewing?'← STEP file':i===1?'← Create the model':i===2?'← Analyze the bends':'← Previous';
+ $('mNext').hidden=i>1;
+ $('mNext').disabled=false;
+ $('mNext').textContent=i===1&&!reviewing?'Continue →':i+1<stages.length?'Next · '+stages[i+1]+' →':'';
  progress();
 }
-function go(i){
- if(i===reference&&state.stage!==reference)state.resume=state.stage;
- guideScroll=0;state.stage=i;save();render();
+function displayStage(){
+ if(location.hash!=='#modeling')return showSheet('sheet');
+ if(reviewing&&!hasAcceptedPart(true)){
+  reviewing=false;guideScroll=0;render();
+ }
+ const i=state.stage;
+ $('mLive').hidden=i!==1&&i!==2;
+ $('mSteps').hidden=reviewing||i===2;
+ showSheet(reviewing?'analysis':i===1?'upload':i===2?'pack':'hidden');
+}
+function go(i,results=false){
+ if(!guide[i])return;
+ reviewing=i===1&&results&&hasAcceptedPart(true);
+ guideScroll=0;state.stage=i;save();render();displayStage();
  $('mHeading').focus({preventScroll:true});window.scrollTo(0,0);
  $('mNav').children[i].scrollIntoView({block:'nearest',inline:'nearest'});
 }
 stages.forEach((title,i)=>{
  const b=document.createElement('button');
- b.innerHTML=i===reference?'<i>R</i>'+title:'<i></i>'+title+'<small></small>';
+ b.innerHTML='<i>'+(i+1)+'</i>'+title+(actions[i].length?'<small></small>':'');
  b.onclick=()=>go(i);
  $('mNav').append(b);
 });
@@ -2146,10 +2445,16 @@ $('mSteps').onchange=e=>{
  const id=e.target.dataset.id;if(!id)return;
  state.checked[id]=e.target.checked;save();progress();
 };
-$('mPrev').onclick=()=>go(state.stage-1);
-$('mNext').onclick=()=>{if(state.stage===5)$('sheetLink').click();else go(state.stage===reference?state.resume:state.stage+1)};
+$('mPrev').onclick=()=>go(reviewing?1:state.stage-1,state.stage===2);
+$('mNext').onclick=()=>{
+ if(state.stage===1&&!reviewing){
+  if(hasAcceptedPart()&&prepareAnalysis())go(1,true);
+  return;
+ }
+ go(state.stage+1);
+};
 $('mNew').onclick=()=>{
- if(!confirm('Clear all checkmarks, the material ID and the nominal thickness? The open bend sheet will stay unchanged.'))return;
+ if(!confirm('Clear all checkmarks? The open bend sheet will stay unchanged.'))return;
  state=blank();go(0);
 };
 // Keep the reader’s place when checking the plan against a long stage.
@@ -2159,13 +2464,12 @@ function route(){
  const modeling=location.hash==='#modeling';
  if(modeling)pause();
  $('modeling').hidden=!modeling;
- $('sheetView').hidden=$('sheetActions').hidden=modeling;
+ displayStage();
  for(const id of ['modelLink','sheetLink']){
   if((id==='modelLink')===modeling)$(id).setAttribute('aria-current','page');
   else $(id).removeAttribute('aria-current');
  }
  document.title='Titan 25T · '+(modeling?'Modeling':'Bend sheet');
- if(!modeling&&job)showFrame(elapsed);
  window.scrollTo(0,modeling?guideScroll:0);
 }
 render();window.addEventListener('hashchange',route);route();

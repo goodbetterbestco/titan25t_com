@@ -98,7 +98,8 @@ test('Startup, failed imports and closing leave the planner empty, with one expa
   assert(get('workspace').hidden&&!get('empty').hidden);
   assert.equal(get('title').textContent,'');
   assert.equal(api.job,null);
-  assert.deepEqual(src.match(/<details[^>]*>/g),['<details id="chart">']);
+  const bendSheet=src.split('<main id="modeling"')[0];
+  assert.deepEqual(bendSheet.match(/<details[^>]*>/g),['<details id="chart">']);
   await api.openFile({name:'bad.step',text:async()=>''});
   assert(!get('errors').hidden&&get('workspace').hidden);
   get('box').click();

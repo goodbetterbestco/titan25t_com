@@ -19,18 +19,32 @@ for model assumptions, limitations and the document index.
 ## Modeling
 
 Open **Modeling** or follow `#modeling` for the interactive Fusion workflow.
-The six stages track 53 checks. Reference contains nine numbered instructions
-you can consult without changing your progress. Your browser saves one
-checklist per site. **Reset checklist** clears the checks, material ID and
-nominal thickness. It leaves any loaded STEP open. Switching tabs pauses
-playback and keeps your place in Modeling. Reloading clears the STEP file.
+Each checkbox covers one action. Numbering restarts at 1 in every section.
 
-Copy the material ID and nominal thickness from the stock label for comparison.
-Use the measured thickness from your sketch in Fusion. The planner uses
-the STEP file independently of these checklist entries.
+1. **Create the model** — Set the material and measured thickness under
+   **Info** in the Fusion sheet metal rule. Include all holes, slots and
+   cutouts in the design. Use **Unfold** and **Refold** for cuts across bends.
+2. **Analyze the bends** — On page 1, export the folded model from Fusion
+   and open the STEP below the checklist. **Continue** becomes available
+   when the file passes the import checks. On page 2, review the material,
+   bend locations, animation, estimated loads and modeled fit. If a bend
+   fails, correct the model in Fusion and return to **STEP file** to
+   replace the file and repeat the analysis.
+3. **Generate bending instructions** — Print the shop pack for the same
+   STEP. It includes the calculated layout, starting setup, setup changes,
+   orientation and before/after views. Failed plans are marked for review.
+4. **Generate cutting instructions** — Create the flat pattern in Fusion
+   Design after checking the radius and K-factor. In Manufacture, simulate
+   the plasma toolpaths and post the CrossFire PRO G-code to Downloads.
 
-Maintain the instructions in the Modeling tab. The previous PDF in
-`archive/` is historical.
+Modeling shares the current STEP with **Bend sheet**. The export checkmarks
+track progress and are optional. Replacing a file on the upload page clears
+the previous analysis. Example parts stay in **Bend sheet**.
+
+Your browser saves one checklist per site. **Reset checklist** clears the
+checkmarks and returns to the first stage. The loaded STEP stays open.
+Switching tabs pauses playback and keeps your place in Modeling. Reloading
+clears the STEP file.
 
 ## Development
 

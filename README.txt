@@ -187,7 +187,7 @@ documents/Titan_Tooling_Inventory.md
 CURRENT TONNAGE REVIEW    /    11 DEC 2026
 
 documents/Titan25T_Tonnage_Review.pdf
-  Shop limits for Modeling, stage 5 (BendControl).
+  Shop limits for Modeling, stage 2 (Analyze the bends).
   At 0.375 in or thicker in either nominal or reviewed stock, limit
   every material to 20 tons total and 10 tons per ram. Apply the 20%
   reduction once to the applicable bend length. The 3/8 and 1/2 in
@@ -219,8 +219,8 @@ ORIGINAL DOCUMENT INDEX    /    ORIGINAL PACKAGE PATHS
 CURRENT DOCUMENTS
 
 Titan25T_Part_Review.html
-  Open Modeling for the Fusion and Titan25T checklist and reference.
-  Reset checklist clears progress, material ID and nominal thickness.
+  Open Modeling for Fusion, bend analysis, the shop pack and plasma CAM.
+  Reset checklist clears progress and returns to Create the model.
 
 Titan_Tooling_Measurement_Worksheets.pdf
   Six-page fillable dimension worksheets, with two profiles per page.

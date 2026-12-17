@@ -5,7 +5,7 @@ const path = require('node:path');
 // Run the real offline sheet. Only the DOM and display clock are simulated.
 const src = fs.readFileSync(path.join(__dirname, '..', 'Titan25T_Part_Review.html'), 'utf8');
 const [markup, script] = src.split('<script>');
-const page = script.split('</script>')[0];
+const [page, modeling] = script.split('</script>');
 const elements = new Map();
 function get(id) {
   assert.ok(elements.has(id), 'Missing element ' + id);
@@ -13,7 +13,8 @@ function get(id) {
 }
 function element(id) {
   return {
-    id, style: {}, attrs: {}, rows: [],
+    id, style: {}, attrs: {}, rows: [], classList:{add() {}, remove() {}},
+    append(child) { child.parentNode = this; },
     setAttribute(key, value) { this.attrs[key] = String(value); },
     click() { this.onclick(); },
     set innerHTML(value) {
@@ -29,8 +30,9 @@ function element(id) {
     },
   };
 }
-for (const [, id] of markup.matchAll(/ id="(\w+)"/g)) elements.set(id, element(id));
+for (const [, id] of (markup + modeling).matchAll(/ id="(\w+)"/g)) elements.set(id, element(id));
 const document = { getElementById: get, addEventListener(name, fn) { this[name] = fn; } };
+const window = {print() {}};
 const pending = new Map();
 let serial = 0;
 function nextFrame(fn) { pending.set(++serial, fn); return serial; }
@@ -40,11 +42,11 @@ function tick(now) {
   pending.delete(id);
   fn(now);
 }
-const api = new Function('document', 'requestAnimationFrame', 'cancelAnimationFrame', page + `
+const api = new Function('document', 'window', 'requestAnimationFrame', 'cancelAnimationFrame', page + `
   return {Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry,
           machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory,
-          loadPart, openFile, loadStock, planPart, bendRows, setupChanges, frameAt,
-          poseFor, bendMs, showFrame, dim, gaugeDim, facesFor, projectAt,
+          loadPart, openFile, loadStock, hasAcceptedPart, prepareAnalysis, planPart, bendRows, setupChanges, frameAt,
+          poseFor, bendMs, showFrame, showSheet, dim, gaugeDim, facesFor, projectAt,
           get job(){return job}, get elapsed(){return elapsed}};
-`)(document, nextFrame, id => pending.delete(id));
-module.exports = { src, api, get, document, pending, tick };
+`)(document, window, nextFrame, id => pending.delete(id));
+module.exports = { src, api, get, document, window, pending, tick };
