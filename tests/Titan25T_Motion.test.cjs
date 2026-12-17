@@ -110,6 +110,40 @@ test('Transfer ends coincide with the previous exit and following entry in all 7
    }
  }
 });
+test('Web and flange holes stay on the same panels across either bend order, turn and flip',()=>{
+ const part=api.readPart(api.sampleText);
+ part.holes=[{x:2,y:.42,r:.1,bendId:'B2'},{x:1,y:.25,r:.15,bendId:'B1'},{x:3,y:1.25,r:.2}];
+ const setup=part.bends.map(()=>({punch:'P2',die:'D1A',position:'center'}));
+ // Distinct radii identify each hole even if projected depth changes their draw order.
+ function marks(c,g,project,press){
+   const holes=api.facesFor(c,g,project,press).filter(a=>a.fill==='#ffffff').map(({points})=>{
+     const a=points[0],b=points[points.length/2];
+     return {r:Math.hypot(...a.map((v,i)=>v-b[i]))/2,center:a.map((v,i)=>(v+b[i])/2)};
+   }).sort((a,b)=>a.r-b.r);
+   assert.equal(holes.length,3,'no extra marks on the bend segments');
+   compare(holes.map(h=>h.r),part.holes.map(h=>h.r));
+   return holes.flatMap(h=>h.center);
+ }
+ for(const dir of ['Up','Down']){
+   part.bends[1].dir=dir;
+   const flat=api.develop(part,.41);
+   for(const {moves:[first,next]} of M.analyze(part,flat,setup,{},4).results){
+     const c=M.context(part,flat,setup,{},first.index,first.priorMask);
+     const d=M.context(part,flat,setup,{},next.index,next.priorMask);
+     // Before the first turn, both flange tangents lie one bend allowance beyond the web.
+     const start=M.transfer(c,first,null,0),[b1,b2]=flat.bends,half=part.web/2;
+     compare(marks(c,start,api.projectAt(0,Math.PI/2),false),[
+       -2,c.park-half-b2.ba-.42,part.t,-3,c.park+half+b1.ba+.25,part.t,-1,c.park+half-1.25,part.t
+     ]);
+     for(const tilt of [.47,-.47]){
+       const project=api.projectAt(.55,tilt);
+       const outgoing=marks(c,M.pose(c,4,1),project,true);
+       compare(marks(d,M.transfer(d,next,first,0),project,true),outgoing);
+       compare(marks(d,M.transfer(d,next,first,1),project,true),marks(d,M.pose(d,0,0),project,false));
+     }
+   }
+ }
+});
 test('Formed box has specified dimensions. Altered angular resolution preserves contact',()=>{
  const m=row.moves[3],c=M.context(p,f,tools,{},m.index,m.priorMask);
  const [a,b,d,e,z,w]=ranges(M.pose(c,4,.5));

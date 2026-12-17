@@ -15,6 +15,11 @@ the same material before exporting.
 The importer ignores appearance names and withholds load estimates for
 unsupported material labels.
 
+Angles, channels and Z sections support round through-holes on the base
+and flanges. Each hole must be perpendicular to its panel and clear of
+the bends and edges. The drawings and animation show the holes. The
+interference check treats them as filled and does not predict distortion.
+
 For mild steel, the planner checks the die and bend length against
 [Langmuir's tooling guide, page 2](https://forum.langmuirsystems.com/uploads/short-url/r2NRguJYinDGEbQoZOEd25KrGQC.pdf#page=2).
 The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
@@ -60,7 +65,7 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
    in the sheet metal rule. Include all holes, slots and
    cutouts in the design. Use **Unfold** and **Refold** for cuts across bends.
 2. **Analyze the bends** — On page 1, export the folded model from Fusion
-   and open the STEP below the checklist. **Continue** becomes available
+   and open the STEP below the checklist. **Analyze Bends** becomes available
    when the file passes the import checks. On page 2, review the material,
    bend locations, animation, estimated loads and modeled fit. If an action
    fails, correct the model in Fusion and return to **STEP file** to

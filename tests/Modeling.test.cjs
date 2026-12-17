@@ -26,7 +26,7 @@ function worksheet(storage = new Map(), confirm = () => true) {
   get.navigate=hash=>{location.hash=hash;events.hashchange()};
   const localStorage = {getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v)};
   const script = src.split('<script>')[2].split('</script>')[0];
-  // File validation and the real Continue state are exercised in Modeling_Live.
+  // File validation and the real button states are exercised in Modeling_Live.
   // Here a successful import lets us test the guide's own routing and progress.
   let accepted=false,analyzed=false,passing=false;
   get.analysisCalls=0;
@@ -243,14 +243,14 @@ test('The folded STEP export is a numbered checklist above the drop zone',()=>{
   assert.equal(get('mSteps').hidden,false);
 });
 
-test('Continue needs an accepted part even when all export steps have been checked',()=>{
+test('Analyze Bends needs an accepted part even when all export steps have been checked',()=>{
   const store=new Map();
   const get=worksheet(store);
   get('mNext').onclick();
   const exportIds=ids(get);
   for(const id of exportIds)check(get,id);
   assert.equal(get('sheetView').mode,'upload');
-  assert.equal(get('mNext').textContent,'Continue →');
+  assert.equal(get('mNext').textContent,'Analyze Bends →');
   assert.equal(get('mNext').hidden,false);
   assert.equal(get('mNext').disabled,true);
   get('mNext').onclick();
@@ -317,7 +317,7 @@ test('Changing or closing the part in Bend sheet locks both Generate stages on r
   }
 });
 
-test('Continue shows results within Analyze the bends and Back retraces the same pages',()=>{
+test('Analyze Bends opens results and Back restores the upload button',()=>{
   const store=new Map();
   const get=worksheet(store);
   check(get,'design-new');
@@ -350,6 +350,7 @@ test('Continue shows results within Analyze the bends and Back retraces the same
   assert.equal(get('sheetView').mode,'upload');
   assert.equal(get('mStage').textContent,stageLabel(1));
   assert.equal(get('mSteps').hidden,false);
+  assert.equal(get('mNext').textContent,'Analyze Bends →');
   assert.equal(get('mNext').disabled,false);
   get('mPrev').onclick();
   assert.equal(get('sheetView').mode,'hidden');

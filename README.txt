@@ -28,13 +28,16 @@ Titan25T_Part_Review.html
   The flat dimensions give the bounds of the cross-shaped outline.
 
   Angles, channels and Z sections can have one or two parallel full
-  bends and round web holes. For an angle the longer panel is the web.
+  bends and round through-holes in the web or flanges. Each hole must
+  be perpendicular to its panel and lie entirely within the straight
+  section. For an angle the longer panel is the web.
   B1 is the original shorter flange. Its inside face defines Side 1.
   Side 2 is the opposite surface. On the diagram A is the base.
   Flanges B through E correspond to B1 through B4 in the original
   geometry, regardless of the order selected by the planner.
   Straight lengths exclude arcs. Angles are finished included angles.
-  Hole X starts at the left edge and Y at the B1 web tangent.
+  Hole X starts at the left edge. Web hole Y starts at the B1 web
+  tangent. Flange hole Y runs from its bend tangent toward the free edge.
 
   The sheet is read-only. Revise the STEP model and reopen it to
   change the job. Check the file name, material and dimensions above
@@ -184,7 +187,8 @@ MODEL BASIS AND LIMITS
 
   Tool angles and heights follow the project catalog. Body widths, necks,
   tip shapes and V shoulders are approximations. The replay shows
-  web holes but the clearance model treats them as filled. Without an
+  web and flange holes but the clearance model treats them as filled.
+  It does not predict hole distortion. Without an
   installed D1 height, the bare body gives only an optimistic opening.
   D5 has conflicting catalog values. The sheet uses 1.024 in. Only a
   single centered station is modeled. There is no forming force solver,

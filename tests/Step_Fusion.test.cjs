@@ -6,6 +6,8 @@ const {api, get} = require('./bend-sheet.cjs');
 
 const filename = 'enclosure_bracket_r2.step';
 const bracket = fs.readFileSync(path.join(__dirname, 'fixtures', filename), 'utf8');
+const drilledName = 'enclosure_bracket_5.step';
+const drilled = fs.readFileSync(path.join(__dirname, 'fixtures', drilledName), 'utf8');
 const steel='Steel, AISI 1018, Cold Drawn';
 // Preserve the supplied file. Only this in-memory variant has steel metadata.
 const steelBracket=bracket.replaceAll('Plastic, Opaque White',steel)
@@ -31,6 +33,83 @@ test('Fusion R2 joins five faces per end into a uniform channel with unequal fla
     (_,faces)=>"CLOSED_SHELL('',("+faces.split(',').reverse().join(',')+")");
   assert.notEqual(reversed,bracket);
   assert.deepEqual(api.readPart(reversed),part);
+});
+
+test('Fusion preserves both four-hole flange patterns and unfolds each from its own tangent',()=>{
+  const part=api.readPart(drilled);
+  close(part.t,.25);close(part.width,5);close(part.web,3.5);
+  assert.equal(part.holes.length,8);
+  const expected=[
+    ['B1',[.75,4.25],[.3313899464,1.9061930960063],8.4/25.4],
+    ['B2',[1,4],[.5,3.5],.5]
+  ];
+  for(const [id,xs,ys,diameter] of expected){
+    const holes=part.holes.filter(h=>h.bendId===id);
+    assert.equal(holes.length,4);
+    for(const x of xs)for(const y of ys){
+      const hole=holes.find(h=>Math.abs(h.x-x)<1e-8&&Math.abs(h.y-y)<1e-8);
+      assert.ok(hole,id+' hole at '+x+', '+y);
+      close(hole.r*2,diameter);
+    }
+  }
+  for(const k of [.35,.41]){
+    const flat=api.develop(part,k);
+    for(const [i,h] of flat.holes.entries()){
+      const folded=part.holes[i];
+      close(h.x,folded.x);
+      close(h.y,h.bendId==='B1'?2.64-folded.y:flat.depth-4+folded.y);
+    }
+  }
+  const reversed=drilled.replace(/CLOSED_SHELL\('',\(([^)]+)\)/,
+    (_,faces)=>"CLOSED_SHELL('',("+faces.split(',').reverse().join(',')+")");
+  assert.notEqual(reversed,drilled);
+  const flipped=api.readPart(reversed);
+  assert.equal(flipped.holes.length,part.holes.length);
+  for(const [i,h] of flipped.holes.entries()){
+    assert.equal(h.bendId,part.holes[i].bendId);
+    close(h.x,part.holes[i].x);close(h.y,part.holes[i].y);
+  }
+});
+
+test('A dropped Fusion channel with flange holes reaches analysis and keeps its holes in the shop pack',async()=>{
+  api.showSheet('upload');
+  await get('drop').ondrop({preventDefault(){},dataTransfer:{files:[
+    {name:drilledName,size:drilled.length,text:async()=>drilled}
+  ]}});
+  assert.equal(get('errors').hidden,true,get('errors').textContent);
+  assert.equal(get('mNext').disabled,false);
+  assert.equal(api.job,null);
+  assert.equal(api.prepareAnalysis(),true);
+  api.showSheet('analysis');
+  assert.equal(api.job.stock.grade,steel);
+  assert.deepEqual(api.job.steps.map(s=>s.withdrawal||s.row.id),['B1','R1','B2','R2']);
+  assert.equal(api.hasPassingPart(),true);
+  const drawing=get('drawing').content;
+  const bands=Array.from(drawing.matchAll(/<rect [^>]*y="([^"]+)" height="([^"]+)" fill="#f9d7b3"/g),
+    ([,y,h])=>[+y,+y + +h]);
+  const labels=Array.from(drawing.matchAll(/<text [^>]*y="([^"]+)" [^>]*>H(\d)<\/text>/g));
+  assert.equal(labels.length,8);
+  const [,top,height]=drawing.match(/<rect [^>]*y="([^"]+)" [^>]*height="([^"]+)" fill="#e2edf2"/);
+  for(const [,baseline,id] of labels){
+    const [lo,hi]=+id<=4?[bands[0][1],+top + +height]:[+top,bands[1][0]];
+    assert.ok(+baseline-10>lo&&+baseline+2<hi,'H'+id+' fits on the straight flange');
+  }
+  api.showSheet('pack');
+  assert.equal(get('drawing').content,drawing);
+  assert.match(get('moves').content,/fill="#ffffff" stroke="#254e64"/);
+});
+
+test('A missing rim, wrong wall, tilted bore or a hole crossing a flange boundary is rejected',()=>{
+  for(const invalid of [
+    drilled.replace('#59,#15,#16','#59,#16'),
+    drilled.replace("#481=CYLINDRICAL_SURFACE('',#537,0.25)","#481=CYLINDRICAL_SURFACE('',#537,0.2)"),
+    drilled.replace("#595=DIRECTION('center_axis',(-1.,0.,-6.12323399573677E-17))","#595=DIRECTION('center_axis',(-1.,0.,.2))"),
+    drilled.replaceAll(',-0.8313899464)',',-0.6)'),
+    drilled.replaceAll(',-4.)',',-4.4)')
+  ]){
+    assert.notEqual(invalid,drilled);
+    assert.throws(()=>api.readPart(invalid),/through-holes|reaches a bend/);
+  }
 });
 
 test('Split profiles require shared edges, coplanar faces and matching ends',()=>{

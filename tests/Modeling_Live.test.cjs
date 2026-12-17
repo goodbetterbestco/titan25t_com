@@ -17,7 +17,7 @@ beforeEach(() => {
   api.showSheet('upload');
 });
 
-test('Only a supported file enables Continue and planning waits for the second page', async () => {
+test('Only a supported file enables Analyze Bends and planning waits for the second page', async () => {
   assert.equal(get('sheetView').parentNode, get('mSheetSlot'));
   assert.equal(get('sheetActions').hidden, true);
   assert.equal(get('empty').hidden, false);
@@ -28,6 +28,7 @@ test('Only a supported file enables Continue and planning waits for the second p
   assert.equal(api.prepareAnalysis(),false);
   await drop(file('Folded.STP',revised));
   assert.equal(get('dropTitle').textContent,'Folded.STP');
+  assert.equal(get('dropHint').textContent,'File accepted. Select Analyze Bends.');
   assert.equal(get('mNext').disabled,false);
   assert.equal(api.hasAcceptedPart(),true);
   assert.equal(api.hasAcceptedPart(true),false);
