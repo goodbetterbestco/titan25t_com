@@ -18,6 +18,15 @@ test('Linear time clipping catches buried obstacles and respects touching and la
  const bar=z=>M.prism('bar',0,1,[[0,z],[2,z+2],[2,z+2.1],[0,z+.1]]);
  assert.equal(M.contactInterval(bar(0),bar(.4),0,0),null);
  compare(M.contactInterval(bar(0),bar(.4),0,1),[.3,.5]);
+ for(const sign of [-1,1]){
+   const start=cube(0,0),middle=cube(2*sign,0),end=cube(4*sign,0);
+   assert.ok(M.separation(start,middle)>0&&M.separation(end,middle)>0);
+   const sweep=M.translatedSweep(start,0,0,4*sign);
+   assert.ok(M.separation(sweep,middle)<0);
+   compare(M.contactInterval(start,middle,0,0,4*sign),[.25,.75]);
+   assert.equal(M.contactInterval(start,cube(2*sign,1),0,0,4*sign),null);
+ }
+ assert.throws(()=>M.translatedSweep(cube(0,0),1,0,1),/Split lateral/);
 });
 test('Transfer ends coincide with the previous exit and following entry in all 72 transitions',()=>{
  for(const seq of original.results)for(const [n,m] of seq.moves.entries()){

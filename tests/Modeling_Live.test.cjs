@@ -98,12 +98,12 @@ test('Analysis shows the bend problems and animation without shop setup or print
 });
 
 test('Analysis follows the chosen order and pairs each estimate with the correct bend', () => {
-  const part = api.boxGeometry({kind:'box', t:.02, outsideX:8.24, outsideY:6.25,
+  const part = api.boxGeometry({kind:'box', t:.1875, outsideX:8.24, outsideY:6.25,
     height:1.52, r:.1, sourceUnit:'mm', holes:[]});
   const plan = api.planPart(part,api.loadStock(''),.410);
   const html = api.bendRows(plan,'analysis');
   assert.deepEqual(Array.from(html.matchAll(/<strong>(B\d).*?class="estimate">([\d.]+) tons/g),
-    ([, id, tons]) => [id, tons]), [['B3','0.11'],['B4','0.11'],['B1','0.15'],['B2','0.15']]);
+    ([, id, tons]) => [id, tons]), [['B3','6.94'],['B4','6.94'],['B1','9.37'],['B2','9.37']]);
 });
 
 test('The reviewed revision follows the user into a static shop pack and back to the standalone sheet', async t => {

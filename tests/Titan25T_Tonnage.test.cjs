@@ -50,8 +50,42 @@ test('Complete centered load, per-ram threshold and strict total comparison',()=
   assert.equal(check({},{position:''}).status,'HOLD');
   assert.equal(check({},{position:'offset',tons:10}).ramBound,10);
 });
-test('Effective openings, 8t, continuous holder support and short trial tools',()=>{
-  assert.equal(check({t:.25,nominal:.25},{die:'D1D'}).status,'REJECT');
+test('Langmuir steel rows constrain each opening and bend length independently of press capacity',()=>{
+  const rated=(t,width,die,stock={})=>check({nominal:t,t,width,...stock},{die,tons:2});
+  for(const [t,die,width] of [
+    [.0359,'D3',4],[.0478,'D4',4],[.0598,'D1A',33],[.0747,'D1A',33],
+    [.1046,'D1B',33],[.1196,'D4',4],[.1345,'D5',15],[.1875,'D1C',33],
+    [.1875,'D5',13.2],[.25,'D1D',19],[.25,'D2',4],[.3125,'D1D',12],
+    [.3125,'D2',4],[.375,'D1D',6.24],[.375,'D2',4]
+  ]){
+    assert.equal(rated(t,width,die).status,'PASS',[t,die,width].join(' '));
+    assert.equal(rated(t,width+.00001,die).status,'REJECT',[t,die,width].join(' '));
+  }
+  // Machine chart caps D1D at 19 despite the tooling guide's 20.
+  assert.equal(rated(.25,19.5,'D1D').machineStatus,'REJECT');
+  assert.equal(rated(.25,5,'D1D').effectiveV,1.97);
+  assert.equal(rated(.25,5,'D1C').status,'REJECT');
+  assert.equal(rated(.25,5,'D2').status,'REJECT');
+  assert.equal(rated(.25,5,'D1D',{family:'stainless'}).status,'REJECT');
+  assert.equal(rated(.25,5,'D1D',{family:'al6061'}).status,'REJECT');
+  assert.equal(rated(.125,5,'D5',{family:'al6061'}).status,'PASS');
+  assert.equal(rated(.125,5,'D4').status,'REJECT');
+  assert.equal(rated(.375,5,'').status,'HOLD');
+  assert.equal(rated(.375,6.25,'').status,'REJECT');
+  assert.match(rated(.375,6.25,'D1D').failures.join(),/6\.24/);
+  assert.match(rated(.375,6.1,'D2').failures.join(),/6\.08/);
+  assert.equal(rated(.375,5,'D1D').machineStatus,'PASS');
+  for(const t of [.375001,.5]){
+    assert.equal(rated(t,4,'D1D').status,'REJECT');
+    assert.equal(rated(t,4,'D2').status,'REJECT');
+    assert.equal(rated(t,4,'').status,'REJECT');
+  }
+  assert.equal(rated(.250001,13,'D1D').status,'REJECT');
+  assert.equal(rated(.24,13,'D1D',{nominal:.3125}).status,'REJECT');
+  assert.equal(rated(.25,5,'D1D',{nominal:.375}).status,'PASS');
+});
+test('Effective openings, continuous holder support and short trial tools',()=>{
+  assert.equal(check({t:.25,nominal:.25},{die:'D1D'}).status,'PASS');
   assert.equal(check({t:.375,nominal:.375},{die:''}).status,'REJECT');
   assert.equal(check({t:.375,nominal:.375},{die:'D1D',tons:20}).status,'REJECT');
   assert.equal(check({t:.24625},{die:'D1D'}).status,'PASS');
@@ -66,11 +100,50 @@ test('Effective openings, 8t, continuous holder support and short trial tools',(
   assert.equal(check({width:15.000001},{die:'D5',tons:3}).status,'REJECT');
   assert.equal(check({width:4},{punch:'P4',tons:3}).status,'PASS');
   assert.equal(check({width:4.000001},{punch:'P4',tons:3}).status,'REJECT');
-  for(const die of ['D2','D3','D4']){
-    assert.equal(check({width:4,t:.035},{die,tons:3}).status,'PASS');
-    assert.equal(check({width:4.000001,t:.035},{die,tons:3}).status,'REJECT');
+  for(const [die,t] of [['D2',.25],['D3',.0359],['D4',.0747]]){
+    assert.equal(check({width:4,t,nominal:t},{die,tons:3}).status,'PASS');
+    assert.equal(check({width:4.000001,t,nominal:t},{die,tons:3}).status,'REJECT');
   }
   assert.equal(check({width:3},{die:'D2',tons:3}).effectiveV,1.949);
+});
+test('Die selection, motion and load review agree on stock, effective length and available tooling',()=>{
+  const p=api.readPart(api.sampleText),mild=api.loadStock('');
+  p.bends=p.bends.slice(0,1);
+  function auto(t,width){
+    const part={...p,t,width};
+    return api.planPart(part,mild,.41);
+  }
+  for(const [t,width,die] of [[.0359,4,'D3'],[.06,8,'D1A'],[.1046,8,'D1B'],
+    [.12,8,'D5'],[.125,16,'D1C'],[.1875,10,'D1C'],[.1875,22,'D1D'],[.25,5,'D1D']]){
+    const plan=auto(t,width);
+    assert.equal(plan.loads.results[0].setup.die,die);
+    assert.equal(plan.rows[0].move.setup.die,die);
+    assert.equal(plan.loads.results[0].effectiveV,plan.rows[0].ctx.V);
+    assert.deepEqual(plan.loads.results[0].failures,[]);
+  }
+  for(const [t,width] of [[.035,5],[.0359,5],[.3125,12.1],[.375,6.25],[.5,4]]){
+    const plan=auto(t,width);
+    assert.equal(plan.loads.status,'REJECT');
+    assert.equal(plan.rows[0].ctx,undefined);
+    assert.equal(plan.loads.results[0].setup.die,null);
+    assert.match(plan.rows[0].why,/die in inventory/);
+  }
+  const q={...p,t:.25,width:5};
+  const ctx=(die,family)=>api.Motion.context(q,api.develop(q,.41),
+    [{die,family,punch:'P2',position:'center'}],{},0,0);
+  assert.match(ctx('D1C','mild').constraints.join(),/D1C.*recommended/);
+  assert.match(ctx('D1D','al6061').constraints.join(),/No die in inventory/);
+  assert.doesNotMatch(ctx('D1D','mild').constraints.join(),/recommended/);
+  for(const t of [.3125,.375]){
+    const plan=auto(t,5),load=plan.loads.results[0];
+    assert.equal(load.setup.die,'D1D');
+    assert.equal(load.setup.punch,'P1');
+    assert.equal(plan.rows[0].move.setup.punch,'P1');
+    assert.ok(load.lineLoad>26&&load.lineLoad<44);
+    assert.equal(load.status,'HOLD');
+    assert.deepEqual(load.failures,[]);
+  }
+  assert.match(auto(.375,6).loads.results[0].failures.join(),/exceeds 20 tons/);
 });
 test('Engaged length and weakest component, with no credit for extra tooling length',()=>{
   assert.equal(check({width:6}).lineLoad,30);
@@ -172,7 +245,8 @@ test('Unrecognized stock cannot silently receive a passing fit or a peak load',(
   api.loadPart(raw,'unrecognized.step');
   assert.equal(api.job.stock.family,'other');
   assert.equal(api.job.loads.status,'HOLD');
-  assert.ok(api.job.rows.every(r=>r.why==='No load estimate for this material.'));
+  assert.ok(api.job.rows.every(r=>r.why.startsWith('No load estimate for this material.')));
+  assert.match(api.job.rows[0].why,/Punch hits both fingers/);
   assert.doesNotMatch(get('setup').content,/peak load/);
   assert.doesNotMatch(get('moves').content,/PASS/);
 });

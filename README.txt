@@ -138,8 +138,14 @@ MODEL BASIS AND LIMITS
   Normal die support and intended forming tangencies are allowed.
   Axis gaps and overlaps are model diagnostics, not measured clearances.
 
-  The part withdraws toward the operator before any reorientation. The
-  study bounds the turn with a sphere around the web center beyond the
+  If direct withdrawal hits the punch, the model tests a slide along
+  the bed, right first and then left if needed. It partially levels the
+  part, lifts it and slides it past the end of the tooling before
+  finishing the pivot. It checks the offset pull toward the operator
+  and recenters the part outside the press. The replay uses the same
+  path. Earlier collisions remain failures. This search tests one
+  pivot and lift sequence per side and cannot exclude other paths.
+  The study bounds the turn with a sphere around the web center beyond the
   modeled equipment. The surrounding shop, handling supports and operator
   are outside this model. Check that the required space is actually free.
 
@@ -184,7 +190,7 @@ documents/Titan_Tooling_Inventory.md
   Both gooseneck punches cover the BOX-01 bend lengths. Check end fit,
   tool ratings and full motion separately.
 
-CURRENT TONNAGE REVIEW    /    11 DEC 2026
+CURRENT TONNAGE REVIEW    /    17 DEC 2026
 
 documents/Titan25T_Tonnage_Review.pdf
   Shop limits for Modeling, stage 2 (Analyze the bends).
@@ -203,6 +209,22 @@ Titan25T_Part_Review.html
   estimate. Unlabeled files default to cold-rolled mild steel (CRS A1008,
   60 ksi). Nominal thickness follows model thickness. Check these
   assumptions against the stock.
+
+  Mild steel uses the steel bend length table on page 2 of Langmuir's
+  Tooling Purchasing Guide. For planning, use the thicker of nominal and
+  modeled stock and round up to the next listed thickness, starting at
+  20 gauge. Use the listed four-way face or a wider face where available.
+  The guide gives no pairing above 3/8 in for the dies in inventory.
+  Other materials retain the general eight-times-thickness guideline.
+  https://forum.langmuirsystems.com/uploads/short-url/r2NRguJYinDGEbQoZOEd25KrGQC.pdf
+  Gauge equivalents follow https://sheetmetal.me/air-bend-force-chart/
+
+  Keep the lower of the die and machine length limits, applying the
+  heavy-stock reduction once. Then check physical coverage and estimated
+  loads. For 1/4 in mild steel the machine caps D1D at 19 in and the
+  single D2 section spans 4 in. For 3/8 in the reduced D1D length is
+  6.24 in before the load check. On steel over 1/4 in the planner also
+  considers P1 if P2 cannot handle the estimated load per foot.
 
   The estimated load uses the 90° air-bend formula from the BOX-01 CRS
   draft. In inches and short tons it is 575 × thickness² ÷ die opening

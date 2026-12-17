@@ -66,14 +66,62 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.ok(loads.results.every(r=>r.setup.tons===null));
       assert.match(get('moves').content,/Unavailable/);
       assert.match(get('mDirection').textContent,/Plastic, Opaque White.*Physical Material.*top of the Browser.*body/);
+      assert.ok(rows.every(row=>row.why==='No load estimate for this material.'));
     }else{
       assert.equal(stock.grade,steel);
       assert.equal(stock.family,'mild');
       assert.match(get('moves').content,/8\.08 tons/);
       assert.doesNotMatch(get('mDirection').textContent,/Plastic/);
+      assert.ok(loads.results.every(r=>r.setup.die==='D1D'&&r.effectiveV===1.97&&!r.failures.length));
+      assert.equal(loads.status,'HOLD');
+      assert.deepEqual(rows.map(r=>r.id),['B1','B2']);
+      assert.equal(rows[0].why,'');
+      assert.match(rows[1].why,/B1 flange hits the ram during bending and the clamps during retraction/);
+      assert.doesNotMatch(rows[1].why,/finger|Punch/);
+      assert.match(get('moves').content,/Side removal · right/);
+      assert.equal(get('mOutcome').textContent,'B2 failed the modeled fit check.');
+      api.showFrame(4250);
+      assert.equal(get('phase').textContent,'B1 · Remove · Right side');
     }
-    // Import success must not relax the planner's existing 8t tooling check.
-    assert.ok(rows.every(row=>/1\.97″.*8 × thickness.*2\.00″/.test(row.why)));
     assert.equal(get('mNext').hidden,true);
   }
+});
+
+test('Bracket slides clear of the punch before leveling, then recenters outside for the next bend',()=>{
+  const stock=api.loadStock(bracket.replaceAll('Plastic, Opaque White','Steel, AISI 1018, Cold Drawn'));
+  const part=api.readPart(bracket),{rows}=api.planPart(part,stock,.41),M=api.Motion;
+  for(const [index,row] of rows.entries()){
+    const {ctx,move}=row;
+    assert.ok(move.slide>(part.width+ctx.punch.total)/2);
+    assert.equal(move.slide,ctx.slide);
+    assert.ok(!move.checks[4].events.some(e=>e.obstacle==='Punch'));
+    const solid=g=>g.work.find(w=>w.name==='Web');
+    const before=api.poseFor(row,4,.16),after=api.poseFor(row,4,.38);
+    assert.deepEqual(solid(before).v,solid(after).v);
+    close(solid(after).l-solid(before).l,move.slide);
+    assert.ok(solid(after).l>ctx.punch.total/2);
+    assert.equal(api.poseFor(row,4,.5).dy,0);
+    const end=api.poseFor(row,4,1);
+    close(end.dx,0);close(end.baseCenter[0],-ctx.park);
+    // The discarded straight pull really would have hit the punch.
+    assert.ok(M.collidingParts(M.pose({...ctx,slide:0},4,.5)).has(row.id));
+    for(let n=0;n<=180;n++){
+      const {phase,u}=api.frameAt(index*5000+3950+n*1049/180,2,rows);
+      assert.equal(phase,4);
+      const g=api.poseFor(row,phase,u),hits=M.collidingParts(g);
+      assert.equal(hits.has(row.id),false);
+      if(!index||u>=.1)assert.equal(hits.size,0);
+    }
+  }
+  const second=rows[1];
+  assert.ok(M.collidingParts(api.poseFor(second,2,1)).has('B1'));
+  assert.ok(M.collidingParts(api.poseFor(second,3,1)).has('B1'));
+  assert.equal(second.move.checks[2].state,'HIT');
+  assert.equal(second.move.checks[3].state,'HIT');
+  assert.equal(second.move.blocked,true);
+  // A wide part cannot use the same exit between the frame uprights.
+  const wide=api.planPart({...part,width:10,bends:part.bends.slice(0,1)},stock,.41).rows[0];
+  assert.equal(wide.move.slide,0);
+  assert.match(wide.why,/Punch hits B1 during removal/);
+  assert.ok(M.collidingParts(api.poseFor(wide,4,.5)).has('B1'));
 });

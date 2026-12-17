@@ -15,9 +15,17 @@ the same material before exporting.
 The importer ignores appearance names and withholds load estimates for
 unsupported material labels.
 
+For mild steel, the planner checks the die and bend length against
+[Langmuir's tooling guide, page 2](https://forum.langmuirsystems.com/uploads/short-url/r2NRguJYinDGEbQoZOEd25KrGQC.pdf#page=2).
+The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
+actual catalog opening for the load estimate. The press, punch, available
+tool lengths and shop limits can still rule out a bend.
+
 Select a row to jump to its turn. Play runs five seconds per bend. Pause,
 scrub the timeline or drag the view to inspect the motion. Double-click the
-view to reset the camera. Print sheet keeps the orientation and before/after
+view to reset the camera. If the part would hit the punch on withdrawal,
+the planner checks for room to slide past either end. The replay and the
+bend row show the selected side. Print sheet keeps the orientation and before/after
 drawings. Only **Machine limits by stock thickness** expands and collapses.
 
 Each pass or failure describes modeled fit. The sheet assumes cold-rolled
