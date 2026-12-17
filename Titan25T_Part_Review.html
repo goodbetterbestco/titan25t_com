@@ -426,6 +426,55 @@ function developBox(p,k){
  return {kind:'box',width,depth,baseX,baseY,arm,bends,outline,origin:'Lower left of flat bounds, X right and Y up',holes:[]};
 }
 
+// Fusion can split each end at the bend tangencies. Join only the end
+// rectangles and annular sectors that share actual STEP edges. Leave the
+// longitudinal faces, hole loops and unsplit end profiles intact.
+function joinSplitEnds(planes,axis,center){
+ const tiles=planes.filter(f=>f.loops.length===1&&f.loops[0].length===4);
+ const sectors=tiles.filter(f=>f.loops[0].some(e=>e.c));
+ if(!sectors.length)return planes;
+ const check=ok=>need(ok,'The split end faces do not form a continuous sheet profile. Check for cutouts or partial bends.');
+ check(sectors.length<=4);
+ const seams=new Map();
+ for(const f of sectors){
+   const arcs=f.loops[0].filter(e=>e.c);
+   check(arcs.length===2&&arcs.every(e=>e.minor)&&same(arcs[0].c,arcs[1].c));
+   for(const e of f.loops[0])if(!e.c){
+     check(!seams.has(e.uid)&&near(e.l,Math.abs(arcs[0].r-arcs[1].r)));
+     seams.set(e.uid,[]);
+   }
+ }
+ for(const f of tiles)for(const e of f.loops[0])seams.get(e.uid)?.push(f);
+ const joined=new Set(),caps=[];
+ for(const seed of sectors){
+   if(joined.has(seed))continue;
+   const normal=axis(seed.s),origin=center(seed.s);
+   const onPlane=p=>near(dot(sub(p,origin),normal),0);
+   const group=new Set([seed]),boundary=[];
+   // Iterating the growing set visits both flats of each bend, including
+   // the web shared by two bends, regardless of the shell's face order.
+   for(const f of group){
+     check(group.size<=5&&near(Math.abs(dot(axis(f.s),normal)),1)&&onPlane(center(f.s)));
+     joined.add(f);
+     // A seam may disappear only if the original face closes at each vertex.
+     const edges=f.loops[0];
+     for(const e of edges){
+       check(!same(e.a,e.b)&&(!e.c||onPlane(e.c)));
+       for(const p of [e.a,e.b]){
+         check(onPlane(p)&&edges.filter(k=>same(k.a,p)||same(k.b,p)).length===2);
+       }
+       const pair=seams.get(e.uid);
+       if(!pair){boundary.push(e);continue}
+       check(pair.length===2&&pair[0]!==pair[1]);
+       group.add(pair[0]===f?pair[1]:pair[0]);
+     }
+   }
+   check((group.size===3||group.size===5)&&boundary.length===2*group.size+2);
+   caps.push({s:seed.s,kind:'PLANE',loops:[boundary]});
+ }
+ return [...planes.filter(f=>!joined.has(f)),...caps];
+}
+
 function readPart(raw){
  need(raw.length<12e6 && /ISO-10303-21\s*;/.test(raw),'Choose a text STEP file under 12 MB.');
  const src=raw.replace(/\/\*[\s\S]*?\*\//g,'').replace(/'(?:''|[^'])*'/g,q=>/^'(inches|inch|in)'$/i.test(q)?"'INCH'":"''").replace(/\s/g,'').toUpperCase();
@@ -466,8 +515,9 @@ function readPart(raw){
    need(['PLANE','CYLINDRICAL_SURFACE'].includes(kind),'Only flat and cylindrical faces are supported.');
    return {s,kind,loops:f.map(bound=>ids(first(bound)).map(edge))}
  });
- const planes=faces.filter(f=>f.kind==='PLANE'),cy=faces.filter(f=>f.kind==='CYLINDRICAL_SURFACE');
- if(cy.length===8&&planes.length===22)return readBox(planes,cy,axis,center,rad,scale===1?'in':scale>1?'m':'mm');
+ const planar=faces.filter(f=>f.kind==='PLANE'),cy=faces.filter(f=>f.kind==='CYLINDRICAL_SURFACE');
+ if(cy.length===8&&planar.length===22)return readBox(planar,cy,axis,center,rad,scale===1?'in':scale>1?'m':'mm');
+ const planes=joinSplitEnds(planar,axis,center);
  const caps=planes.filter(f=>f.loops.length===1&&[8,12].includes(f.loops[0].length)&&f.loops[0].some(e=>e.c));
  need(caps.length===2,'Could not isolate two matching end profiles. Use one or two parallel bends, or a simple open-corner box with four equal walls and no holes.');
  const edges=caps[0].loops[0],other=caps[1].loops[0],arcs=edges.filter(e=>e.c),lines=edges.filter(e=>!e.c),N=arcs.length/2;
@@ -682,15 +732,24 @@ const stockPresets={
 // Keep explicit material labels on single-solid exports. Never infer stock
 // from file names, product names, or unrelated STEP descriptions.
 function loadStock(raw){
-  const labels=new Set();
+  const labels=new Set(),materialItems=new Set();
   const metadata=raw.replace(/\/\*[\s\S]*?\*\//g,'');
-  const designation=/#\d+\s*=\s*(?:MATERIAL_DESIGNATION\s*\(|DESCRIPTIVE_REPRESENTATION_ITEM\s*\(\s*'material(?: name)?'\s*,)\s*'((?:''|[^'])+)'/gi;
-  for(const [,label] of metadata.matchAll(designation)){
+  // Fusion puts "material name" on the representation and repeats the grade
+  // in both strings of its referenced item. References can point either way.
+  const representation=/#\d+\s*=\s*REPRESENTATION\s*\(\s*'material(?:\s+name)?'\s*,\s*\(([^()]*)\)/gi;
+  for(const [,items] of metadata.matchAll(representation)){
+    for(const [,id] of items.matchAll(/#(\d+)/g))materialItems.add(id);
+  }
+  const designation=/#(\d+)\s*=\s*(?:MATERIAL_DESIGNATION\s*\(|DESCRIPTIVE_REPRESENTATION_ITEM\s*\(\s*'((?:''|[^'])*)'\s*,)\s*'((?:''|[^'])+)'/gi;
+  for(const [,id,name,label] of metadata.matchAll(designation)){
+    if(name!==undefined&&!/^material(?:\s+name)?$/i.test(name.trim())&&!materialItems.has(id))continue;
     const grade=label.replace(/''/g,"'").trim();
     if(grade&&!/^(?:unknown|unspecified|none|default)$/i.test(grade))labels.add(grade);
   }
   if(!labels.size)return {family:'mild',grade:stockPresets.mild[0],tensileKsi:stockPresets.mild[1],assumed:true};
   const grade=labels.size===1?[...labels][0]:'Mixed materials';
+  // Typical ultimate tensile strength for cold-drawn 1018 is 440 MPa (MatWeb M1018A).
+  if(/^Steel\s*,\s*AISI\s+1018\s*,\s*Cold\s+Drawn$/i.test(grade))return {family:'mild',grade,tensileKsi:440/6.894757293168};
   const family=/\b6061[\s-]*T6\b/i.test(grade)?'al6061':
     /\b(?:304L?|stainless)\b/i.test(grade)?'stainless':
     /\b(?:CRS|A1008|mild steel|cold[- ]rolled steel)\b/i.test(grade)?'mild':'other';
@@ -1891,8 +1950,9 @@ function showDecision(ready,failed){
      'Open the folded STEP in Analyze the bends to generate the shop pack.';
  }else if(failed.length){
    outcome=failed.join(', ')+' failed the modeled fit check.';
-   direction=analysis?'Return to Create the model to correct the flagged bends in Fusion. Export a new folded STEP and open it on the previous page to repeat the analysis.':
-     'Return to Analyze the bends to review the problems before preparing the shop instructions.';
+   if(!analysis)direction='Return to Analyze the bends to review the problems before preparing the shop instructions.';
+   else if(!positive(job.stock.tensileKsi))direction='No load estimate is available for “'+job.stock.grade+'”. In Fusion, check Physical Material on the part name at the top of the Browser and on the body. If you change it, export the folded STEP again and open it on the previous page.';
+   else direction='Return to Create the model to correct the flagged bends in Fusion. Export a new folded STEP and open it on the previous page to repeat the analysis.';
  }
  notice.hidden=!outcome;
  $('mOutcome').textContent=outcome;

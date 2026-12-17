@@ -6,6 +6,15 @@ automatically shows the flat pattern, starting setup and a fixed bend order.
 Change the source file and reopen it to revise the part. All processing
 runs locally in the browser.
 
+Fusion can split a channel's end profile into separate faces at each
+bend. The importer joins adjacent faces in the same plane and checks
+that the two ends match. For cold-drawn 1018, assign **Steel, AISI 1018,
+Cold Drawn** as the **Physical Material** of the root component (the
+part name at the top of the Fusion Browser). Check that the body uses
+the same material before exporting.
+The importer ignores appearance names and withholds load estimates for
+unsupported material labels.
+
 Select a row to jump to its turn. Play runs five seconds per bend. Pause,
 scrub the timeline or drag the view to inspect the motion. Double-click the
 view to reset the camera. Print sheet keeps the orientation and before/after

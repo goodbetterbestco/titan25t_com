@@ -195,11 +195,14 @@ documents/Titan25T_Tonnage_Review.pdf
   load. A chart entry alone cannot qualify a setup.
 
 Titan25T_Part_Review.html
-  New imports start at K = 0.410. The planner reads simple STEP material
-  designations and descriptive Material labels. The fallback is cold-
-  rolled mild steel (CRS A1008, 60 ksi). Nominal thickness follows model
-  thickness. The sheet uses fixed assumptions. Check them against the
-  stock. Only Machine limits by stock thickness expands and collapses.
+  New imports start at K = 0.410. The planner reads STEP material
+  designations, descriptive Material labels and Fusion's linked
+  material name. Steel, AISI 1018, Cold Drawn uses the mild steel limits
+  and a typical ultimate tensile strength of 440 MPa (63.82 ksi) from
+  MatWeb M1018A. Explicit unsupported or mixed materials have no load
+  estimate. Unlabeled files default to cold-rolled mild steel (CRS A1008,
+  60 ksi). Nominal thickness follows model thickness. Check these
+  assumptions against the stock.
 
   The estimated load uses the 90° air-bend formula from the BOX-01 CRS
   draft. In inches and short tons it is 575 × thickness² ÷ die opening
