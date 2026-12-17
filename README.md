@@ -21,12 +21,22 @@ The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
 actual catalog opening for the load estimate. The press, punch, available
 tool lengths and shop limits can still rule out a bend.
 
-Select a row to jump to its turn. Play runs five seconds per bend. Pause,
+Select a bend or **Remove** to jump to that action. Play runs five seconds per bend. Pause,
 scrub the timeline or drag the view to inspect the motion. Double-click the
 view to reset the camera. If the part would hit the punch on withdrawal,
 the planner checks for room to slide past either end. The bend row shows
-the selected side and the fit result. Print sheet keeps the orientation and before/after
+the selected side for a transfer. **Remove** checks the final withdrawal
+separately. A blocked withdrawal between bends appears as **Reposition**.
+Print sheet keeps the orientation and before/after
 drawings. Only **Machine limits by stock thickness** expands and collapses.
+
+In **Bend locations**, A marks the base. B, C, D and E mark the flanges
+at B1, B2, B3 and B4, even if the planner starts with a different bend.
+Side 1 and Side 2 identify opposite surfaces of the sheet. A failed action
+suggests a design change. The planner shows amounts only after checking
+all suggested edits together on a copy of the part. The amounts describe
+one modeled solution. Larger changes may introduce new conflicts. Apply
+each edit once in Fusion and analyze the new export.
 
 The shop requires at least **0.25″ between the part and machine structure**
 throughout the modeled motion, including turns and removal. Yellow marks
@@ -50,9 +60,9 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
 2. **Analyze the bends** — On page 1, export the folded model from Fusion
    and open the STEP below the checklist. **Continue** becomes available
    when the file passes the import checks. On page 2, review the material,
-   bend locations, animation, estimated loads and modeled fit. If a bend
+   bend locations, animation, estimated loads and modeled fit. If an action
    fails, correct the model in Fusion and return to **STEP file** to
-   replace the file and repeat the analysis. When all bends pass, both
+   replace the file and repeat the analysis. When all actions pass, both
    Generate stages unlock. Select **Continue** to open the shop pack.
 3. **Generate bending instructions** — Print the shop pack for the same
    STEP. It includes the calculated layout, starting setup, setup changes,

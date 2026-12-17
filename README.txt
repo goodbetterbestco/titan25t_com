@@ -29,7 +29,10 @@ Titan25T_Part_Review.html
 
   Angles, channels and Z sections can have one or two parallel full
   bends and round web holes. For an angle the longer panel is the web.
-  B1 is the original shorter flange. Its inside face defines Face A.
+  B1 is the original shorter flange. Its inside face defines Side 1.
+  Side 2 is the opposite surface. On the diagram A is the base.
+  Flanges B through E correspond to B1 through B4 in the original
+  geometry, regardless of the order selected by the planner.
   Straight lengths exclude arcs. Angles are finished included angles.
   Hole X starts at the left edge and Y at the B1 web tangent.
 
@@ -52,14 +55,24 @@ Titan25T_Part_Review.html
   time is illustrative. Pause or drag the timeline to inspect a pose.
   With the timeline focused, use the left and right arrows to move by
   0.25 s, Home to return to the start or End to see the finished pose.
-  Select a bend to pause at its turn. Drag the view to orbit and
+  Select a bend to pause at its turn or Remove to jump to final
+  withdrawal. A blocked transfer gets a separate Reposition row.
+  Drag the view to orbit and
   double-click it to reset. The replay button starts over.
 
   During replay, yellow marks part surfaces within the required machine
   clearance. Red marks a modeled collision at the displayed position.
   Colors return to normal when the part clears the limit. Contact with
-  the stops during forming has its own message. FAIL applies to the
-  entire bend, so it can stay visible while the part is clear.
+  the stops during forming has its own message. FAIL covers the entire
+  action, so it can stay visible while the part is clear.
+
+  A failed action suggests a change to the model. The planner tests
+  free-edge adjustments in 0.01 in increments at the obstructed poses.
+  It only shows amounts after the combined changes pass a fresh plan
+  including load estimates, tooling, stops, all bends and removal. The suggested
+  values describe one modeled solution. A larger edit can change the
+  tool selection or cause a different failure. Review design intent
+  before editing in Fusion. Only a new STEP changes the loaded part.
 
   Print sheet uses landscape US Letter and keeps the bend drawings,
   setup changes and fit results. The animation and chart are omitted.

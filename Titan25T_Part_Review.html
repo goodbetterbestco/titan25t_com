@@ -86,6 +86,8 @@ canvas:active{cursor:grabbing}
 .result b{display:inline-flex;gap:5px;align-items:center;background:#d7f2e9;color:#005942;padding:5px 10px;border-radius:5px;font-size:14px;letter-spacing:.03em}
 .failed b{background:#ffe4dc;color:#9d2b13}
 .result span{flex:1;min-width:min(143px,100%);font-size:14px;font-weight:600}
+.withdrawal .result{grid-column:-2}
+.withdrawal{min-height:65px}
 .failed span{color:#8e2e1a}
 .change{gap:10px;flex-wrap:wrap;background:#fff3dc;color:#693707;padding:8px 20px;border-top:1px solid #ebd9b4;font-weight:550;font-size:14px}
 .change b{font-size:14px}
@@ -319,8 +321,8 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 </div></section>
 </div>
 <section class="panel" id="sequence" aria-label="Bend sequence">
-<div class="labels grid" id="shopLabels"><span>Bend</span><span>Orientation · Gauge ↑</span><span>Before</span><span>After</span><span id="fitLabel">Modeled fit</span></div>
-<div class="labels grid" id="analysisLabels" hidden><span>Bend</span><span>Est. load</span><span>Modeled fit</span></div>
+<div class="labels grid" id="shopLabels"><span>Action</span><span>Orientation · Gauge ↑</span><span>Before</span><span>After</span><span id="fitLabel">Modeled fit</span></div>
+<div class="labels grid" id="analysisLabels" hidden><span>Action</span><span>Est. load</span><span>Modeled fit</span></div>
 <div id="moves"></div>
 </section>
 <details id="chart"><summary>Machine limits by stock thickness</summary>
@@ -830,57 +832,77 @@ function chartRows(limits){
       [familyNames[r.family],inchNumber(r.thickness),inchNumber(r.v),inchNumber(r.length),r.tons,inchNumber(l.maxLength),l.total].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
   }).join('');
 }
+// The base is A. Flanges follow the original bend IDs, even when the planner
+// chooses a different forming order.
+function flangeLetter(bendId='Web'){
+ return bendId==='Web'||bendId==='web'?'A':String.fromCharCode(65+Number(bendId.slice(1)));
+}
+function panelKey(f){
+ return 'Base A. Flanges '+f.bends.map(b=>flangeLetter(b.id)+' at '+b.id).join(', ')+'.';
+}
+function panelMark(id,x,y,size=28){
+ const letter=flangeLetter(id);
+ return '<text data-panel="'+letter+'" x="'+x+'" y="'+y+'" dy=".35em" font-family="Arial, sans-serif" font-size="'+size+'" font-weight="700" text-anchor="middle" fill="#005e5a">'+letter+'</text>';
+}
 function boxPattern(f){
  const scale=Math.min(412/f.width,352/f.depth),L=282-f.width*scale/2,B=253+f.depth*scale/2;
  const x=u=>L+u*scale,y=v=>B-v*scale;
  const pts=f.outline.map(([u,v])=>x(u)+','+y(v)).join(' ');
- const shape=['<svg viewBox="0 0 580 490" role="img" aria-label="Open corner flat with four fold lines" xmlns="http://www.w3.org/2000/svg">',
+ const shape=['<svg viewBox="0 0 580 490" role="img" aria-label="Open corner flat with four fold lines. '+panelKey(f)+'" xmlns="http://www.w3.org/2000/svg">',
   '<polygon points="'+pts+'" fill="#e2edf2" stroke="#254b5f" stroke-width="1.6"/>'];
  const line=(a,b,c,d,col='#728997',w=1,dash='')=>shape.push('<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+w+'" '+dash+'/>');
  const text=(u,v,label,color='#19394c',size=21,turn=0)=>shape.push('<text x="'+u+'" y="'+v+'" fill="'+color+'" font-family="Arial, sans-serif" font-size="'+size+'" font-weight="600" text-anchor="middle" transform="rotate('+turn+' '+u+' '+v+')">'+label+'</text>');
  const X=x(f.width),T=y(f.depth),A=x(f.arm),C=x(f.width-f.arm),D=y(f.arm),E=y(f.depth-f.arm);
- for(const u of [L,X])line(u,T-8,u,T-34);
- line(L,T-25,X,T-25);text((L+X)/2,T-35,dim(f.width));
- for(const v of [T,B])line(X+6,v,X+36,v);
- line(X+29,T,X+29,B);text(X+49,(T+B)/2+4,dim(f.depth),'#19394c',21,-90);
- for(const [u,v,dx,dy] of [[L,T-25,7,0],[X,T-25,-7,0],[X+29,T,0,7],[X+29,B,0,-7]]){
+ const cx=(A+C)/2,cy=(D+E)/2;
+ for(const u of [L,X])line(u,T-8,u,T-46);
+ line(L,T-37,X,T-37);text(cx,T-47,dim(f.width));
+ for(const v of [T,B])line(X+6,v,X+47,v);
+ line(X+40,T,X+40,B);text(X+60,cy+4,dim(f.depth),'#19394c',21,-90);
+ for(const [u,v,dx,dy] of [[L,T-37,7,0],[X,T-37,-7,0],[X+40,T,0,7],[X+40,B,0,-7]]){
   for(const sign of [-.42,.42])line(u,v,u+dx+sign*dy,v+dy+sign*dx);
  }
  for(const [u,v,w,z] of [[A,T,C,T],[A,B,C,B],[L,E,L,D],[X,E,X,D]])line(u,v,w,z,'#1266a5',3);
+ shape.push(panelMark('web',cx,cy,Math.min(28,C-A,D-E)));
  for(const [i,b] of f.bends.entries()){
    const [[u,v],[w,z]]=b.centerline,ax=x(u),ay=y(v),bx=x(w),by=y(z);
    line(ax,ay,bx,by,'#f7d7b6',b.ba*scale);
    line(ax,ay,bx,by,'#b14914',1.8,'stroke-dasharray="9 4 2 4"');
-   const [cx,cy]=[[(A+C)/2,B+24],[(A+C)/2,T+20],[L-26,(D+E)/2],[X+1,(D+E)/2]][i];
-   // Labels are inside the base for the top and right bends, outside for bottom and left.
-   const u0=i===3?C-21:cx,v0=i===1?E+22:cy;
-   line((ax+bx)/2,(ay+by)/2,u0,v0,'#b14914');
+   // Extend bend lines into the margins so their callouts never cover a panel.
+   const u0=i<2?L-31:cx+(i===2?-1:1)*Math.max(80,Math.abs(ax-cx));
+   const v0=i<2?cy+(i===0?1:-1)*Math.max(42,Math.abs(ay-cy)):B+30;
+   line(ax,ay,u0,v0,'#b14914');
    shape.push('<circle cx="'+u0+'" cy="'+v0+'" r="18" fill="#ac4411"/>');
    text(u0,v0+6,b.id,'#ffffff',17);
+   const leg=b.leg*scale;
+   // On a very short wall, place its letter just beyond the blue free edge.
+   const inset=Math.min(leg,b.engagedLength*scale)<26?-17:leg/2;
+   const [px,py]=[[cx,B-inset],[cx,T+inset],[L+inset,cy],[X-inset,cy]][i];
+   shape.push(panelMark(b.id,px,py));
  }
- if(C-A>170&&D-E>94){
-  text((A+C)/2,(D+E)/2+6,'FACE A UP','#056e68',19);
- }
+ text(cx,B+(Math.min(f.bends[0].leg,f.baseX)*scale<26?51:35),'SIDE 1 UP','#0063aa',17);
  shape.push('</svg>');return shape.join('');
 }
 function stripPattern(f){
  let scale=Math.min(395/f.width,357/f.depth),w=scale*f.width,h=scale*f.depth,x=(553-w)/2,y=(491-h)/2,inv=yy=>y+h-yy*scale;
- let bits=['<svg viewBox="0 0 580 490" role="img" aria-label="Developed flat with numbered bend lines and calculated dimensions" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#426378"/></marker></defs>'];
+ let bits=['<svg viewBox="0 0 580 490" role="img" aria-label="Developed flat with numbered bend lines and calculated dimensions. '+panelKey(f)+'" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse"><path d="M0 0L6 3L0 6Z" fill="#426378"/></marker></defs>'];
  function ln(a,b,c,d,col='#728997',lw=1,attr=''){bits.push('<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+col+'" stroke-width="'+lw+'" '+attr+'/>')}
  function tx(a,b,t,col='#173d51',sz=18,extra=''){bits.push('<text x="'+a+'" y="'+b+'" text-anchor="middle" fill="'+col+'" font-size="'+sz+'" font-weight="550" '+extra+'>'+t+'</text>')}
  const mark='marker-start="url(#tip)" marker-end="url(#tip)"';
  bits.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#e2edf2" stroke="#254b5f" stroke-width="1.65"/>');
- for(const v of [x,x+w])ln(v,y-6,v,y-35);
- ln(x,y-27,x+w,y-27,'#426378',1,mark);tx(x+w/2,y-37,dim(f.width));
+ for(const v of [x,x+w])ln(v,y-6,v,y-45);
+ ln(x,y-37,x+w,y-37,'#426378',1,mark);tx(x+w/2,y-47,dim(f.width));
  for(const v of [y,y+h]){ln(x,v,x+w,v,'#1266a5',3);ln(x+w+5,v,x+w+75,v)}
  ln(x+w+66,y,x+w+66,y+h,'#426378',1,mark);
  tx(x+w+84,y+h/2+4,dim(f.depth),'#173d51',13,'transform="rotate(-90 '+(x+w+84)+' '+(y+h/2)+')"');
- const cuts=[0];
- for(let b of f.bends){
+ const [first,last]=f.bends,webTop=last?inv(last.y-last.ba/2):y,webBottom=inv(first.y+first.ba/2);
+ const cx=x+w/2,cy=(webTop+webBottom)/2,cuts=[0];
+ for(const [i,b] of f.bends.entries()){
   let y1=inv(b.y),height=b.ba*scale;
   bits.push('<rect x="'+x+'" width="'+w+'" y="'+(y1-height/2)+'" height="'+height+'" fill="#f9d7b3"/>');
   ln(x-10,y1,x+w,y1,'#bd5119',1.65,'stroke-dasharray="10 4 2 4"');ln(x+w,y1,x+w+17,y1);
-  bits.push('<circle cx="'+(x-26)+'" cy="'+y1+'" r="15" fill="#b44711"/>');tx(x-26,y1+4.5,b.id,'white',12);
+  const labelY=cy+(i?-1:1)*Math.max(42,Math.abs(y1-cy));
+  ln(x-10,y1,x-31,labelY,'#bd5119');
+  bits.push('<circle cx="'+(x-31)+'" cy="'+labelY+'" r="18" fill="#b44711"/>');tx(x-31,labelY+6,b.id,'white',17);
   cuts.push(b.y)
  }
  cuts.push(f.depth);
@@ -889,8 +911,31 @@ function stripPattern(f){
   if(y2-y1<27)mid=i===0?y2+11:(i===cuts.length-2?y1-11:mid);
   tx(x+w+38,mid+4,dim(v-cuts[i]),'#294b5e',12);
  });
- for(let [i,hole] of f.holes.entries()){bits.push('<circle cx="'+(x+scale*hole.x)+'" cy="'+inv(hole.y)+'" r="'+hole.r*scale+'" fill="white" stroke="#14394e" stroke-width="1.6"/>');if(f.holes.length<10)tx(x+scale*hole.x,inv(hole.y)+hole.r*scale+15,"H"+(i+1),"#3b596a",11)}
- tx(x+w/2,y+h+28,'B1 EDGE   /   FACE A UP','#0063aa',16,'letter-spacing="1.2"');
+ const obstacles=[];
+ for(const [i,hole] of f.holes.entries()){
+  const u=x+scale*hole.x,v=inv(hole.y),r=hole.r*scale;
+  bits.push('<circle cx="'+u+'" cy="'+v+'" r="'+r+'" fill="white" stroke="#14394e" stroke-width="1.6"/>');
+  obstacles.push([u,v,r]);
+  if(f.holes.length<10){
+   tx(u,v+r+15,'H'+(i+1),'#3b596a',11);
+   obstacles.push([u,v+r+11,9]);
+  }
+ }
+ // Prefer the panel center. Keep letters clear of both holes and hole IDs.
+ function label(id,top,bottom,fallback){
+  const offsets=[0,-.2,.2,-.4,.4];
+  if(w>=26&&bottom-top>=26)for(const dy of offsets)for(const dx of offsets){
+   const u=cx+dx*(w-26),v=(top+bottom)/2+dy*(bottom-top-26);
+   if(obstacles.every(([a,b,r])=>Math.hypot(a-u,b-v)>r+17)){
+    bits.push(panelMark(id,u,v));return;
+   }
+  }
+  bits.push(panelMark(id,...fallback));
+ }
+ label('web',webTop,webBottom,[x-31,cy]);
+ label(first.id,y+h-first.leg*scale,y+h,[cx,y+h+17]);
+ if(last)label(last.id,y,y+last.leg*scale,[cx,y-17]);
+ tx(cx,y+h+51,'B1 EDGE   /   SIDE 1 UP','#0063aa',16,'letter-spacing="1.2"');
  bits.push('</svg>');return bits.join('');
 }
 // TITAN MOTION. Right-handed coordinates in inches. X along the bed, Y rearward,
@@ -1774,7 +1819,33 @@ const Motion=(()=>{
    }
    throw Error((reason||'No setup fits.')+' No changes applied.');
  }
- return {station,planFingers,optimizeFingers,sharedSetup,fingerPlan,transfer,resizeStudy,contactInterval,inputs,contour,context,span,analyze,pose,exitPath,exitSegment,prism,rect,separation,collidingParts,translatedSweep,phases,punchSpec,defaultInputs,machineClearance};
+ // A clearance deficit is not a length change. Try moving the free edge
+ // at the actual obstruction, in whole hundredths of an inch. The result
+ // is only a candidate until a fresh plan checks the entire revised part.
+ function edgeEdit(c,phase,event){
+   const b=c.f.bends.find(b=>b.id===event.part);
+   if(!b||event.contact)return null;
+   const side=c.side.some(j=>c.f.bends[j]===b);
+   if(side&&event.obstacle!=='Punch')return null;
+   // A formed side wall moves out with the base. Stay within the same
+   // punch span. Opposing walls on a box must retain identical heights.
+   const key=side?(c.i<2?'outsideX':'outsideY'):c.box?'height':b.id;
+   const clear=ticks=>{
+     const trim=panel=>panel===b?{...panel,leg:panel.leg-ticks/100}:panel;
+     const trial=side?{...c,L:c.L+ticks/100}:{...c,b:trim(c.b),other:trim(c.other)};
+     const g=pose(trial,phase,event.at),targets=g.tools.filter(s=>s.name===event.obstacle);
+     return targets.length&&g.work.filter(s=>s.name===b.id).every(s=>targets.every(t=>
+       separation(s,t,Infinity,true)>=(structure(t)?machineClearance:0)-eps));
+   };
+   let lo=0,hi=side?Math.floor((c.punch.total-c.L+eps)*100):Math.ceil((b.leg-eps)*100)-1;
+   if(hi<=0||!Number.isSafeInteger(hi)||!clear(hi))return null;
+   while(lo<hi){
+     const mid=lo+Math.floor((hi-lo)/2);
+     if(clear(mid))hi=mid;else lo=mid+1;
+   }
+   return lo?{key,amount:lo/100}:null;
+ }
+ return {station,planFingers,optimizeFingers,sharedSetup,fingerPlan,transfer,resizeStudy,contactInterval,inputs,contour,context,span,analyze,pose,exitPath,exitSegment,prism,rect,separation,collidingParts,translatedSweep,phases,punchSpec,defaultInputs,machineClearance,edgeEdit};
 })();
 
 
@@ -1870,6 +1941,121 @@ function fitProblem(m,load){
  }
  for(const check of m.checks)if(check.unresolved)reasons.push('Could not verify '+minimum+' clearance during '+when[check.phase]+'.');
  return reasons.join(' ')||(m.blocked?'Insufficient clearance.':'');
+}
+
+// Keep the original move and full diagnostics for the solver and gate.
+// The last withdrawal has its own result and seek position. Show an
+// intermediate withdrawal separately only if repositioning is blocked.
+function reviewSteps(plan){
+ const steps=[];
+ for(const [i,row] of plan.rows.entries()){
+   const load=plan.loads.results.find(l=>l.bendId===row.id);
+   const {move}=row,last=i===plan.rows.length-1,start=i*bendMs;
+   if(!move||!positive(plan.stock.tensileKsi)){
+     steps.push({row,load,start,failed:true,checks:[]});
+     continue;
+   }
+   const exit=move.checks.at(-1),checks=move.checks.slice(0,-1);
+   const failed=!!row.why&&(!exit.blocked||load.failures.length>0||!positive(load.setup.tons)||
+     move.constraints.length>0||checks.some(c=>c.blocked));
+   steps.push({row,load,start,failed,checks});
+   if(last||exit.blocked)steps.push({row,start:start+bendMs-timings.at(-1),checks:[exit],
+     withdrawal:last?'Remove':'Reposition',failed:exit.blocked});
+ }
+ const failures=steps.filter(s=>s.failed);
+ if(failures.length)designActions(plan,failures);
+ return steps;
+}
+
+function designActions(plan,failures){
+ const {part,stock,k}=plan,edits=new Map();
+ for(const step of failures){
+   step.events=step.checks.flatMap(check=>check.events.filter(e=>!e.contact)
+     .map(e=>({...e,phase:Motion.phases.indexOf(check.phase)})));
+   step.action=designPrompt(plan,step);
+   step.keys=new Set();
+   for(const e of step.events){
+     const edit=Motion.edgeEdit(step.row.ctx,e.phase,e);
+     if(!edit)continue;
+     step.keys.add(edit.key);
+     edits.set(edit.key,Math.max(edits.get(edit.key)||0,edit.amount));
+   }
+ }
+ if(!edits.size||failures.some(s=>!s.keys.size)||!positive(stock.tensileKsi))return;
+ const change=key=>edits.get(key)||0;
+ let trial;
+ if(part.kind==='box'){
+   trial=boxGeometry({...part,outsideX:part.outsideX+change('outsideX'),
+     outsideY:part.outsideY+change('outsideY'),height:part.height-change('height')});
+   // The STEP reader gives the longer base edge the X axis.
+   if(trial.outsideX<trial.outsideY)return;
+ }else{
+   const bends=part.bends.map(b=>({...b,leg:b.leg-change(b.id)}));
+   // A different shortest leg would change the imported bend IDs and datum.
+   if(bends.length===2&&bends[0].leg>bends[1].leg)return;
+   trial={...part,bends};
+ }
+ // Recompute tools, gauge, bend order, stroke and the full withdrawal path.
+ // Only the displayed part can unlock instructions, never this trial.
+ const revised=planPart(trial,stock,k);
+ if(revised.rows.some(r=>r.why))return;
+ const applied=new Map();
+ for(const step of failures){
+   // Retraction and withdrawal can share a collision. Show the additional
+   // edit on the withdrawal row, without asking for a second reduction.
+   const keys=[...step.keys].filter(key=>!applied.has(key));
+   if(!keys.length){
+     const prior=[...step.keys].map(key=>applied.get(key));
+     step.action='Apply the '+(prior.length===1?'change':'changes')+' shown for '+[...new Set(prior)].join(' and ')+'.';
+     continue;
+   }
+   step.action=keys.map(key=>{
+     applied.set(key,step.withdrawal||step.row.id);
+     const by=' by '+dim(change(key))+'.';
+     if(key==='height')return 'Shorten all four flanges'+by;
+     if(key==='outsideX'||key==='outsideY')
+       return 'Widen base A between flanges '+(key==='outsideX'?'D and E':'B and C')+by;
+     return 'Shorten flange '+flangeLetter(key)+by;
+   }).join(' ');
+ }
+}
+
+// When no complete dimensional revision has passed, name the design
+// feature to revisit without inventing a distance from an overlap.
+function designPrompt(plan,step){
+ const {stock,loads,part}=plan,{row,events,load}=step,{ctx:c,move,id}=row;
+ const flange='flange '+flangeLetter(id),box=part.kind==='box';
+ if(load){
+   if(!positive(stock.tensileKsi))return 'Assign a supported physical material in Fusion.';
+   if(!Object.keys(dieLimits(stock,loads.limits)).length)return 'Choose thinner stock for the available dies.';
+   if(load.failures.some(s=>s.includes('tons/ft')))return 'Reduce the sheet thickness.';
+   if(load.failures.length)return 'Reduce the bend length at '+id+'.';
+   if(!move){
+     const blocked=loads.results.find(r=>r.failures.length);
+     return blocked?'Reduce the bend length at '+blocked.bendId+'.':'Review the bend angle and inside radius in Fusion.';
+   }
+   if(c.A>=c.b.angle-c.o.spring||c.da>=c.b.angle-c.o.spring)return 'Increase the included angle at '+id+'.';
+   if(move.travel.fingerEdgeMargin<0)return 'Lengthen the bend at '+id+' to fit both stops.';
+   if(c.b.d>c.travel.lowerX[1])return box?'Reduce the height of all four flanges.':'Shorten '+flange+'.';
+   if(move.constraints.some(s=>s.includes('support'))){
+     if(c.W<c.b.leg)return 'Widen base A at '+id+'.';
+     return box?'Increase the height of all four flanges.':'Lengthen '+flange+'.';
+   }
+   if(c.b.d<c.travel.lowerX[0]||events.some(e=>e.part.endsWith('finger')&&e.obstacle==='Punch'))
+     return box?'Increase the height of all four flanges.':'Lengthen '+flange+' to reach the stops.';
+   if(move.constraints.length)return 'Review the angle and inside bend radius at '+id+'.';
+ }
+ if(events.some(e=>e.obstacle.endsWith(' frame')))return 'Narrow base A along '+id+'.';
+ if(box&&events.some(e=>e.obstacle==='Punch'&&c.side.some(j=>c.f.bends[j].id===e.part)))
+   return 'Widen base A between flanges '+(c.i<2?'D and E.':'B and C.');
+ if(events.some(e=>e.part==='Web'||e.obstacle==='B2'))return part.bends.length===1?
+   'Revise the length of base A.':'Increase the spacing between bends on base A.';
+ const panels=part.bends.filter(b=>events.some(e=>e.part===b.id)).map(b=>flangeLetter(b.id));
+ if(panels.length){
+   if(box)return 'Reduce the height of all four flanges.';
+   return 'Shorten '+(panels.length===1?'flange ':'flanges ')+panels.join(' and ')+'.';
+ }
+ return 'Revise the bend geometry at '+id+' in Fusion.';
 }
 const pieces=items=>items.map(n=>dim(n)).join(' + ');
 const signed=n=>(n>0&&inchNumber(n)!=='0.00'?'+':'')+dim(n);
@@ -1993,7 +2179,7 @@ function turnView(row){
  });
  const scale=Math.min(...pair.flatMap(({box})=>[90/box.w,64/box.h]));
  const cw=m.clockwise,flip=m.flip?'Flip · ':'';
- const label=flip+(cw?cw+'° CW':'Straight')+' · Face '+m.materialFace+' up';
+ const label=flip+(cw?cw+'° CW':'Straight')+' · Side '+(m.materialFace==='A'?1:2)+' up';
  const arrow=cw?'<path d="M108 40a20 20 0 1 1 35 10" fill="none"/><path d="M143 50l-1-11 11 7z"/>':
    '<path d="M107 36h42m-9-9 9 9-9 9" fill="none"/>';
  return '<svg role="img" aria-label="Top view, gauge at top. '+label+'" viewBox="0 0 256 72">'+
@@ -2001,26 +2187,33 @@ function turnView(row){
    '<g stroke="#006b65" fill="#006b65" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">'+arrow+'</g></svg><b>'+label+'</b>';
 }
 function bendRows(plan,mode='sheet'){
- return plan.rows.map((row,i)=>{
-   const {id,b,move,why,changes,ctx}=row;
+ const pack=mode==='pack';
+ const steps=pack?plan.rows.map(row=>({row})):(plan.steps??=reviewSteps(plan));
+ return steps.map(({row,withdrawal,failed,action,checks,load},i)=>{
+   const {id,b,move,changes,ctx}=row;
+   const contact=checks?.some(c=>c.state==='CONTACT');
+   const note=failed?action:contact?'Flange touches stops.':'';
+   const badge='<span class="result'+(failed?' failed':'')+'"><b>'+(failed?'✕ FAIL':'✓ PASS')+'</b>'+(note?'<span>'+note+'</span>':'')+'</span>';
+   const exit=move?.slide?'Side removal · '+(move.slide>0?'right':'left'):'';
+   if(withdrawal){
+     return '<button class="bend grid withdrawal" data-move="'+i+'" title="View '+withdrawal+' in animation">'+
+       '<span><strong>'+withdrawal+'</strong><small>'+(exit||'Straight out')+'</small></span>'+badge+'</button>';
+   }
    const change=changes.length?'<div class="change"><b>Before '+id+'</b>'+changes.map(s=>'<span>'+s+'</span>').join(' · ')+'</div>':'';
    const title=id+(b.side?' · '+b.side:'');
    const direction=Number(fmt(b.angle,2))+'° '+b.dir.toLowerCase();
-   const contact=move?.checks.some(c=>c.state==='CONTACT');
-   const reason=why||(contact?'Flange touches stops.':'');
-   const badge='<span class="result'+(why?' failed':'')+'"><b>'+(why?'✕ FAIL':'✓ PASS')+'</b>'+(reason?'<span>'+reason+'</span>':'')+'</span>';
-   const exit=move?.slide?'<small>Side removal · '+(move.slide>0?'right':'left')+'</small>':'';
-   const heading='<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small>'+exit+'</span>';
+   const showExit=pack||steps[i+1]?.row!==row;
+   const heading='<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small>'+
+     (showExit&&exit?'<small>'+exit+'</small>':'')+'</span>';
    const button='<button class="bend grid" data-move="'+i+'" '+(ctx?'title="View '+id+' in animation"':'disabled')+'>';
    if(mode==='analysis'){
-     // The chosen sequence can differ from the order used for load calculations.
-     const tons=plan.loads.results.find(load=>load.bendId===id)?.setup.tons;
+     const tons=load.setup.tons;
      return button+heading+'<span class="estimate">'+(positive(tons)?fmt(tons,2)+' tons':'Unavailable')+'</span>'+badge+'</button>';
    }
    const diagrams=ctx?'<span class="turn">'+turnView(row)+'</span>'+
      '<span class="pose"><span class="caption">Before</span>'+foldView(ctx,false)+'</span>'+
      '<span class="pose"><span class="caption">After</span>'+foldView(ctx,true)+'</span>':'<span></span><span></span><span></span>';
-   if(mode==='pack')return change+'<div class="bend grid">'+heading+diagrams+'</div>';
+   if(pack)return change+'<div class="bend grid">'+heading+diagrams+'</div>';
    return change+button+heading+diagrams+badge+'</button>';
  }).join('');
 }
@@ -2101,10 +2294,11 @@ function showFrame(ms){
  elapsed=Math.max(0,Math.min(duration(),ms));
  const {index,phase,u}=frameAt(elapsed,job.rows.length,job.rows),row=job.rows[index];
  drawFrame(row,poseFor(row,phase,u));
- if(activeRow!==index){
-   activeRow=index;
+ const current=job.steps.findLastIndex(step=>step.start<=elapsed);
+ if(activeRow!==current){
+   activeRow=current;
    for(const button of $('moves').querySelectorAll('.bend')){
-     button.setAttribute('aria-current',Number(button.dataset.move)===index?'step':'false');
+     button.setAttribute('aria-current',Number(button.dataset.move)===current?'step':'false');
    }
  }
  $('progress').style.width=(100*elapsed/duration())+'%';
@@ -2137,7 +2331,7 @@ $('restart').onclick=()=>{pause();showFrame(0);play()};
 $('moves').onclick=e=>{
  const button=e.target.closest('.bend');
  if(button?.dataset.move==null||!job?.rows[0].ctx)return;
- pause();showFrame(Number(button.dataset.move)*bendMs);
+ pause();showFrame(job.steps[Number(button.dataset.move)].start);
  $('movie').scrollIntoView?.({block:'nearest'});
 };
 function seek(e){
@@ -2227,7 +2421,7 @@ function renderSheet(){
    $('mDecision').hidden=!analysis||!ready||passing;
    $('mNext').hidden=!ready;
    $('mNext').disabled=!passing;
-   if(analysis&&ready)$('mCaption').textContent=job.rows[0].ctx?'Select a bend to see it in the animation.':'Review the reason shown for each bend.';
+   if(analysis&&ready)$('mCaption').textContent=job.rows[0].ctx?'Select an action to see it in the animation.':'Review the suggested changes below.';
  }
  if(!ready)return;
  const {part,stock,rows}=job;

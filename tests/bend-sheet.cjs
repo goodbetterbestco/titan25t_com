@@ -43,7 +43,7 @@ function tick(now) {
   fn(now);
 }
 const api = new Function('document', 'window', 'requestAnimationFrame', 'cancelAnimationFrame', page + `
-  return {Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry,
+  return {Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry, stripPattern, boxPattern,
           machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory,
           loadPart, openFile, loadStock, hasAcceptedPart, hasPassingPart, prepareAnalysis, planPart, bendRows, setupChanges, frameAt,
           poseFor, bendMs, showFrame, showSheet, dim, gaugeDim, facesFor, projectAt,

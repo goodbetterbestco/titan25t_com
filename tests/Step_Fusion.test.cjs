@@ -67,6 +67,8 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.match(get('moves').content,/Unavailable/);
       assert.match(get('info').textContent,/Plastic, Opaque White/);
       assert.ok(rows.every(row=>row.why==='No load estimate for this material.'));
+      assert.match(get('moves').content,/Assign a supported physical material in Fusion/);
+      assert.doesNotMatch(get('moves').content,/No load estimate|<strong>Remove/);
     }else{
       assert.equal(stock.grade,steel);
       assert.equal(stock.family,'mild');
@@ -81,6 +83,23 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.doesNotMatch(rows[1].why,/B2 flange hits/);
       assert.doesNotMatch(rows[1].why,/finger|Punch/);
       assert.match(get('moves').content,/Side removal · right/);
+      const results=get('moves').content.split('</button>').filter(Boolean);
+      assert.equal(results.length,3);
+      assert.match(results[0],/<strong>B1<.*PASS/);
+      assert.match(results[1],/<strong>B2<.*FAIL.*Shorten flange B by 0\.69″\./);
+      assert.match(results[2],/<strong>Remove<.*FAIL.*Shorten flange C by 0\.19″\./);
+      assert.doesNotMatch(results[2],/tons|Shorten flange B/);
+      assert.doesNotMatch(get('moves').content,/hits|clearance|during removal|at least/);
+      // The recommendation must not modify the working part or award a pass.
+      close(rows[0].b.leg,3.5);close(rows[1].b.leg,4.25);
+      assert.equal(api.hasPassingPart(),false);
+      const moves=get('moves');
+      moves.onclick({target:moves.rows[2]});
+      assert.equal(api.elapsed,8950);
+      assert.equal(api.frameAt(api.elapsed,2,rows).phase,4);
+      assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','false','step']);
+      api.showFrame(8949);
+      assert.equal(moves.rows[1].attrs['aria-current'],'step');
       api.showFrame(4250);
       assert.equal(get('moves').rows[0].attrs['aria-current'],'step');
     }
@@ -155,7 +174,21 @@ function analyzeBracket(shortLeg,longLeg){
   return second;
 }
 
-test('B2 side removal accepts 0.250″ and 0.251″ but blocks 0.249″ without a physical hit',()=>{
+test('The combined bracket edits pass on reimport and neither smaller edit is sufficient',()=>{
+  const revised=analyzeBracket(3.5-.69,4.25-.19);
+  assert.equal(revised.why,'');
+  assert.equal(api.hasPassingPart(),true);
+  assert.equal(get('mNext').disabled,false);
+  assert.equal(get('moves').content.match(/✓ PASS/g).length,3);
+  assert.doesNotMatch(get('moves').content,/Shorten|FAIL/);
+  for(const [b,c] of [[3.5-.68,4.25-.19],[3.5-.69,4.25-.18]]){
+    analyzeBracket(b,c);
+    assert.equal(api.hasPassingPart(),false);
+    assert.match(get('moves').content,/Shorten flange [BC] by 0\.01″/);
+  }
+});
+
+test('Remove accepts 0.250″ and 0.251″ but blocks 0.249″ independently of B2',()=>{
   // Fully open ram above D1D, less the lift and the outside bend radius.
   const available=7.480315-60/25.4-.05-.75;
   for(const gap of [.249,.250,.251]){
@@ -176,7 +209,11 @@ test('B2 side removal accepts 0.250″ and 0.251″ but blocks 0.249″ without 
       assert.match(row.why,/0\.25″/);
       assert.match(row.why,/ram/i);
       assert.doesNotMatch(row.why,/\bhits?\b|collision/i);
-      assert.match(get('moves').content,/FAIL.*0\.25″/);
+      const results=get('moves').content.split('</button>');
+      assert.match(results[1],/<strong>B2<.*PASS/);
+      assert.match(results[2],/<strong>Remove<.*FAIL.*Shorten flange C by 0\.01″/);
+      assert.doesNotMatch(get('moves').content,/0\.25″|clearance|ram and clamps/);
+      assert.equal(api.hasPassingPart(),false);
     }else{
       assert.equal(row.why,'');
       assert.doesNotMatch(get('moves').content,/FAIL/);

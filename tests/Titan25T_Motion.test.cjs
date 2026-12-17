@@ -235,16 +235,18 @@ test('Selecting a bend or scrubbing pauses playback and highlights only that row
  moves.onclick({target:moves.rows[2]});
  assert.equal(pending.size,0);assert.equal(api.elapsed,10000);
  assert.equal(moves.rows[2].attrs['aria-current'],'step');
- assert.match(moves.content,/Punch hits B1 and B2\./);
+ assert.match(moves.content,/Widen base A between flanges B and C/);
+ assert.doesNotMatch(moves.content,/Punch hits/);
  const seek=key=>get('seek').onkeydown({key,preventDefault(){}});
  seek('ArrowLeft');assert.equal(api.elapsed,9750);
- assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','step','false','false']);
+ assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),['false','step','false','false','false']);
  seek('End');seek('ArrowRight');assert.equal(api.elapsed,20000);
+ assert.equal(moves.rows[4].attrs['aria-current'],'step');
  seek('Home');seek('ArrowLeft');assert.equal(api.elapsed,0);
  get('sample').click();
  assert.equal(get('time').textContent,'0:00 / 0:10');
  assert.equal(get('seek').attrs['aria-valuemax'],'10');
- assert.equal(moves.rows.length,2);
+ assert.equal(moves.rows.length,3);
 });
 
 test('BOX-01 default fingers fit every edge in every sequence. CONTACT stays visible',()=>{
@@ -398,17 +400,18 @@ test('Shift count matches independent exhaustive partitions for irregular ranges
    assert.equal(plan.cost[0],best);
  }
 });
-test('Top views, before and after images, and fit reasons stay in the chosen order',()=>{
+test('Top views and fit actions stay in the chosen order, with removal last',()=>{
  get('crs').click();
  const html=get('moves').content;
  const {rows}=api.job;
  assert.deepEqual(rows.map(r=>r.id),['B1','B2','B3','B4']);
  assert.deepEqual(rows.map(r=>r.why),['','','Punch hits B1 and B2.','Punch hits B1 and B2.']);
- assert.equal(html.match(/✓ PASS/g).length,2);assert.equal(html.match(/✕ FAIL/g).length,2);
+ assert.equal(html.match(/✓ PASS/g).length,3);assert.equal(html.match(/✕ FAIL/g).length,2);
+ assert.match(html,/<strong>Remove<.*PASS/);
  assert.doesNotMatch(html,/undefined|NaN|Infinity/);
  for(const [i,row] of rows.entries()){
    const entry=html.split('data-move="')[i+1].split('</button>')[0];
-   assert.ok(entry.includes(row.move.clockwise+'° CW · Face '+row.move.materialFace+' up'));
+   assert.ok(entry.includes(row.move.clockwise+'° CW · Side '+(row.move.materialFace==='A'?1:2)+' up'));
    for(const when of ['before','after'])assert.ok(entry.includes(row.id+' '+when+' bending'));
    assert.equal(entry.match(/<svg/g).length,3);
  }

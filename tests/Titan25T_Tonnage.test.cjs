@@ -266,9 +266,17 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   assert.equal(get('errors').hidden,true);
   assert.match(get('drawing').content,/10\.75″/);
   assert.match(get('drawing').content,/8\.75″/);
-  assert.match(get('drawing').content,/FACE A UP/);
+  assert.match(get('drawing').content,/SIDE 1 UP/);
   const {part:model,flat:v,loads}=api.job;
-  assert.equal(get('moves').rows.length,4);
+  const moves=get('moves');
+  assert.equal(moves.rows.length,6);
+  assert.match(moves.content,/<strong>B1 · Front<.*Widen base A between flanges D and E by 0\.18″/);
+  assert.match(moves.content,/<strong>Reposition<.*FAIL.*Shorten all four flanges by 0\.18″/);
+  assert.match(moves.content,/<strong>Remove<.*FAIL/);
+  moves.onclick({target:moves.rows[3]});
+  assert.equal(api.elapsed,13950);
+  moves.onclick({target:moves.rows[4]});
+  assert.equal(api.elapsed,15000);
   assert.deepEqual([model.outsideX,model.outsideY,model.height,model.t,model.r],[8,6,1.5,.06,.1]);
   assert.equal(v.outline.length,12);
   assert.ok(Math.abs(v.width-10.749557489045134)<1e-9&&Math.abs(v.depth-8.749557489045134)<1e-9);
@@ -313,7 +321,7 @@ test('Reopening a different file resets dimensions, results, and diagrams',()=>{
   const broken=api.boxText.replace(/CYLINDRICAL_SURFACE\(([^,]+),([^,]+),[^)]+\)/,'CYLINDRICAL_SURFACE($1,$2,9.0)');
   assert.notEqual(broken,api.boxText);assert.throws(()=>api.readPart(broken),/Unsupported box/);
   get('sample').click();
-  assert.equal(get('moves').rows.length,2);
+  assert.equal(get('moves').rows.length,3);
   assert.doesNotMatch(get('moves').content,/Before B3|B4 after/);
   almost(api.job.flat.width,8);almost(api.job.flat.depth,7.625);
 

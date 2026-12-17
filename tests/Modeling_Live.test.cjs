@@ -81,9 +81,11 @@ test('Failed analysis keeps results in the bend rows and blocks both Continue an
   assert.equal(get('print').hidden, true);
   assert.equal(get('setup').content, '');
   const moves = get('moves');
-  assert.equal(moves.rows.length, 4);
-  assert.doesNotMatch(moves.content, /<svg|class="change"|Gauge X|Face A up/);
-  assert.match(moves.content, /FAIL.*Punch hits B1 and B2/);
+  assert.equal(moves.rows.length, 5);
+  assert.doesNotMatch(moves.content, /<svg|class="change"|Gauge X|Side 1 up|Punch hits/);
+  assert.match(moves.content, /FAIL.*Widen base A between flanges B and C by 0\.34″/);
+  assert.match(moves.content, /<strong>Remove<.*PASS/);
+  assert.equal((moves.content.match(/class="estimate"/g)||[]).length,4);
   assert.equal(api.hasPassingPart(),false);
   assert.equal(get('mDecision').hidden,false);
   assert.match(src, /id="mDecision"[^>]*>Update bracket design and re-analyze\.<\/p>/);
@@ -121,7 +123,8 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.equal(get('mNext').hidden, false);
   assert.equal(get('mNext').disabled,false);
   assert.equal(get('mDecision').hidden,true);
-  assert.equal((get('moves').content.match(/✓ PASS/g)||[]).length, 2);
+  assert.equal((get('moves').content.match(/✓ PASS/g)||[]).length, 3);
+  assert.match(get('moves').content, /<strong>Remove<.*PASS/);
   assert.match(get('moves').content, /Flange touches stops/);
   get('play').click();
   api.showSheet('pack');
@@ -131,7 +134,7 @@ test('The reviewed revision follows the user into a static shop pack and back to
   assert.match(get('setup').content, /Punch.*Die.*Gauge X/i);
   assert.match(get('drawing').content, /<svg/);
   assert.match(get('moves').content, /Top view.*Before.*After/);
-  assert.doesNotMatch(get('moves').content,/class="result|PASS|Flange touches stops/);
+  assert.doesNotMatch(get('moves').content,/class="result|PASS|Flange touches stops|<strong>Remove/);
   assert.equal(get('fitLabel').hidden,true);
   assert.doesNotMatch(get('moves').content, /<button|data-move=/);
   assert.equal(get('mDecision').hidden,true);
