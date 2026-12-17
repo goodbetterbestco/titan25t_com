@@ -270,8 +270,8 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   const {part:model,flat:v,loads}=api.job;
   const moves=get('moves');
   assert.equal(moves.rows.length,8);
-  assert.match(moves.content,/<strong>B1 · Front<.*Widen base A between flanges D and E by 0\.18″/);
-  assert.match(moves.content,/<strong>R1 · Remove<.*FAIL.*Shorten all four flanges by 0\.18″/);
+  assert.match(moves.content,/<strong>B1 · Front<.*Widen base A between flanges D and E by at least 0\.18″/);
+  assert.match(moves.content,/<strong>R1 · Remove<.*FAIL.*Shorten all four flanges by at least 0\.18″/);
   assert.match(moves.content,/<strong>R2 · Remove<.*FAIL.*B1 and R1/);
   moves.onclick({target:moves.rows[5]});
   assert.equal(api.elapsed,13950);

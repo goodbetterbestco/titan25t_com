@@ -47,8 +47,22 @@ header button:hover{background:#214659}
 .overview{display:grid;grid-template-columns:1fr 1.12fr 1.54fr;gap:14px}
 .panel{min-width:0;border-radius:10px;background:white;border:1px solid var(--line);overflow:hidden}
 .panelHead{border-bottom:1px solid #dce6eb;padding:0 16px;min-height:43px}
-#drawing{height:245px;display:grid;place-items:center;background-size:15px 15px}
+#drawing{height:245px;display:grid;place-items:center;background-size:15px 15px;cursor:zoom-in}
 #drawing svg{width:100%;height:239px}
+.expandHead{position:relative;padding-right:6px}
+.expand,#viewerClose{display:grid;place-items:center;width:36px;height:36px;padding:0;border:none;color:var(--teal)}
+.expand::after{content:"";position:absolute;inset:0}
+#viewer{padding:0;border:none;border-radius:12px;color:var(--ink);width:min(94vw,1200px);height:min(90dvh,960px);
+ max-width:none;max-height:none;box-shadow:0 18px 72px #071c2c47;overflow:hidden}
+#viewer::backdrop{background:rgba(10,30,44,.68)}
+html:has(#viewer[open]){overflow:hidden}
+.viewerPanel,#viewerContent{display:flex;flex-direction:column;height:100%;min-height:0}
+.viewerPanel .panelHead{flex:none;min-height:52px;padding:0 10px 0 20px}
+#viewerClose{color:var(--ink);font-size:28px;font-weight:400;line-height:1}
+#viewerContent{flex:1;background:radial-gradient(#d1dfe5 .85px,transparent 1px) 0 0/18px 18px}
+#viewerContent svg[role="img"]{width:100%;height:100%;min-height:0}
+#viewerContent #monitor{min-height:0}
+#viewerContent .controls{background:white}
 #setup{padding:3px 16px 7px}
 #setup div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e3ebef}
 #setup div:last-child{border:0}
@@ -57,6 +71,8 @@ dd{font-weight:650;text-align:right}
 #movie{display:flex;flex-direction:column}
 .monitor{position:relative;flex:1;background-color:#f6f9fa;min-height:180px}
 canvas{display:block;position:absolute;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#movie canvas{cursor:zoom-in}
+#viewer canvas{touch-action:none}
 canvas:active{cursor:grabbing}
 .controls{padding:9px 12px;gap:9px;border-top:1px solid var(--line)}
 .controls button{padding:6px 10px;min-height:34px}
@@ -89,11 +105,10 @@ canvas:active{cursor:grabbing}
 .withdrawal .result{grid-column:-2}
 .withdrawal{min-height:65px}
 .failed span{color:#8e2e1a}
-.holeWarning{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 14px;padding:8px 11px;
- border-left:3px solid #cf810d;background:#fff5de;color:#72410a;font-size:13px;line-height:1.4;text-align:left}
-.holeWarning b{font-size:14px}
-#sheetView:not(.pack) #drawing circle.atRisk{fill:#ffc65d;stroke:#974907;stroke-width:2.6}
-#sheetView:not(.pack) #drawing text.atRisk{fill:#874000;font-weight:750}
+.results{display:grid;gap:8px;min-width:0}
+.holeWarning b{background:#ffeb9d;color:#694800}
+#sheetView:not(.pack) circle.atRisk{fill:#ffc65d;stroke:#974907;stroke-width:2.6}
+#sheetView:not(.pack) text.atRisk{fill:#874000;font-weight:750}
 .change{gap:10px;flex-wrap:wrap;background:#fff3dc;color:#693707;padding:8px 20px;border-top:1px solid #ebd9b4;font-weight:550;font-size:14px}
 .change b{font-size:14px}
 #chart{margin-top:14px;color:var(--muted);font-size:14px}
@@ -125,6 +140,9 @@ tr.match{background:#d9f1e9}
  #print{padding:8px}#print span{display:none}
  .labels{display:none}.bend{grid-template-columns:1fr 1fr;gap:9px 13px;padding:14px}
  .bend strong{font-size:18px}.result{grid-column:2;grid-row:1;justify-self:end;align-items:flex-end;text-align:right}
+ .results{display:contents}
+ .results .holeWarning{grid-column:1/-1;grid-row:auto;justify-self:stretch;flex-direction:row;align-items:center;text-align:left;gap:6px 12px}
+ .results .holeWarning span{flex:1}
  .turn{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:8px}
  .turn svg{width:55%;height:auto;max-height:85px}.turn b{flex:1;font-size:15px}
  .pose .caption{display:block;color:#476276}.pose svg{height:auto;max-height:110px}
@@ -138,7 +156,7 @@ tr.match{background:#d9f1e9}
 @page{size:letter landscape;margin:.28in}
 @media print{
  body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- header,#print,#movie,#chart,#errors{display:none!important}
+ header,#print,#movie,#chart,#errors,.expand,#viewer{display:none!important}
  .bound{padding:0;max-width:none}.fileBar{padding:0 0 8px}h1{font-size:19px}#info{font-size:13px}
  .overview{grid-template-columns:1fr 1.6fr;gap:10px}
  .panelHead{min-height:28px;padding:0 10px}h2{font-size:14px}
@@ -257,6 +275,8 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  #mLive .labels{display:none}
  #mLive .bend{grid-template-columns:1fr 1fr;gap:7px 12px;padding:12px}
  #mLive .analysis .result{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;justify-content:flex-end;text-align:right}
+ #mLive .results{display:contents}
+ #mLive .analysis .holeWarning{grid-column:1/-1;grid-row:auto;justify-self:stretch;justify-content:start;text-align:left}
  .analysis .estimate{grid-column:1;font-size:13px;color:var(--muted)}
  .analysis .estimate::before{content:"Est. load ";}
  .pack .bend>span:first-child{grid-column:1/-1}
@@ -313,11 +333,16 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 <button id="print"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM17 11.5h2"/></svg><span id="printLabel">Print sheet</span></button>
 </div>
 <div class="overview">
-<section class="panel"><div class="panelHead"><h2 id="drawingLabel">Flat pattern</h2></div><div id="drawing"></div></section>
+<section class="panel">
+<div class="panelHead expandHead"><h2 id="drawingLabel">Flat pattern</h2>
+<button class="expand" id="expandDrawing" aria-haspopup="dialog" aria-label="Enlarge flat pattern"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div><div id="drawing"></div></section>
 <section class="panel" id="setupPanel"><div class="panelHead"><h2>Starting setup</h2></div><dl id="setup"></dl></section>
 <section class="panel" id="movie">
-<div class="panelHead"><h2>Bend animation</h2></div>
-<div class="monitor"><canvas id="scene" aria-label="3D view of the press and part"></canvas></div>
+<div class="panelHead expandHead"><h2>Bend animation</h2>
+<button class="expand" id="expandMovie" aria-haspopup="dialog" aria-label="Enlarge bend animation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+<div class="monitor" id="monitor"><canvas id="scene" aria-label="3D view of the press and part"></canvas></div>
 <div class="controls" id="controls">
 <button class="main" id="play">▶ Play</button>
 <button id="restart" aria-label="Replay sequence" title="Replay sequence"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 4v7h7M4 11a8.5 8.5 0 1 1 1.2 6"/></svg></button>
@@ -334,6 +359,12 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 <div class="scroll"><table><thead><tr><th>Stock</th><th>Thickness (in)</th><th>V (in)</th><th>OEM length (in)</th><th>OEM tons at length</th><th>Shop length (in)</th><th>Shop ceiling (tons)</th></tr></thead><tbody id="capacityRows"></tbody></table></div>
 </details>
 </div>
+<dialog id="viewer" aria-labelledby="viewerTitle">
+ <div class="viewerPanel">
+  <div class="panelHead"><h2 id="viewerTitle"></h2><button id="viewerClose" aria-label="Close viewer" autofocus>×</button></div>
+  <div id="viewerContent"></div>
+ </div>
+</dialog>
 </div></div>
 <script>
 // Read the end sections of an analytic, uniform extrusion. All working distances are in inches.
@@ -1915,18 +1946,20 @@ const Motion=(()=>{
 // on their own side. No arc length or estimated K-factor enters this gap.
 function holeRisk(part,bendId,opening){
  if(!positive(opening)||!part.holes.length||part.kind==='box')return null;
- const target=.75*opening,ids=[];
- let closest=Infinity;
+ const target=.75*opening,moves=new Map();
  for(const [i,h] of part.holes.entries()){
    if(h.bendId&&h.bendId!==bendId)continue;
    const distance=!h.bendId&&bendId==='B2'?part.web-h.y:h.y;
    const gap=distance-h.r;
    if(gap<target&&!eq(gap,target)){
-     ids.push('H'+(i+1));
-     closest=Math.min(closest,gap);
+     // Round the additional travel up so the displayed move reaches the
+     // target. Group holes only when they require the same adjustment.
+     const by=Math.max(1,Math.ceil((target-gap-1e-9)*100))/100;
+     if(!moves.has(by))moves.set(by,[]);
+     moves.get(by).push('H'+(i+1));
    }
  }
- return ids.length?{ids,closest,target,opening}:null;
+ return moves.size?{moves,target,opening}:null;
 }
 
 // The read-only sheet and replay use one order, selected from the owned inventory.
@@ -2094,7 +2127,7 @@ function designActions(plan,failures){
    }
    step.action=keys.map(key=>{
      applied.set(key,step.withdrawal||step.row.id);
-     const by=' by '+dim(change(key))+'.';
+     const by=' by at least '+dim(change(key))+'.';
      if(key==='height')return 'Shorten all four flanges'+by;
      if(key==='outsideX'||key==='outsideY')
        return 'Widen base A between flanges '+(key==='outsideX'?'D and E':'B and C')+by;
@@ -2283,18 +2316,14 @@ function turnView(row){
    pair.map(({faces,box},i)=>vectorView(faces,box,48+160*i,36,scale,true)).join('')+
    '<g stroke="#006b65" fill="#006b65" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">'+arrow+'</g></svg><b>'+label+'</b>';
 }
-function holeWarning(risk){
+const holeList=new Intl.ListFormat('en');
+function holeWarning(risk,bendId){
  if(!risk)return '';
- const {ids,closest,target,opening}=risk;
- const labels=ids.length<=6?ids.join(', '):ids.length+' holes highlighted';
- const gap=dim(closest)===dim(0)?'under 0.01″':dim(closest);
- // Show the exact target when a gap just below it would round to a match.
- const message=dim(closest)===dim(target)?
-   'The gap from the hole edge to the start of the bend is just below the '+Number(fmt(target,4))+'″ shop target.':
-   'The nearest hole edge is '+gap+' from the start of the bend. The shop target is '+dim(target)+'.';
- const detail='Shop target is 75% of the '+fmt(opening,3)+'″ die opening.';
- return '<span class="holeWarning" title="'+detail+'"><b>Hole distortion risk · '+labels+'</b>'+
-   '<span>'+message+'</span></span>';
+ const {moves,target,opening}=risk;
+ const detail='Hole distortion risk. Aim for '+dim(target)+' from the hole edge to the start of the bend (75% of the '+
+   fmt(opening,3)+'″ die opening). Check the new locations against other holes and edges.';
+ return [...moves].map(([by,ids])=>'<span class="result holeWarning" title="'+detail+'"><b>✓ WARNING</b>'+
+   '<span>Move '+holeList.format(ids)+' at least '+dim(by)+' farther from '+bendId+'.</span></span>').join('');
 }
 function bendRows(plan,mode='sheet'){
  const pack=mode==='pack';
@@ -2315,16 +2344,17 @@ function bendRows(plan,mode='sheet'){
    const heading='<span><strong>'+title+'</strong><small>'+direction+' · '+dim(b.engagedLength??plan.part.width)+'</small>'+
      (pack&&exit?'<small>'+exit+'</small>':'')+'</span>';
    const button='<button class="bend grid" data-move="'+i+'" '+(ctx?'title="View '+id+' in animation"':'disabled')+'>';
-   const warning=pack?'':holeWarning(plan.risks.get(id));
+   const warning=pack?'':holeWarning(plan.risks.get(id),id);
+   const results=warning?'<span class="results">'+badge+warning+'</span>':badge;
    if(mode==='analysis'){
      const tons=load.setup.tons;
-     return button+heading+'<span class="estimate">'+(positive(tons)?fmt(tons,2)+' tons':'Unavailable')+'</span>'+badge+warning+'</button>';
+     return button+heading+'<span class="estimate">'+(positive(tons)?fmt(tons,2)+' tons':'Unavailable')+'</span>'+results+'</button>';
    }
    const diagrams=ctx?'<span class="turn">'+turnView(row)+'</span>'+
      '<span class="pose"><span class="caption">Before</span>'+foldView(ctx,false)+'</span>'+
      '<span class="pose"><span class="caption">After</span>'+foldView(ctx,true)+'</span>':'<span></span><span></span><span></span>';
    if(pack)return change+'<div class="bend grid">'+heading+diagrams+'</div>';
-   return change+button+heading+diagrams+badge+warning+'</button>';
+   return change+button+heading+diagrams+results+'</button>';
  }).join('');
 }
 
@@ -2512,17 +2542,69 @@ $('seek').onkeydown=e=>{
  if(!Object.hasOwn(targets,e.key))return;
  e.preventDefault();pause();showFrame(targets[e.key]);
 };
+// Use the native dialog for focus, Escape and the backdrop. Move the live
+// content so the SVG IDs stay unique and the animation keeps its clock.
+const viewer=$('viewer'),viewerContent=$('viewerContent');
+let restoreViewer=null;
+function openDrawingViewer(){
+ const svg=$('drawing').firstElementChild;
+ if(!svg||restoreViewer)return;
+ const original=svg.getAttribute('viewBox'),{x,y,width,height}=svg.getBBox();
+ $('viewerTitle').textContent=$('drawingLabel').textContent;
+ viewerContent.append(svg);
+ if(width&&height)svg.setAttribute('viewBox',[x-14,y-14,width+28,height+28].join(' '));
+ restoreViewer=()=>{
+   svg.setAttribute('viewBox',original);
+   $('drawing').append(svg);
+ };
+ viewer.showModal();
+}
+function openMovieViewer(){
+ const movie=$('movie');
+ if(movie.hidden||restoreViewer)return;
+ $('viewerTitle').textContent='Bend animation';
+ movie.style.height=movie.clientHeight+'px';
+ viewerContent.append($('monitor'),$('controls'));
+ restoreViewer=()=>{
+   movie.append($('monitor'),$('controls'));
+   movie.style.height='';
+   showFrame(elapsed);
+ };
+ viewer.showModal();
+ showFrame(elapsed);
+}
+function restorePanel(){
+ if(viewer.open||!restoreViewer)return;
+ restoreViewer();
+ restoreViewer=null;
+}
+function closeViewer(){
+ if(viewer.open)viewer.close();
+ // Restore synchronously before printing, clearing or changing the sheet.
+ restorePanel();
+}
+viewer.onclose=restorePanel;
+viewer.onclick=e=>{if(e.target===viewer)closeViewer()};
+$('viewerClose').onclick=closeViewer;
+$('expandDrawing').onclick=$('drawing').onclick=openDrawingViewer;
+$('expandMovie').onclick=openMovieViewer;
+globalThis.addEventListener?.('beforeprint',closeViewer);
+let rotated=false;
 $('scene').onpointerdown=e=>{
  if(!job)return;
+ rotated=false;
  drag=[e.clientX,e.clientY,...orbit];$('scene').setPointerCapture(e.pointerId);
 };
 $('scene').onpointermove=e=>{
  if(!drag)return;
  const [x,y,yaw,tilt]=drag;
+ if(!rotated&&Math.hypot(e.clientX-x,e.clientY-y)<=5)return;
+ rotated=true;
  orbit=[yaw+(e.clientX-x)*.01,Math.max(-1.4,Math.min(1.45,tilt+(e.clientY-y)*.01))];
  camera=null;showFrame(elapsed);
 };
 $('scene').onlostpointercapture=()=>{drag=null};
+$('scene').onclick=()=>{if(!rotated)openMovieViewer()};
 $('scene').ondblclick=()=>{orbit=[.55,.47];camera=null;showFrame(elapsed)};
 globalThis.addEventListener?.('resize',()=>showFrame(elapsed));
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)pause()});
@@ -2537,6 +2619,7 @@ function hasPassingPart(){
    job.rows.length===job.part.bends.length&&job.rows.every(row=>!row.why);
 }
 function showSheet(mode){
+ closeViewer();
  pause();
  sheetMode=mode;
  const live=mode==='upload'||mode==='analysis'||mode==='pack';
@@ -2579,6 +2662,7 @@ function renderSheet(){
  $('analysisLabels').hidden=!analysis;
  $('chart').hidden=live;
  $('drawingLabel').textContent=analysis?'Bend locations':pack?'Calculated flat pattern':'Flat pattern';
+ $('expandDrawing').setAttribute('aria-label','Enlarge '+$('drawingLabel').textContent.toLowerCase());
  const printLabel=pack?'Print shop pack':'Print sheet';
  $('printLabel').textContent=printLabel;
  $('print').setAttribute('aria-label',printLabel);
@@ -2602,6 +2686,7 @@ function renderSheet(){
  if(!pack)showFrame(elapsed);
 }
 function clearPart(){
+ closeViewer();
  ++fileRequest;pause();reading=false;
  acceptedPart=job=camera=drag=null;elapsed=0;orbit=[.55,.47];
  for(const id of ['title','info','errors'])$(id).textContent='';
@@ -2623,7 +2708,7 @@ function installPlan(plan){
  job=plan;
  const {part,flat}=plan;
  $('info').title='STEP thickness '+Number(part.t.toPrecision(10))+'″';
- const atRisk=new Set([...plan.risks.values()].flatMap(r=>r?.ids??[]));
+ const atRisk=new Set([...plan.risks.values()].flatMap(r=>r?[...r.moves.values()].flat():[]));
  $('drawing').innerHTML=part.kind==='box'?boxPattern(flat):stripPattern(flat,atRisk);
  $('chart').open=false;chartRows(plan.loads.limits);
  $('seek').setAttribute('aria-valuemax',String(duration()/1000));

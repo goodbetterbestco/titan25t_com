@@ -84,7 +84,7 @@ test('Failed analysis keeps results in the bend rows and blocks both Continue an
   const moves = get('moves');
   assert.equal(moves.rows.length, 8);
   assert.doesNotMatch(moves.content, /<svg|class="change"|Gauge X|Side 1 up|Punch hits/);
-  assert.match(moves.content, /FAIL.*Widen base A between flanges B and C by 0\.34″/);
+  assert.match(moves.content, /FAIL.*Widen base A between flanges B and C by at least 0\.34″/);
   assert.match(moves.content, /<strong>R4 · Remove<.*PASS/);
   assert.equal((moves.content.match(/class="estimate"/g)||[]).length,4);
   assert.equal(api.hasPassingPart(),false);

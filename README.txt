@@ -45,8 +45,10 @@ Titan25T_Part_Review.html
   subtract the hole radius from its distance to that flange's tangent.
   The shop target is 0.75 times the selected V opening. The comparison
   uses unrounded dimensions and excludes the curved portion of the bend.
-  The warning reports the smallest gap and highlights affected holes
-  in amber. It does not change fit, removal, or access to instructions.
+  A yellow WARNING groups holes by the extra distance needed to reach
+  the target, rounded up to 0.01 in. The diagram marks them in amber.
+  Check the proposed positions for other holes and panel edges in Fusion.
+  The warning does not change fit, removal, or access to instructions.
   Hole distortion is a risk assessment only. It assumes the holes are
   present when forming and cannot predict how much they will change.
 
@@ -64,6 +66,10 @@ Titan25T_Part_Review.html
   how it enters. CW means clockwise as seen from above. Before and
   After show the part at insertion and after it returns to level.
 
+  Click the diagram to enlarge it. Click the animation to open the
+  replay in its own viewer with the same timeline and camera angle.
+  Press Escape, click × or click outside the viewer to close it.
+
   Play runs the sequence at five seconds per bend. Each cycle includes
   the turn, insertion, clamp, bend, retraction and removal. Playback
   time is illustrative. Pause or drag the timeline to inspect a pose.
@@ -72,8 +78,8 @@ Titan25T_Part_Review.html
   Select a bend to pause at its turn or its matching removal row to
   jump to withdrawal. B1 is followed by R1, B2 by R2 and so on, even
   when the planner changes the order. Each removal has its own fit
-  result and direction. Drag the view to orbit and double-click it to
-  reset the camera. The replay button starts over.
+  result and direction. Drag the view to orbit and double-click the
+  enlarged animation to reset the camera. The replay button starts over.
 
   During replay, yellow marks part surfaces within the required machine
   clearance. Red marks a modeled collision at the displayed position.

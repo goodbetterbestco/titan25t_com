@@ -108,9 +108,9 @@ test('Hole distortion warnings identify only the affected bends and leave the sh
     const rows=get('moves').content.split('</button>').filter(Boolean).map(s=>s.replace(/<[^>]*>/g,' '));
     assert.equal(rows.length,4);
     for(const row of rows)assert.match(row,/✓ PASS/);
-    assert.match(rows[0],/B1.*Hole distortion risk · H1, H3.*0\.17″.*1\.48″/);
-    assert.match(rows[2],/B2.*Hole distortion risk · H5, H7.*0\.25″.*1\.48″/);
-    assert.doesNotMatch(rows[1]+rows[3],/Hole distortion risk/);
+    assert.match(rows[0],/B1.*✓ WARNING.*Move H1 and H3 at least 1\.32″ farther from B1\./);
+    assert.match(rows[2],/B2.*✓ WARNING.*Move H5 and H7 at least 1\.23″ farther from B2\./);
+    assert.doesNotMatch(rows[1]+rows[3],/WARNING|Hole distortion risk/);
     const highlights=get('drawing').content.match(/<circle [^>]*class="atRisk"[^>]*>/g)||[];
     assert.deepEqual(highlights.map(tag=>tag.match(/data-hole="(H\d+)"/)[1]),['H1','H3','H5','H7']);
   }
@@ -119,7 +119,7 @@ test('Hole distortion warnings identify only the affected bends and leave the sh
   assert.equal(get('mNext').hidden,false);
   assert.equal(get('mNext').disabled,false);
   api.showSheet('pack');
-  assert.doesNotMatch(get('moves').content,/Hole distortion risk/);
+  assert.doesNotMatch(get('moves').content,/WARNING|Hole distortion risk/);
   assert.equal(get('print').hidden,false);
   const print=t.mock.method(window,'print');
   get('print').click();
@@ -192,11 +192,11 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.equal(results.length,4);
       assert.match(results[0],/<strong>B1<.*PASS/);
       assert.match(results[1],/<strong>R1 · Remove<.*Side removal · right.*PASS/);
-      assert.match(results[2],/<strong>B2<.*FAIL.*Shorten flange B by 0\.69″\./);
-      assert.match(results[3],/<strong>R2 · Remove<.*Side removal · right.*FAIL.*Shorten flange C by 0\.19″\./);
+      assert.match(results[2],/<strong>B2<.*FAIL.*Shorten flange B by at least 0\.69″\./);
+      assert.match(results[3],/<strong>R2 · Remove<.*Side removal · right.*FAIL.*Shorten flange C by at least 0\.19″\./);
       assert.doesNotMatch(results[0]+results[2],/Side removal/);
       assert.doesNotMatch(results[1]+results[3],/tons|Shorten flange B/);
-      assert.doesNotMatch(get('moves').content,/hits|clearance|during removal|at least/);
+      assert.doesNotMatch(get('moves').content,/hits|clearance|during removal/);
       // The recommendation must not modify the working part or award a pass.
       close(rows[0].b.leg,3.5);close(rows[1].b.leg,4.25);
       assert.equal(api.hasPassingPart(),false);
@@ -335,7 +335,7 @@ test('The combined bracket edits pass on reimport and neither smaller edit is su
   for(const [b,c] of [[3.5-.68,4.25-.19],[3.5-.69,4.25-.18]]){
     analyzeBracket(b,c);
     assert.equal(api.hasPassingPart(),false);
-    assert.match(get('moves').content,/Shorten flange [BC] by 0\.01″/);
+    assert.match(get('moves').content,/Shorten flange [BC] by at least 0\.01″/);
   }
 });
 
@@ -363,7 +363,7 @@ test('R2 accepts 0.250″ and 0.251″ but blocks 0.249″ independently of B2',
       const results=get('moves').content.split('</button>');
       assert.match(results[1],/<strong>R1 · Remove<.*PASS/);
       assert.match(results[2],/<strong>B2<.*PASS/);
-      assert.match(results[3],/<strong>R2 · Remove<.*FAIL.*Shorten flange C by 0\.01″/);
+      assert.match(results[3],/<strong>R2 · Remove<.*FAIL.*Shorten flange C by at least 0\.01″/);
       assert.doesNotMatch(get('moves').content,/0\.25″|clearance|ram and clamps/);
       assert.equal(api.hasPassingPart(),false);
     }else{

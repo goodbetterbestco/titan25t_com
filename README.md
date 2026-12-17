@@ -23,10 +23,10 @@ interference check treats them as filled.
 **Hole distortion risk** flags pre-cut holes in amber on the bend diagram.
 For each bend, the planner measures from the nearest edge of each hole
 to the start of the bend curve along the straight panel. The shop target
-is 75% of the selected die opening. A warning identifies the holes below
-that target and shows the smallest gap. It leaves the fit result and
-access to both Generate stages unchanged. Actual distortion depends on
-the forming process.
+is 75% of the selected die opening. A yellow **WARNING** shows how much
+farther each affected hole would need to move to reach that target.
+Check the proposed locations against the other holes and panel edges.
+The warning leaves fit results and both Generate stages unchanged.
 
 For mild steel, the planner checks the die and bend length against
 [Langmuir's tooling guide, page 2](https://forum.langmuirsystems.com/uploads/short-url/r2NRguJYinDGEbQoZOEd25KrGQC.pdf#page=2).
@@ -39,17 +39,21 @@ Each modeled bend has a matching removal row with its own fit result.
 bend. If the part would hit the punch on withdrawal, the planner checks
 for room to slide past either end and shows the direction in the removal row.
 
+Click **Bend locations** to enlarge the diagram or **Bend animation**
+to enlarge the replay. Press Escape, click × or click outside to close
+either viewer. The animation keeps its position and camera angle.
+
 Select a bend or removal to jump to that action. Play runs five seconds
 per bend, including removal. Pause, scrub the timeline or drag the view
-to inspect the motion. Double-click the view to reset the camera.
+to inspect the motion. Double-click the enlarged view to reset the camera.
 Print sheet keeps the orientation and before/after drawings. Only
 **Machine limits by stock thickness** expands and collapses.
 
 In **Bend locations**, A marks the base. B, C, D and E mark the flanges
 at B1, B2, B3 and B4, even if the planner starts with a different bend.
 Side 1 and Side 2 identify opposite surfaces of the sheet. A failed action
-suggests a design change. The planner shows amounts only after checking
-all suggested edits together on a copy of the part. The amounts describe
+suggests a design change. For fit failures, the planner shows amounts only
+after checking the edits together on a copy of the part. The amounts describe
 one modeled solution. Larger changes may introduce new conflicts. Apply
 each edit once in Fusion and analyze the new export.
 
