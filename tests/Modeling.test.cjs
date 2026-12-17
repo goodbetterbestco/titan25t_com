@@ -73,7 +73,9 @@ function inOrder(actions,patterns) {
   }
 }
 
-test('Modeling starts directly with the Fusion sheet metal rule and has no stock form',()=>{
+const physicalIds=['physical-open','physical-library','physical-find','physical-assign','physical-close'];
+
+test('Create the model starts with design setup and physical material before the sheet metal rule',()=>{
   assert.doesNotMatch(modeling,/<input(?![^>]*type="file")|<textarea|<select|id="m(?:Material|Nominal|Fields|Summary)"|mCalc|mPrior|New job/i);
   assert.match(modeling,/Reset checklist/i);
   assert.doesNotMatch(src,/Fusion_Sheet_Metal\.pdf/i);
@@ -82,17 +84,25 @@ test('Modeling starts directly with the Fusion sheet metal rule and has no stock
   assert.equal(get('mHeading').textContent,'Create the model');
   assert.equal(get('mStage').textContent,'STAGE 01 / 04');
   assert.equal(get('mPrev').hidden,true);
-  assert.equal(ids(get)[0],'design-new');
-  const [rule]=openStage(get,0);
+  const [physical,rule]=openStage(get,0);
+  assert.equal(physical.title,'Physical material');
+  assert.deepEqual(ids(get).slice(0,physical.actions.length),[
+    'design-new','design-part','design-type','design-create','design-units','design-save',...physicalIds
+  ]);
+  inOrder(physical.actions,[
+    /File > New/i,/select.*part/i,/type.*sheet metal/i,/create new/i,/document settings.*units/i,/save.*revision/i,
+    /modify.*physical material/i,/library.*Titan25T.*Favorites/i,/grade.*condition.*1018/i,
+    /drag.*part name.*browser/i,/close/i
+  ]);
+  assert.doesNotMatch(physical.actions.join(' '),/\bbody\b|thickness/i);
   assert.equal(rule.title,'Create a sheet metal rule');
-  assert.match(rule.actions[0],/File > New/i);
-  const ruleIds=ids(get);
+  assert.match(rule.actions[0],/sheet metal rules library/i);
+  const ruleIds=ids(get).slice(physical.actions.length);
   const material=ruleIds.indexOf('rule-material');
   const thickness=ruleIds.indexOf('rule-thickness');
   assert.ok(material>=0 && material<thickness);
   assert.doesNotMatch(rule.actions.slice(0,material).join(' '),/thickness|enter.*material/i);
-  assert.match(rule.actions[material],/Info.*Material/i);
-  assert.match(rule.actions[material],/grade|alloy/i);
+  assert.match(rule.actions[material],/Info.*Material.*exact name.*physical material/i);
   assert.match(rule.actions[thickness],/Info.*measured.*Thickness/i);
 });
 
@@ -155,13 +165,12 @@ test('Create the model includes all openings before inspection and defers the fl
   const get=worksheet();
   const sections=openStage(get,0);
   const rendered=steps(get);
-  assert.doesNotMatch(rendered,/<dl\b|mNotice|physical material|drag the material|create flat pattern/i);
+  assert.doesNotMatch(rendered,/<dl\b|mNotice|create flat pattern/i);
   assert.deepEqual(sections.map(s=>s.title),[
-    'Create a sheet metal rule','Model the sheet metal part','Inspect the sheet metal model'
+    'Physical material','Create a sheet metal rule','Model the sheet metal part','Inspect the sheet metal model'
   ]);
-  const [labels,build,inspect]=sections.map(s=>s.actions);
+  const [,labels,build,inspect]=sections.map(s=>s.actions);
   inOrder(labels,[
-    /new/i,/part/i,/sheet metal/i,/create new/i,/units/i,/save/i,
     /rules library/i,/default rules/i,/copy/i,/shared rules/i,/edit/i,
     /name/i,/description/i,/info.*units/i,/info.*material/i,
     /thickness/i,/minimum gap/i,/bend radius/i,/unfold method.*type.*linear/i,/k[- ]factor/i,
@@ -191,7 +200,7 @@ test('Create the model includes all openings before inspection and defers the fl
   assert.doesNotMatch(build.join(' '),/override rules/i);
   assert.match(build[26],/default\s*\(round\).*(select|choose|change|set).*trim to bend/i);
   assert.equal(build.length,32);
-  assert.doesNotMatch(sections[1].html,/<details|how to (?:cut|create) a hole or slot/i);
+  assert.doesNotMatch(sections[2].html,/<details|how to (?:cut|create) a hole or slot/i);
   const inspection=[/inspect.*measure/i,/thickness/i,/outside dimension/i,/radius/i,/angle/i,/opening/i,/close.*measure/i,/save/i];
   inspection.forEach((pattern,i)=>assert.match(inspect[i],pattern,'Inspection step '+(i+1)));
 });
@@ -473,13 +482,13 @@ for(const [version,mapping] of Object.entries(oldFusion)){
   });
 }
 
-test('A completed version 10 Fusion stage leaves the new openings actions unchecked',()=>{
+test('A completed version 10 Fusion stage leaves the new material and openings actions unchecked',()=>{
   const checked=Object.fromEntries(range(0,58).map(i=>['1-'+i,true]));
   const store=new Map([['titan25t.modeling.v10',JSON.stringify({version:10,stage:1,checked})]]);
   const get=worksheet(store);
   const done=new Set(checkedIds(get));
   const remaining=ids(get).filter(id=>!done.has(id));
-  assert.deepEqual(remaining,['model-openings','inspect-openings']);
+  assert.deepEqual(remaining,[...physicalIds,'model-openings','inspect-openings']);
   for(const id of remaining)check(get,id);
   assert.equal(worksheet(store)('mProgress').value,ids(get).length);
 });

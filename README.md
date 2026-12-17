@@ -21,8 +21,9 @@ for model assumptions, limitations and the document index.
 Open **Modeling** or follow `#modeling` for the interactive Fusion workflow.
 Each checkbox covers one action. Numbering restarts at 1 in every section.
 
-1. **Create the model** — Set the material and measured thickness under
-   **Info** in the Fusion sheet metal rule. Include all holes, slots and
+1. **Create the model** — Assign the physical material to the part in Fusion.
+   Enter the same material name and the measured thickness under **Info**
+   in the sheet metal rule. Include all holes, slots and
    cutouts in the design. Use **Unfold** and **Refold** for cuts across bends.
 2. **Analyze the bends** — On page 1, export the folded model from Fusion
    and open the STEP below the checklist. **Continue** becomes available
