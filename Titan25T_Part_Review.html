@@ -156,7 +156,7 @@ tr.match{background:#d9f1e9}
  .machineFields div{font-size:15px;padding:8px 0}.monitor{min-height:205px}
  .controls{gap:8px;padding:8px}#time{font-size:12px}
 }
-@page{size:letter landscape;margin:.28in}
+@page{size:letter landscape;margin:.5in .28in}
 @media print{
  body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  header,#print,#movie,#chart,#errors,.expand,#viewer{display:none!important}
@@ -375,9 +375,10 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  #mLive #fileButtons{margin-top:10px;justify-content:center}
 }
 @media print{
- /* Landscape Letter leaves 7.94 in (762 px) inside the page margins.
-    The file, overview and Action heading use 268 px. Five rows use 490 px. */
- .pack .sheetHeader{display:grid;height:233px;grid-template-rows:auto minmax(0,1fr)}
+ /* Half-inch top and bottom margins leave 720 px on landscape Letter.
+    Header 212 + gap 8 + bordered Action heading 26 + five 92 px rows
+    = 706 px, leaving 14 px for print rounding and font differences. */
+ .pack .sheetHeader{display:grid;height:212px;grid-template-rows:auto minmax(0,1fr)}
  .pack .fileBar{min-height:54px;text-align:right}
  .pack .fileBar .brand{display:flex;flex:none;text-align:left}
  .pack .brand svg{stroke:#c65a21}
@@ -394,17 +395,17 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  .pack .actionPage{break-inside:avoid}
  .pack .actionPage+.actionPage{break-before:page}
  .pack .repeatHeading{display:block}
- .pack .actionList{margin-top:9px}
- .pack .actionRows>*{min-height:98px;gap:10px;padding:4px 10px;break-inside:avoid;font-size:12px}
+ .pack .actionList{margin-top:8px}
+ .pack .actionRows>*{min-height:92px;gap:10px;padding:3px 10px;break-inside:avoid;font-size:12px}
  .pack .actionRows>*>:first-child{font-size:14px}
- .toolSettings,.fingerSettings{gap:1px}
+ .toolSettings,.fingerSettings{gap:1px;line-height:16px}
  .pack .grid{grid-template-columns:var(--id-width) 314px minmax(0,1fr)}
- .bendSettings{font-size:12px;line-height:19px}
+ .bendSettings{font-size:12px;line-height:17px}
  .fingerSketch{height:82px}
  .toolSketch{height:70px}
  .toolSketch text{font-size:min(17px,var(--fit))}
- .pack .labels{padding:4px 10px}
- .pack .pose svg,.pack .turn>svg{height:88px}
+ .pack .labels{padding:4px 10px;line-height:16px}
+ .pack .pose svg,.pack .turn>svg{height:84px}
  #modeling:has(.pack) .mTitle,#mDecision{display:none}
  #modeling:has(.pack){margin:0;padding:0;max-width:none}
  #modeling:has(.pack) article{border:0;overflow:visible}
