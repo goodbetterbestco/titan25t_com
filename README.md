@@ -158,7 +158,11 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
 
 1. **Create the model** — Assign the physical material to the part in Fusion.
    Enter the same material name and the measured thickness under **Info**
-   in the sheet metal rule. Include all holes, slots and
+   in the sheet metal rule. After step 10, use the **Bend radius calculator**
+   with that material, thickness and the longest bend line on your drawing.
+   Step 12 shows the calculated inside radius to enter in Fusion.
+   The suggested punch and die are preliminary. Stage 2 checks the actual
+   STEP independently. Include all holes, slots and
    cutouts in the design. Use **Unfold** and **Refold** for cuts across bends.
 2. **Analyze the bends** — On page 1, export the folded model from Fusion
    and open the STEP below the checklist. **Analyze Bends** becomes available
@@ -181,8 +185,8 @@ The export checkmarks
 track progress and are optional. Replacing a file on the upload page clears
 the previous analysis.
 
-Your browser saves one checklist per site. **Reset checklist** clears the
-checkmarks and returns to the first stage. The loaded STEP stays open.
+Your browser saves one checklist and its calculator entries per site.
+**Reset checklist** clears both and returns to the first stage. The loaded STEP stays open.
 Removing or replacing the STEP locks both
 Generate stages until the current part passes. Reloading clears the STEP
 file and returns either Generate stage to the upload page.

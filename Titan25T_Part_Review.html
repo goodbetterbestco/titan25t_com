@@ -205,6 +205,39 @@ tr.match{background:#d9f1e9}
 .mCheck:has(:checked){color:#436964;background:#f5fbfa}
 .mCheck:hover{background:#f3f8fa}
 .mCheck span{min-width:0}
+#radiusCalc{container-type:inline-size;margin:14px 0 4px;padding:15px 18px;background:#f4f9fa;border:1px solid var(--line);border-radius:9px;break-inside:avoid}
+#radiusCalc .calcHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#radiusCalc h3{font-size:16px;letter-spacing:-.2px;margin:0}
+#radiusCalc label{display:block;font-size:13px;font-weight:600}
+#radiusCalc .calcHead label{display:flex;gap:7px;align-items:center;color:var(--muted)}
+#radiusCalc :is(select,input){display:block;color:var(--ink);font:inherit;font-weight:400;font-size:15px;background:white;border:1px solid #afc6cf;border-radius:6px;padding:8px 9px;width:100%;min-width:0;height:39px;margin-top:5px}
+#radiusCalc :is(select,input):focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#radiusCalc #calcUnits{font-size:14px;width:auto;height:32px;margin:0;padding:4px 6px}
+.calcFields,.calcValues{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+#radiusCalc .calcResult{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;font-size:14px;color:var(--muted)}
+#radiusCalc .calcValues{margin:0;grid-template-columns:1fr 1.3fr 1.35fr}
+#radiusCalc .calcValues span{display:block;font-size:13px;margin-bottom:3px}
+#radiusCalc .calcValues strong{font-size:14px;color:var(--ink)}
+#radiusCalc #calcRadius{color:var(--teal);font-size:21px;line-height:1.1}
+#radiusCalc .calcError{color:#932e15}
+@container (max-width:650px){
+ .calcFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .calcFields label:first-child{grid-column:1/-1}
+ #radiusCalc .calcValues{grid-template-columns:1fr;gap:7px}
+ #radiusCalc .calcValues div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+ #radiusCalc .calcValues strong{text-align:right}
+ #radiusCalc .calcValues span{flex-shrink:0;margin:0}
+}
+@container (max-width:350px){
+ #radiusCalc .calcHead label{justify-content:space-between;width:100%}
+ #radiusCalc :is(select,input){font-size:16px}
+}
+@media(max-width:370px){
+ #radiusCalc{padding-inline:10px}
+}
+@container (max-width:255px){
+ #radiusCalc #calcGrade{font-size:14px;padding-inline:4px}
+}
 #modeling .mNotice{padding:12px 15px;border-left:3px solid #cb7428;background:#fff6eb;margin:16px 0;line-height:1.5;font-size:14px}
 .mFoot{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
 @media(max-width:960px){
@@ -996,14 +1029,17 @@ function dieIssue(stock,die,width,limits,referenceV){
 function verdict(failures,pending){
   return failures.length?'REJECT':pending.length?'HOLD':'PASS';
 }
-function checkInsideRadius(family,design,die,opening){
-  if(!die||!positive(opening)||!positive(design)||!['mild','stainless','al6061'].includes(family))return null;
+function predictedRadius(family,die,opening){
   // Langmuir's Inside Bend Radius Percentage table gives stainless 20–22%.
   // Its soft aluminum range doesn't cover 6061-T6. A different opening
   // also invalidates the catalog steel radius (e.g. D5 at 0.984 in).
-  let predicted=null;
-  if(family==='mild'&&opening===die.v)predicted=die.steelRadius;
-  if(family==='stainless')predicted=.21*opening;
+  if(family==='mild'&&opening===die.v)return die.steelRadius;
+  if(family==='stainless')return .21*opening;
+  return null;
+}
+function checkInsideRadius(family,design,die,opening){
+  if(!die||!positive(opening)||!positive(design)||!['mild','stainless','al6061'].includes(family))return null;
+  const predicted=predictedRadius(family,die,opening);
   if(!positive(predicted))return {design,predicted:null,status:'WARNING'};
   // Compare before display rounding. Allow only STEP conversion noise at
   // equality and the inclusive 10% warning boundary.
@@ -1094,7 +1130,9 @@ function loadStock(raw){
     if(grade&&!/^(?:unknown|unspecified|none|default)$/i.test(grade))labels.add(grade);
   }
   if(!labels.size)return {family:'mild',grade:stockPresets.mild[0],tensileKsi:stockPresets.mild[1],assumed:true};
-  const grade=labels.size===1?[...labels][0]:'Mixed materials';
+  return stockFromGrade(labels.size===1?[...labels][0]:'Mixed materials');
+}
+function stockFromGrade(grade){
   // Typical ultimate tensile strength for cold-drawn 1018 is 440 MPa (MatWeb M1018A).
   if(/^Steel\s*,\s*AISI\s+1018\s*,\s*Cold\s+Drawn$/i.test(grade))return {family:'mild',grade,tensileKsi:440/6.894757293168};
   const family=/\b6061[\s-]*T6\b/i.test(grade)?'al6061':
@@ -1125,6 +1163,26 @@ function startingTools(stock,width){
 // Langmuir's approximate punch capacities, not certified limits.
 // https://forum.langmuirsystems.com/t/tooling-information/44189/2
 const punchEstimates={P1:44,P2:26,P3:15,P4:20,P5:13};
+// Before a part exists, screen the longest expected bend using the same
+// stock and tooling rules as analysis. Do not assume the part clears the press.
+function recommendRadius(grade,t,width){
+  const stock={...stockFromGrade(grade),t,nominal:t,width};
+  if(!positive(stock.tensileKsi)||!positive(t)||!positive(width))return null;
+  const setup=startingTools(stock,width);
+  const {punch,die}=setup;
+  const limits=machineLimits(stock.family,t,t);
+  if(width>limits.maxLength)return {error:'The longest bend exceeds the machine limit for this thickness.'};
+  if(!die)return {error:dieIssue(stock,null,width,limits)};
+  // startingTools also returns an overloaded candidate for diagnostics.
+  const review=evaluateBend(stock,{id:'B1'},{
+    ...setup,position:'center',tonnageSource:'estimate',ratings:{punch:punchEstimates[punch]}
+  },limits);
+  if(review.failures.length||!positive(setup.tons))
+    return {error:'The estimated load exceeds the available tooling or press capacity.'};
+  const radius=predictedRadius(stock.family,dieProfiles[die],review.effectiveV);
+  if(!positive(radius))return {error:'No radius estimate is available for this material and die. Use a verified inside radius.'};
+  return {radius,punch:punchProfiles[punch].name,die:dieName(die,review.effectiveV)};
+}
 function chartRows(limits){
   $('capacityRows').innerHTML=capacityRows.map(r=>{
     const l=machineLimits(r.family,r.thickness,r.thickness);
@@ -2503,13 +2561,16 @@ function fingerAdjustment(previous,move){
 }
 // Keep inventory IDs in the solver. Name the actual profile and working
 // face on both the initial installation and subsequent changes.
+function dieName(die,V){
+ const profile=dieProfiles[die];
+ return profile.name+(profile.holder?' ('+fmt(V,3)+'″ V up)':'');
+}
 function toolDescriptions(setup){
  const {punch,die,V,punchSections,dieSections,holderSections}=setup;
  const profile=dieProfiles[die];
- const face=profile.holder?' ('+fmt(V,3)+'″ V up)':'';
  return {
    punch:punchProfiles[punch].name+' · '+pieces(punchSections),
-   die:profile.name+face+' · '+pieces(dieSections),
+   die:dieName(die,V)+' · '+pieces(dieSections),
    holder:holderSections.length?holderProfiles[profile.holder].name+' · '+pieces(holderSections):''
  };
 }
@@ -2701,9 +2762,10 @@ function bendSketches(rows,pack){
  return sketches;
 }
 const itemList=new Intl.ListFormat('en');
+// Keep at least three decimals and show smaller differences when present.
+const radiusNumber=r=>r.toFixed(9).replace(/(\.\d{3}\d*?)0+$/,'$1');
 function radiusValues({design,predicted}){
- // Keep at least three decimals and show smaller differences when present.
- const inches=r=>r.toFixed(9).replace(/(\.\d{3}\d*?)0+$/,'$1')+'″';
+ const inches=r=>radiusNumber(r)+'″';
  return 'Design '+inches(design)+' · '+(predicted===null?'No tooling estimate':'Predicted '+inches(predicted));
 }
 function radiusWarning({radius,effectiveV}){
@@ -3462,8 +3524,9 @@ const guide=[
     ["step", "Under *Info*, set *Units* to match your measurements.", "rule-units", "1-6"],
     ["step", "In *Info > Material*, enter the exact name of the physical material you assigned to the part.", "rule-material", "1-7"],
     ["step", "Under *Info*, enter the measured sheet thickness in *Thickness*.", "rule-thickness", "1-8"],
+    ["calculator"],
     ["step", "Under *Info*, set *Minimum gap* to the clearance between adjoining edges shown on your drawing, such as the gap at a box corner. Keep the copied value if no gap is specified.", "rule-gap", "1-9"],
-    ["step", "Under *Info*, enter the design inside bend radius from your sketch in *Bend radius*.", "rule-radius", "1-10"],
+    ["step", "In Fusion, set *Info > Bend radius* to", "rule-radius", "1-10"],
     ["step", "Under *Unfold Method*, set *Type* to *Linear*.", "rule-linear", "1-11"],
     ["step", "Under *Unfold Method*, keep the copied *K-factor* as a starting estimate. You’ll verify it before creating the flat pattern.", "rule-k", "1-12"],
     ["step", "Under *Bend Relief*, choose the *Shape* specified for the end of a bend. If none is specified, keep the default.", "rule-relief", "1-13"],
@@ -3506,7 +3569,7 @@ const guide=[
     ["step", "Set *Height datum* to match the drawing. *Outer faces* measures the overall outside height.", "wall-datum", "1-42"],
     ["step", "Set *Bend position* to match the drawing. *Inside* keeps the wall within the sketched base outline.", "wall-position", "1-43"],
     ["step", "Use *Flip* if the preview shows the wall on the wrong side of the base.", "wall-flip", "1-44"],
-    ["step", "Set *Bend radius* to the design inside bend radius for this wall.", "wall-radius", "1-45"],
+    ["step", "Use the *Bend radius* from your sheet metal rule for this wall.", "wall-radius", "1-45"],
     ["step", "Under *Bend override*, leave *Relief shape* at *Default* to use the rule’s bend relief.", "wall-relief", "1-46"],
     ["step", "Under *2-Bend corner override*, if *Relief shape* shows *Default (Round)*, select *Trim to Bend*. *Default (Trim to Bend)* already matches the rule.", "wall-corner", "1-47"],
     ["step", "Under *3-Bend corner override*, leave *Relief shape* at *Default*.", "wall-three", "1-48"],
@@ -3662,6 +3725,11 @@ function restore(data){
  const current=savedVersion<14?priorStages[prior]:data.stage;
  // A reload restores checkmarks, but the analyzed STEP was in memory only.
  if(guide[current])state.stage=Math.min(current,1);
+ if(savedVersion===version&&data.radius){
+  const {grade,units,thickness,length}=data.radius;
+  if([grade,thickness,length].every(v=>typeof v==='string')&&['in','mm'].includes(units))
+   state.radius={grade,units,thickness,length};
+ }
  const legacy=savedVersion<12;
  const previous=legacy?legacyChecks(data):data.checked||{};
  for(const stage of actions){
@@ -3762,6 +3830,73 @@ function progress(){
  $('mProgress').max=total;$('mProgress').value=done;
 }
 const bold=s=>s.replace(/\*([^*]+)\*/g,'<strong>$1</strong>');
+const calculator=`<div id="radiusCalc" role="group" aria-labelledby="calcTitle">
+ <div class="calcHead">
+  <h3 id="calcTitle">Bend radius calculator</h3>
+  <label>Units <select id="calcUnits"><option value="in">Inches</option><option value="mm">Millimeters</option></select></label>
+ </div>
+ <div class="calcFields">
+  <label>Physical material<select id="calcGrade">
+   <option value="">Select a material</option>
+   <option>Steel, AISI 1018, Cold Drawn</option>
+   <option>Cold-rolled steel (A1008)</option>
+   <option>Stainless steel, 304 annealed</option>
+   <option>Aluminum 6061-T6</option>
+  </select></label>
+  <label>Thickness<input id="calcThickness" type="text" inputmode="decimal" maxlength="16" autocomplete="off"></label>
+  <label>Longest bend<input id="calcLength" type="text" inputmode="decimal" maxlength="16" autocomplete="off" aria-describedby="calcHelp"></label>
+ </div>
+ <div class="calcResult" role="status" aria-atomic="true">
+  <p id="calcHelp">Use the material and thickness from steps 9 and 10. Measure the longest bend along the bend line.</p>
+  <p id="calcError" class="calcError" hidden></p>
+  <div class="calcValues" id="calcValues" hidden>
+   <div><span>Inside radius</span><strong id="calcRadius"></strong></div>
+   <div><span>Punch</span><strong id="calcPunch"></strong></div>
+   <div><span>Die</span><strong id="calcDie"></strong></div>
+  </div>
+ </div>
+</div>`;
+function setupCalculator(){
+ const grade=$('calcGrade'),units=$('calcUnits'),thickness=$('calcThickness'),length=$('calcLength');
+ const saved=state.radius;
+ grade.value=saved?.grade??'';
+ units.value=saved?.units??'in';
+ thickness.value=saved?.thickness??'';
+ length.value=saved?.length??'';
+ const dimension=field=>/^(?:\d+\.?\d*|\.\d+)$/.test(field.value.trim())?Number(field.value):NaN;
+ function update(){
+  const metric=units.value==='mm',scale=metric?25.4:1;
+  thickness.placeholder=metric?'e.g. 6.35':'e.g. 0.250';
+  length.placeholder=metric?'e.g. 127':'e.g. 5.000';
+  const invalid=[thickness,length].find(field=>field.value.trim()&&!(dimension(field)>0));
+  const result=grade.value&&!invalid&&thickness.value&&length.value?
+    recommendRadius(grade.value,dimension(thickness)/scale,dimension(length)/scale):null;
+  const error=invalid?'Enter a positive decimal number for '+(invalid===thickness?'thickness.':'the longest bend.'):result?.error;
+  const value=result?.radius?radiusNumber(result.radius*scale)+(metric?' mm':'″'):'';
+  $('calcValues').hidden=!value;
+  $('calcHelp').hidden=!!(error||value);
+  $('calcError').hidden=!error;
+  $('calcError').textContent=error||'';
+  $('calcRadius').textContent=value;
+  $('calcPunch').textContent=result?.punch||'';
+  $('calcDie').textContent=result?.die||'';
+  $('ruleRadiusValue').textContent=value||(result?.error?'a verified inside radius for your setup':'the calculated inside radius above');
+ }
+ function edit(){
+  state.radius={grade:grade.value,units:units.value,thickness:thickness.value,length:length.value};
+  update();
+  save();
+ }
+ units.onchange=()=>{
+  for(const field of [thickness,length]){
+   const n=dimension(field);
+   if(n>0)field.value=String(Number((units.value==='mm'?n*25.4:n/25.4).toPrecision(14)));
+  }
+  edit();
+ };
+ grade.onchange=thickness.oninput=length.oninput=edit;
+ update();
+}
 function render(){
  const i=state.stage;
  $('mHeading').textContent=stages[i];
@@ -3774,11 +3909,14 @@ function render(){
    return '<h2><small>'+text+'</small>'+detail+'</h2>';
   }
   if(kind==='note')return '<p class="mNotice">'+bold(text)+'</p>';
+  if(kind==='calculator')return calculator;
   const id=detail;
-  const line='<span class="mNum">'+String(++sectionStep).padStart(2,'0')+'</span><span>'+bold(text)+'</span>';
+  const value=id==='rule-radius'?' <strong id="ruleRadiusValue">the calculated inside radius above</strong>.':'';
+  const line='<span class="mNum">'+String(++sectionStep).padStart(2,'0')+'</span><span>'+bold(text)+value+'</span>';
   const notice=id==='cut-radius'?cuttingRadiusNotice():'';
   return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'>'+line+'</label>'+notice;
  }).join('');
+ if(i===0)setupCalculator();
  $('mPrev').hidden=i===0;
  $('mPrev').textContent=reviewing?'← STEP file':i===1?'← Create the model':i===2?'← Analyze the bends':'← Previous';
  $('mNext').hidden=i>1;
@@ -3827,7 +3965,7 @@ $('mNext').onclick=()=>{
  go(state.stage+1);
 };
 $('mNew').onclick=()=>{
- if(!confirm('Clear all checkmarks? The loaded STEP file will stay open.'))return;
+ if(!confirm('Clear all checkmarks and radius calculator entries? The loaded STEP file will stay open.'))return;
  state=blank();go(0);
 };
 // Use the same workflow for root, saved #modeling and old #bend-sheet links.

@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {src} = require('./bend-sheet.cjs');
+const {src,api} = require('./bend-sheet.cjs');
 
 const key = 'titan25t.modeling.v14';
 const legacyKey = 'titan25t.modeling.v1';
@@ -50,8 +50,8 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
     analyzed=false;
     showSheet(get('sheetView').mode);
   };
-  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice',script)(
-    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'');
+  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber',script)(
+    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber);
   assert.equal(get('modeling').hidden,false);
   return get;
 }
@@ -70,7 +70,7 @@ function openStage(get,index) {
   get('mNav').children[index].onclick();
   return steps(get).split('<h2>').slice(1).map(section=>({
     title:text(section.split('</small>')[1].split('</h2>')[0]),
-    actions:Array.from(section.matchAll(/<label\b[^>]*>(.*?)<\/label>/gs),m=>text(m[1])),
+    actions:Array.from(section.matchAll(/<label class="mCheck">(.*?)<\/label>/gs),m=>text(m[1])),
     html:section
   }));
 }
@@ -138,6 +138,103 @@ test('Create the model starts with design setup and physical material before the
   assert.doesNotMatch(rule.actions.slice(0,material).join(' '),/thickness|enter.*material/i);
   assert.match(rule.actions[material],/Info.*Material.*exact name.*physical material/i);
   assert.match(rule.actions[thickness],/Info.*measured.*Thickness/i);
+});
+
+const grade1018='Steel, AISI 1018, Cold Drawn';
+function calculate(get,grade=grade1018,t='0.250',length='5'){
+  get('calcGrade').value=grade;
+  get('calcGrade').onchange();
+  get('calcThickness').value=t;
+  get('calcThickness').oninput();
+  get('calcLength').value=length;
+  get('calcLength').oninput();
+}
+
+test('The radius calculator sits between steps 10 and 11 and fills step 12 without checking an action',()=>{
+  const get=worksheet(),[,rule,model]=openStage(get,0);
+  assert.match(rule.html,/data-id="rule-thickness"[^>]*>.*?mNum">10<.*?id="radiusCalc".*?data-id="rule-gap"[^>]*>.*?mNum">11</s);
+  assert.match(rule.actions[11],/^12In Fusion, set Info > Bend radius to the calculated inside radius above\./);
+  assert.match(model.actions[24],/Bend radius from your sheet metal rule/);
+  assert.equal(get('calcValues').hidden,true);
+  calculate(get);
+  assert.equal(get('ruleRadiusValue').textContent,'0.328″');
+  assert.equal(get('calcRadius').textContent,'0.328″');
+  assert.equal(get('calcPunch').textContent,'88° standard gooseneck punch');
+  assert.equal(get('calcDie').textContent,'Four-way die (1.970″ V up)');
+  assert.equal(get('calcValues').hidden,false);
+  assert.equal(get('calcError').hidden,true);
+  assert.equal(get('mProgress').value,0);
+});
+
+test('Units convert both dimensions and retain the radius through navigation, reload and reset',()=>{
+  const store=new Map(),get=worksheet(store);
+  calculate(get);
+  get('calcUnits').value='mm';
+  get('calcUnits').onchange();
+  assert.equal(get('calcThickness').value,'6.35');
+  assert.equal(get('calcLength').value,'127');
+  assert.equal(get('calcRadius').textContent,'8.3312 mm');
+  openStage(get,1);
+  openStage(get,0);
+  assert.equal(get('ruleRadiusValue').textContent,'8.3312 mm');
+  const again=worksheet(store);
+  assert.equal(again('calcGrade').value,grade1018);
+  assert.equal(again('calcUnits').value,'mm');
+  assert.equal(again('ruleRadiusValue').textContent,'8.3312 mm');
+  again('calcUnits').value='in';
+  again('calcUnits').onchange();
+  assert.equal(again('ruleRadiusValue').textContent,'0.328″');
+  again('mNew').onclick();
+  assert.equal(again('calcGrade').value,'');
+  assert.equal(again('calcLength').value,'');
+  assert.equal(worksheet(store)('calcValues').hidden,true);
+});
+
+test('Changing or clearing inputs removes both stale results and unsuitable tool recommendations',()=>{
+  const get=worksheet();
+  for(const [grade,t,length,issue] of [
+    [grade1018,'.25','16',/estimated load/i],
+    [grade1018,'.25','20',/machine limit/i],
+    [grade1018,'.5','3',/no die/i],
+    [grade1018,'.0359','5',/no compatible die/i],
+    ['Aluminum 6061-T6','.125','5',/no radius estimate/i],
+    [grade1018,'-1','5',/positive decimal/],
+    [grade1018,'0','5',/positive decimal/],
+    [grade1018,'.25','5 feet',/positive decimal/],
+    [grade1018,'','5'],[grade1018,'.25',''],['','.25','5']
+  ]){
+    calculate(get);
+    assert.equal(get('calcRadius').textContent,'0.328″');
+    calculate(get,grade,t,length);
+    assert.equal(get('calcValues').hidden,true);
+    for(const field of ['calcRadius','calcPunch','calcDie'])assert.equal(get(field).textContent,'');
+    assert.doesNotMatch(get('ruleRadiusValue').textContent,/0\.328/);
+    if(issue)assert.match(get('calcError').textContent,issue);
+    else assert.equal(get('calcHelp').hidden,false);
+  }
+});
+
+test('Calculator follows analysis for material, tool span, punch load and stainless precision',()=>{
+  const get=worksheet();
+  for(const [grade,t,width,punch,die,radius] of [
+    ['Cold-rolled steel (A1008)',.125,15,'P2','D5','0.170″'],
+    ['Cold-rolled steel (A1008)',.125,16,'P2','D1C','0.229″'],
+    ['Cold-rolled steel (A1008)',.25,16,'P2','D1D','0.328″'],
+    [grade1018,.3125,5,'P1','D1D','0.328″'],
+    ['Stainless steel, 304 annealed',.125,5,'P2','D5','0.21504″']
+  ]){
+    calculate(get,grade,String(t),String(width));
+    assert.ok(steps(get).includes('<option>'+grade+'</option>'));
+    assert.equal(get('calcRadius').textContent,radius);
+    assert.equal(get('ruleRadiusValue').textContent,radius);
+    const stock=api.loadStock("#9=MATERIAL_DESIGNATION('"+grade+"',#4);");
+    const part={...api.readPart(api.sampleText),t,width};
+    for(const b of part.bends)b.r=parseFloat(radius);
+    const [load]=api.planPart(part,stock,.41).loads.results;
+    assert.equal(load.setup.punch,punch);
+    assert.equal(load.setup.die,die);
+    assert.equal(load.radius.status,'MATCH');
+  }
 });
 
 test('Version 12 drops stock fields and stock checks without changing the Fusion checks',()=>{
@@ -457,8 +554,9 @@ test('Four stages have independent progress and restart each checklist section a
     assert.equal(get('mLive').hidden,!live);
     assert.equal(get('mSteps').hidden,i===2);
     assert.doesNotMatch(get('mCaption').textContent+' '+text(rendered),/Part & stock|material ID|stage [56]|Identify the part and stock|finalize the model|view reference/i);
-    assert.doesNotMatch(rendered,/<input(?! type="checkbox")|data-id="(?:part|stock|sketch)-/i);
-    assert.doesNotMatch(rendered,/undefined|\*|job record|stock record|At the bench|Notes for this stage|five fields|calculator|<textarea|<select/i);
+    assert.doesNotMatch(rendered,/data-id="(?:part|stock|sketch)-/i);
+    assert.doesNotMatch(rendered,/undefined|\*|job record|stock record|At the bench|Notes for this stage|five fields|<textarea/i);
+    if(i!==0)assert.doesNotMatch(rendered,/calculator|<select|<input(?! type="checkbox")/i);
     if(i===2){
       assert.deepEqual(ids(get),[]);
       assert.doesNotMatch(nav[i].innerHTML,/<small>/);
@@ -476,7 +574,7 @@ test('Four stages have independent progress and restart each checklist section a
       count+=numbers.length;
     }
     assert.equal(ids(get).length,count);
-    assert.equal((rendered.match(/<input\b/g)||[]).length,count);
+    assert.equal((rendered.match(/<input type="checkbox"/g)||[]).length,count);
     for(const id of ids(get)){
       assert.match(id,/^[a-z][a-z0-9-]*$/);
       assert.ok(!all.has(id),'Duplicate action '+id);

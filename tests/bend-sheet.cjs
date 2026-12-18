@@ -49,7 +49,7 @@ function tick(now) {
 }
 const api = new Function('document', 'window', 'requestAnimationFrame', 'cancelAnimationFrame', page + `
   return {Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry, stripPattern, boxPattern,
-          machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory, holeRisk, cuttingRadiusNotice,
+          machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory, holeRisk, cuttingRadiusNotice, recommendRadius, radiusNumber,
           loadPart, openFile, loadStock, hasAcceptedPart, hasPassingPart, prepareAnalysis, planPart, bendRows, setupChanges, fingerAdjustment, frameAt,
           poseFor, bendMs, showFrame, showSheet, dim, gaugeDim, facesFor, projectAt, rasterize,
           get job(){return job}, get elapsed(){return elapsed}};

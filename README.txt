@@ -14,6 +14,13 @@ Titan25T project documents
 SHEET METAL BEND PLANNER
 
 Titan25T_Part_Review.html
+  In Create a sheet metal rule, the calculator follows step 10. Choose
+  the physical material and enter the measured thickness and longest
+  bend line in inches or millimeters. Step 12 displays the starting
+  inside radius for Fusion. Changing units converts both dimensions.
+  The calculator screens tooling and estimated load before modeling.
+  The STEP analysis selects tooling independently for each bend.
+
   Choose Analyze the bends to drop or select a folded STEP file.
   Choose Analyze Bends once the file passes validation. The file
   stays on the device. Choose Remove or Replace file to change it.
