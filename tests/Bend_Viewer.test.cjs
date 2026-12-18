@@ -7,9 +7,10 @@ const {api,get,src,tick,pending}=require('./bend-sheet.cjs');
 const file='enclosure_bracket_5.step';
 const bracket=fs.readFileSync(path.join(__dirname,'fixtures',file),'utf8');
 const viewer=get('viewer'),body=get('viewerContent'),movie=get('movie'),scene=get('scene'),drawing=get('drawing');
+const machine=get('machineDrawing');
 
 // Extend the sheet mock with the browser operations used by the native dialog.
-for(const host of [body,movie,drawing]){
+for(const host of [body,movie,drawing,machine]){
   host.append=function(...nodes){
     for(const node of nodes){
       if(node.parentNode?.firstElementChild===node)node.parentNode.firstElementChild=null;
@@ -31,6 +32,43 @@ beforeEach(()=>{
   assert.equal(api.prepareAnalysis(),true);
   api.showSheet('analysis');
   movie.append(get('monitor'),get('controls'));
+});
+
+test('The machine sketch leads the shop pack and returns to its own panel after enlargement',()=>{
+  const panel=get('machinePanel');
+  assert.equal(panel.hidden,true);
+  api.showSheet('pack');
+  assert.equal(panel.hidden,false);
+  const overview=src.slice(src.indexOf('<div class="overview">'),src.indexOf('id="movie"'));
+  assert.match(overview,/id="machinePanel".*id="drawing".*id="setupPanel"/s);
+  const sketch=overview.match(/<svg class="machineSketch".*?<\/svg>/s)[0];
+  assert.match(sketch,/role="img" aria-label="Titan 25T press brake/);
+  // Continuation pages omit SVG defs and IDs. The drawing must stand alone.
+  assert.doesNotMatch(sketch,/<image|<use|<defs|url\(|\bid=/);
+  const original=sketch.match(/viewBox="([^"]+)"/)[1];
+  const svg={
+    viewBox:original,
+    getAttribute(key){return this[key]},
+    setAttribute(key,value){this[key]=value},
+    getBBox(){return {x:240,y:100,width:595,height:800}},
+  };
+  get('machineLabel').textContent='Titan 25T';
+  machine.append(svg);
+  const flat=drawing.content;
+  get('expandMachine').click();
+  assert.equal(viewer.open,true);
+  assert.equal(get('viewerTitle').textContent,'Titan 25T');
+  assert.equal(svg.parentNode,body);
+  assert.notEqual(svg.viewBox,original);
+  get('viewerClose').click();
+  assert.equal(svg.parentNode,machine);
+  assert.equal(svg.viewBox,original);
+  assert.equal(drawing.content,flat);
+  machine.click();
+  api.showSheet('analysis');
+  assert.equal(viewer.open,false);
+  assert.equal(svg.parentNode,machine);
+  assert.equal(panel.hidden,true);
 });
 
 test('The enlarged bend diagram preserves hole highlights and dismisses by X or backdrop',()=>{

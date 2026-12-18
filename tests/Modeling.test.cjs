@@ -7,7 +7,7 @@ const legacyKey = 'titan25t.modeling.v1';
 const modeling = src.split('<main id="modeling"')[1].split('</main>')[0];
 const legacyStore = data => new Map([[legacyKey, JSON.stringify(data)]]);
 
-function worksheet(storage = new Map(), confirm = () => true) {
+function worksheet(storage = new Map(), confirm = () => true, hash = '') {
   const nodes = {};
   function element() {
     const children = [], fields = {};
@@ -19,11 +19,11 @@ function worksheet(storage = new Map(), confirm = () => true) {
     };
   }
   const get = id => nodes[id] ??= element();
-  let paused = false;
-  const location = {hash:'#modeling'};
+  get('modeling').hidden=/<main id="modeling"[^>]*\bhidden\b/.test(src);
+  const location = {hash};
   const events = {};
   const window = {scrollTo() {}, addEventListener(name, listener) {events[name]=listener}};
-  get.navigate=hash=>{location.hash=hash;events.hashchange()};
+  get.navigate=hash=>{location.hash=hash;events.hashchange?.()};
   const localStorage = {getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v)};
   const script = src.split('<script>')[2].split('</script>')[0];
   // File validation and the real button states are exercised in Modeling_Live.
@@ -34,6 +34,7 @@ function worksheet(storage = new Map(), confirm = () => true) {
   const hasPassingPart=()=>hasAcceptedPart(true)&&passing;
   const prepareAnalysis=()=>{get.analysisCalls++;analyzed=accepted;return analyzed};
   const showSheet=mode=>{
+    assert.ok(['hidden','upload','analysis','pack'].includes(mode),'Unexpected planner view '+mode);
     get('sheetView').mode=mode;
     if(mode==='upload'){
       get('mNext').disabled=!accepted;
@@ -46,12 +47,12 @@ function worksheet(storage = new Map(), confirm = () => true) {
   };
   get.setAcceptedPart=(value,passes=true)=>{
     accepted=value;passing=passes;
-    analyzed=accepted&&get('sheetView').mode==='sheet';
+    analyzed=false;
     showSheet(get('sheetView').mode);
   };
-  new Function('$','document','window','location','localStorage','pause','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart',script)(
-    get, {createElement: element}, window, location, localStorage, () => paused=true, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart);
-  assert.ok(paused && !get('modeling').hidden);
+  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart',script)(
+    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart);
+  assert.equal(get('modeling').hidden,false);
   return get;
 }
 
@@ -64,7 +65,7 @@ const ids = get => Array.from(steps(get).matchAll(/data-id="([^"]+)"/g), m=>m[1]
 const checkedIds = get => Array.from(steps(get).matchAll(/data-id="([^"]+)" checked/g), m=>m[1]);
 const stageNames = ['Create the model','Analyze the bends',
   'Generate bending instructions','Generate cutting instructions'];
-const stageLabel=(index,page=1)=>'STAGE 0'+(index+1)+' / 04'+(index===1?' · PAGE '+page+' OF 2':'');
+const stageLabel=index=>'STAGE 0'+(index+1);
 function openStage(get,index) {
   get('mNav').children[index].onclick();
   return steps(get).split('<h2>').slice(1).map(section=>({
@@ -93,6 +94,21 @@ function inOrder(actions,patterns) {
 
 const physicalIds=['physical-open','physical-library','physical-find','physical-assign','physical-close'];
 
+test('The planner has one header and opens the same workflow at the root and old bookmarks',()=>{
+  const header=src.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+  assert.match(src,/<title>Titan 25T · Sheet Metal Bend Planner<\/title>/);
+  assert.match(text(header),/Sheet Metal Bend Planner/);
+  assert.doesNotMatch(header,/<nav\b|href="#(?:modeling|bend-sheet)"|id="(?:sheetLink|modelLink)"/);
+  for(const hash of ['','#bend-sheet','#modeling','#other']){
+    const get=worksheet(undefined,undefined,hash);
+    assert.equal(get('mHeading').textContent,stageNames[0]);
+    assert.equal(get('sheetView').mode,'hidden');
+    openStage(get,1);
+    assert.equal(get('sheetView').mode,'upload');
+    assert.equal(get('mNext').disabled,true);
+  }
+});
+
 test('Create the model starts with design setup and physical material before the sheet metal rule',()=>{
   assert.doesNotMatch(modeling,/<input(?![^>]*type="file")|<textarea|<select|id="m(?:Material|Nominal|Fields|Summary)"|mCalc|mPrior|New job/i);
   assert.match(modeling,/Reset checklist/i);
@@ -100,7 +116,7 @@ test('Create the model starts with design setup and physical material before the
   const get=worksheet();
   assert.equal(get('mStatus').textContent ?? '','');
   assert.equal(get('mHeading').textContent,'Create the model');
-  assert.equal(get('mStage').textContent,'STAGE 01 / 04');
+  assert.equal(get('mStage').textContent,'STAGE 01');
   assert.equal(get('mPrev').hidden,true);
   const [physical,rule]=openStage(get,0);
   assert.equal(physical.title,'Physical material');
@@ -301,17 +317,19 @@ test('Both Generate stages require a passing analysis, even when handlers run di
   locked();
 });
 
-test('Changing or closing the part in Bend sheet locks both Generate stages on return',()=>{
+test('Replacing or removing the STEP file from a completed review locks both Generate stages',()=>{
   for(const stage of [2,3])for(const replacement of ['failed','removed']){
     const get=worksheet();
     passAnalysis(get);
     openStage(get,stage);
     assert.equal(get('mHeading').textContent,stageNames[stage]);
-    get.navigate('#bend-sheet');
+    openStage(get,1);
+    assert.equal(get('sheetView').mode,'upload');
     get.setAcceptedPart(replacement==='failed',false);
-    get.navigate('#modeling');
+    for(const b of get('mNav').children.slice(2))assert.equal(b.disabled,true);
+    get('mNext').onclick();
     assert.equal(get('sheetView').mode,replacement==='failed'?'analysis':'upload');
-    assert.equal(get('mStage').textContent,stageLabel(1,replacement==='failed'?2:1));
+    assert.equal(get('mStage').textContent,stageLabel(1));
     for(const b of get('mNav').children.slice(2))assert.equal(b.disabled,true);
     assert.doesNotMatch(steps(get),/cam-export/);
   }
@@ -327,7 +345,7 @@ test('Analyze Bends opens results and Back restores the upload button',()=>{
   get.setAcceptedPart(true);
   get('mNext').onclick();
   assert.equal(get('mHeading').textContent,stageNames[1]);
-  assert.equal(get('mStage').textContent,stageLabel(1,2));
+  assert.equal(get('mStage').textContent,stageLabel(1));
   assert.equal(get('sheetView').mode,'analysis');
   assert.equal(get('mSteps').hidden,true);
   assert.equal(get('mLive').hidden,false);
@@ -359,31 +377,30 @@ test('Analyze Bends opens results and Back restores the upload button',()=>{
   assert.deepEqual(checkedIds(get),['design-new']);
 });
 
-test('Switching between the standalone bend sheet and Modeling restores the active view',()=>{
+test('Legacy bookmarks never interrupt an active stage or hide its progress',()=>{
   const get=worksheet();
   check(get,'inspect-close');
   passAnalysis(get);
   for(const [i,mode] of ['hidden','upload','pack','hidden'].entries()){
     openStage(get,i);
-    get.navigate('#bend-sheet');
-    assert.equal(get('modeling').hidden,true);
-    assert.equal(get('sheetView').mode,'sheet');
-    get.navigate('#modeling');
-    assert.equal(get('modeling').hidden,false);
-    assert.equal(get('sheetView').mode,mode);
-    assert.equal(get('mHeading').textContent,stageNames[i]);
-    assert.equal(get('mProgress').value,1);
+    for(const hash of ['#bend-sheet','','#other','#modeling']){
+      get.navigate(hash);
+      assert.equal(get('modeling').hidden,false);
+      assert.equal(get('sheetView').mode,mode);
+      assert.equal(get('mHeading').textContent,stageNames[i]);
+      assert.equal(get('mProgress').value,1);
+    }
   }
   openStage(get,1);
   get.setAcceptedPart(true);
   get('mNext').onclick();
   get.navigate('#bend-sheet');
+  assert.equal(get('sheetView').mode,'analysis');
   get.navigate('#modeling');
   assert.equal(get('sheetView').mode,'analysis');
   openStage(get,1);
   assert.equal(get('sheetView').mode,'upload');
   assert.equal(get('mNext').disabled,false);
-  get('mNext').onclick();
   get.navigate('#bend-sheet');
   get.setAcceptedPart(false);
   get.navigate('#modeling');

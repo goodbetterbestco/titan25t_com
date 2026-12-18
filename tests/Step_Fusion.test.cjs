@@ -82,7 +82,10 @@ test('A dropped Fusion channel with flange holes reaches analysis and keeps its 
   assert.equal(api.prepareAnalysis(),true);
   api.showSheet('analysis');
   assert.equal(api.job.stock.grade,steel);
-  assert.deepEqual(api.job.steps.map(s=>s.finger?.id||s.withdrawal||s.row.id),['F1','B1','R1','F2','B2','R2']);
+  assert.equal(get('info').textContent,'Steel, AISI 1018, Cold Drawn, 0.25″');
+  assert.deepEqual(api.job.steps.map(s=>s.withdrawal||s.row.id),['B1','R1','B2','R2']);
+  assert.deepEqual(get('moves').rows.map(r=>r.dataset.move),['0','1','2','3']);
+  assert.doesNotMatch(get('moves').content,/fingerStep|fingerSketch|class="change"|<b>[FT]\d/);
   assert.equal(api.hasPassingPart(),true);
   const drawing=get('drawing').content;
   const bands=Array.from(drawing.matchAll(/<rect [^>]*y="([^"]+)" height="([^"]+)" fill="#f9d7b3"/g),
@@ -96,7 +99,20 @@ test('A dropped Fusion channel with flange holes reaches analysis and keeps its 
   }
   api.showSheet('pack');
   assert.equal(get('drawing').content,drawing);
-  assert.match(get('moves').content,/fill="#ffffff" stroke="#254e64"/);
+  assert.equal(get('info').textContent,'Steel, AISI 1018, Cold Drawn, 0.25″');
+  assert.deepEqual(Array.from(get('setup').content.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g),m=>m.slice(1)),[
+    ['Fingers L / R','-1.50″ / +1.50″'],['Projection E','3.44″'],
+    ['Gauge X / R','3.115″ / 0.000″'],['Est. peak load','8.08 tons'],
+    ['Bends','2'],['K-factor','0.410']
+  ]);
+  const pack=get('moves').content;
+  assert.match(pack,/fill="#ffffff" stroke="#254e64"/);
+  assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([TFBR]\d)/g),m=>m[1]),['T1','F1','B1','F2','B2']);
+  const [first,second]=pack.split('<b>F2</b>');
+  assert.match(first,/Position the fingers at \(-1\.50″, \+1\.50″\)\..*Adjust the finger projection to 3\.44″\..*Position the back-gauge to \(X 3\.115″, R 0\.000″\)\..*<svg class="fingerSketch"/);
+  assert.match(second,/Position the back-gauge to \(X 4\.475″, R 0\.000″\)\..*<svg class="fingerSketch"/);
+  assert.match(second,/1\.360″ rearward/);
+  assert.doesNotMatch(second,/Position the fingers|Adjust the finger projection|R 1\.360″/);
 });
 
 test('Hole distortion warnings identify only the affected bends and leave the shop pack available',t=>{
@@ -106,13 +122,13 @@ test('Hole distortion warnings identify only the affected bends and leave the sh
   for(const mode of ['sheet','analysis']){
     api.showSheet(mode);
     const rows=get('moves').content.split('</button>').filter(Boolean).map(s=>s.replace(/<[^>]*>/g,' '));
-    assert.equal(rows.length,6);
-    const [f1,b1,r1,f2,b2,r2]=rows;
+    assert.equal(rows.length,4);
+    const [b1,r1,b2,r2]=rows;
     for(const row of [b1,r1,b2,r2])assert.match(row,/✓ PASS/);
     assert.match(b1,/B1.*✓ WARNING.*Move H1 and H3 at least 1\.32″ farther from B1\./);
     assert.match(b2,/B2.*✓ WARNING.*Move H5 and H7 at least 1\.23″ farther from B2\./);
-    assert.doesNotMatch(f1+f2,/PASS|FAIL/);
-    assert.doesNotMatch(f1+r1+f2+r2,/WARNING|Hole distortion risk/);
+    assert.doesNotMatch(get('moves').content,/fingerStep|fingerSketch|class="change"|<b>[FT]\d/);
+    assert.doesNotMatch(r1+r2,/WARNING|Hole distortion risk/);
     const highlights=get('drawing').content.match(/<circle [^>]*class="atRisk"[^>]*>/g)||[];
     assert.deepEqual(highlights.map(tag=>tag.match(/data-hole="(H\d+)"/)[1]),['H1','H3','H5','H7']);
   }
@@ -191,11 +207,9 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.doesNotMatch(rows[1].why,/B2 flange hits/);
       assert.doesNotMatch(rows[1].why,/finger|Punch/);
       const results=get('moves').content.split('</button>').filter(Boolean);
-      assert.equal(results.length,6);
-      const [f1,b1,r1,f2,b2,r2]=results;
-      assert.match(f1,/<b>F1<\/b>/);
-      assert.match(f2,/<b>F2<\/b>/);
-      assert.doesNotMatch(f1+f2,/PASS|FAIL|tons/);
+      assert.equal(results.length,4);
+      const [b1,r1,b2,r2]=results;
+      assert.doesNotMatch(get('moves').content,/fingerStep|fingerSketch|class="change"|<b>[FT]\d/);
       assert.match(b1,/<strong>B1<.*PASS/);
       assert.match(r1,/<strong>R1<.*Side removal · right.*PASS/);
       assert.match(b2,/<strong>B2<.*FAIL.*Shorten flange B by at least 0\.69″\./);
@@ -208,7 +222,10 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.equal(api.hasPassingPart(),false);
       const moves=get('moves');
       for(const [index,start] of [4950,10950].entries()){
-        const removal=index*3+2;
+        const removal=index*2+1;
+        moves.onclick({target:moves.rows[removal-1]});
+        assert.equal(api.elapsed,rows[index].bendStart);
+        assert.equal(moves.rows[removal-1].attrs['aria-current'],'step');
         moves.onclick({target:moves.rows[removal]});
         assert.equal(api.elapsed,start);
         assert.deepEqual(api.frameAt(api.elapsed,2,rows),{index,phase:4,u:0});
@@ -217,12 +234,12 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
         assert.equal(moves.rows[removal-1].attrs['aria-current'],'step');
         assert.equal(moves.rows[removal].attrs['aria-current'],'false');
       }
-      api.showFrame(5999);
-      assert.equal(moves.rows[2].attrs['aria-current'],'step');
-      api.showFrame(6000);
-      assert.equal(moves.rows[3].attrs['aria-current'],'step');
-      api.showFrame(7000);
-      assert.equal(moves.rows[4].attrs['aria-current'],'step');
+      // Back-gauge movement leads into its bend without an extra result.
+      for(const [ms,current] of [[0,0],[999,0],[1000,0],[5999,1],[6000,2],[6999,2],[7000,2]]){
+        api.showFrame(ms);
+        assert.deepEqual(moves.rows.map(r=>r.attrs['aria-current']),
+          moves.rows.map((_,i)=>i===current?'step':'false'));
+      }
     }
     assert.equal(get('mDecision').hidden,false);
     assert.equal(get('mNext').hidden,false);
@@ -368,7 +385,7 @@ test('R2 accepts 0.250″ and 0.251″ but blocks 0.249″ independently of B2',
       assert.match(row.why,/0\.25″/);
       assert.match(row.why,/ram/i);
       assert.doesNotMatch(row.why,/\bhits?\b|collision/i);
-      const [,,r1,,b2,r2]=get('moves').content.split('</button>');
+      const [,r1,b2,r2]=get('moves').content.split('</button>');
       assert.match(r1,/<strong>R1<.*PASS/);
       assert.match(b2,/<strong>B2<.*PASS/);
       assert.match(r2,/<strong>R2<.*FAIL.*Shorten flange C by at least 0\.01″/);

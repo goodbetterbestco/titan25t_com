@@ -11,14 +11,12 @@ Project branches
 
 Titan25T project documents
 
-BEND SHEET    /    14 DEC 2026
+SHEET METAL BEND PLANNER
 
 Titan25T_Part_Review.html
-  Choose a STEP file, drop it on the opening screen or pick an example.
-  Close part returns to the empty screen. Files stay on the device.
-  Selecting 0.12″ CRS box loads
-  the 8 × 6 × 1.5 in example with K = 0.410 and centered P2 / D5 tooling.
-  The original channel and box examples keep their reference K of 0.400.
+  Choose Analyze the bends to drop or select a folded STEP file.
+  Choose Analyze Bends once the file passes validation. The file
+  stays on the device. Choose Remove or Replace file to change it.
 
   Submit one solid with analytic planar faces and circular bends, in
   inches or metric units. Boxes must have four equal-height 90° walls,
@@ -58,37 +56,48 @@ Titan25T_Part_Review.html
 
   The planner evaluates 24 orders for a box, two for a channel or Z
   and one for an angle. It selects one order using the owned inventory
-  and shows the starting setup as T1. Amber rows T2, T3 and so on
-  show each change of tooling or sections in sequence. The bend IDs
-  match the flat pattern.
+  and lists each bend and removal for analysis. The bend IDs match
+  the flat pattern. In Generate bending instructions, T1 is the first
+  action below Machine setup. T2, T3 and so on show each later change
+  of tooling or sections. Shading alternates by row. The front views
+  show each centered section in order from the operator's left. The
+  sketch on the right shows the tools from the machine's right end.
+  On a four-way die it shows all four grooves with the selected V up.
 
   F1 sets the backgauge before the first bend. F2, F3 and later steps
-  appear only when the settings change. In the top view the die is at
-  the bottom. Dashed outlines show the previous positions. An arrow
-  shows the direction of travel. Use the printed values for distances.
+  appear only when the settings change. The solid line marks the die.
+  Each gray finger has a line across it marking the upper stop and an
+  inward point marking the lower stop. Arrows point from the solid
+  gray fingers to their dashed targets. Each finger
+  can appear near or far from the die and at center or out to its side.
+  F1 sets up the first change in each direction independently. With no
+  later moves, both fingers start wide at the rear and finish together
+  near the die. Use the written settings for distances.
+  The back-gauge instruction gives the target X and R settings.
+  X travel appears separately below the instruction.
 
   In each top view, the gauge is at the top. Orange marks the active
-  flange and apricot marks the bend. The first image shows the blank
-  aligned for the first bend with the indicated side up. For later
-  bends, the left image shows
-  the part after removal and the right shows how it enters. CW means
-  clockwise as seen from above. Before and After show the part at
-  insertion and after it returns to level.
+  flange and apricot marks the bend. The first top view shows the blank
+  on the left. The instructions say which side faces up. For later
+  bends, the left image shows the part after removal and the right
+  shows how it enters. CW means clockwise as seen from above. The two
+  angled views show the part at insertion and after it returns to level.
+  The top views share one scale. The angled views share a second scale.
 
   Click the diagram to enlarge it. Click the animation to open the
   replay in its own viewer with the same timeline and camera angle.
   Press Escape, click × or click outside the viewer to close it.
 
   Play runs one second per finger move and five seconds per bend.
-  Moving fingers turn teal. The first approach is illustrative because
+  Fingers start grey and turn teal during movement. The first approach is illustrative because
   the starting position is unknown. Later moves start at the previous
   settings. The blank starts aligned and turns between bends.
-  Each cycle shows insertion, clamp,
-  bend, retraction and removal. Playback time is illustrative.
+  Each cycle shows insertion, clamp, bend, retraction and removal.
+  Playback time is illustrative.
   Pause or drag the timeline to inspect a pose.
   With the timeline focused, use the left and right arrows to move by
   0.25 s, Home to return to the start or End to see the finished pose.
-  Select a finger move, bend or removal to pause at its start.
+  Select a bend or removal to pause at its start.
   B1 is followed by R1, B2 by R2 and so on, even
   when the planner changes the order. Each removal has its own fit
   result and direction. Drag the view to orbit and double-click the
@@ -107,21 +116,26 @@ Titan25T_Part_Review.html
   tool selection or cause a different failure. Review design intent
   before editing in Fusion. Only a new STEP changes the loaded part.
 
-  Print sheet uses landscape US Letter and keeps the bend drawings,
-  setup changes and fit results. The animation and chart are omitted.
+  Print shop pack uses landscape US Letter. Each page includes a
+  Titan 25T sketch, the flat pattern, machine setup and five action rows.
+  Select either drawing to enlarge it. A tooling or finger
+  adjustment stays on the same page as its bend. Unused rows are blank.
 
 SETUP AND MODELED FIT
 
-  The sheet rounds dimensions to 0.01 in and backgauge X and R to
-  0.005 in. These display increments do not set part tolerances.
-  All calculations and fit checks use the original values. Hover over
-  the part summary or a machine limits row to see the stock thickness
-  before display rounding.
+  The material and thickness appear below the filename. Machine setup
+  gives the initial finger positions, projection E, gauge X and R,
+  estimated peak load, bend count and K-factor. The sheet rounds
+  dimensions to 0.01 in and backgauge X and R to 0.005 in. These
+  display increments do not set part tolerances. All calculations and
+  fit checks use the original values.
 
-  T1 lists the centered punch, die and any holders. F1 gives the
+  T1 names the centered punch, die and any holders. For a four-way
+  die, it specifies the V opening to face up. F1 gives the
   initial finger centers, projection E and gauge settings X and R.
   Finger centers are signed distances in inches from bed center as viewed
-  by the operator. Negative is left and positive is right. E is the
+  by the operator. Negative is left and positive is right. Fit checks
+  keep rectangular envelopes around the angled finger tips. E is the
   common projection from the block front to the lower stop. Changes
   show the new values. An omitted setting carries forward.
 
@@ -329,7 +343,7 @@ EARLIER DOCUMENTS
 
 archive/Fusion_Sheet_Metal_Project_Reference.pdf
 archive/Fusion_Sheet_Metal.pdf
-  Historical guides. Use the Modeling tab for the current procedure.
+  Historical guides. Use the planner for the current procedure.
 
 Earlier_Documents/Titan_Machine_Section_Review.png
 Earlier_Documents/Titan_Machine_Updated_Model_Review.png

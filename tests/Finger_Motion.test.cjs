@@ -15,21 +15,144 @@ function palette(row,g,name){
   return [...new Set(api.facesFor(row.ctx,own,project,true).map(f=>f.fill))];
 }
 
-test('The bracket has selectable F1 and F2 with the same settings on the printed sequence',()=>{
-  const sequence=api.job.steps.map(s=>s.finger?.id??s.withdrawal??s.row.id);
-  assert.deepEqual(sequence,['F1','B1','R1','F2','B2','R2']);
-  for(const mode of ['analysis','sheet','pack']){
+test('Only the shop pack includes setup actions and travel is separate from the X/R target',()=>{
+  const sequence=api.job.steps.map(s=>s.withdrawal??s.row.id);
+  assert.deepEqual(sequence,['B1','R1','B2','R2']);
+  for(const mode of ['analysis','sheet']){
     const html=api.bendRows(api.job,mode);
-    assert.equal(html.match(/class="fingerSketch"/g).length,2);
-    assert.match(html,/F1<.*?X 3\.115″.*?R 0\.000″.*?B1<.*?F2<.*?X 3\.115″ → 4\.475″.*?1\.360″ rearward.*?B2</);
-    assert.doesNotMatch(html,/Before B2|X →/);
-    for(const row of html.split(/<button |<div class="fingerStep">/).filter(s=>s.includes('fingerSketch'))){
-      assert.doesNotMatch(row,/PASS|FAIL|WARNING/);
+    assert.doesNotMatch(html,/fingerSketch|<b>[FT]\d|Position the back-gauge/);
+  }
+  const pack=api.bendRows(api.job,'pack');
+  assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([FTBR]\d)/g),m=>m[1]),['T1','F1','B1','F2','B2']);
+  assert.match(pack,/T1<.*?88° standard gooseneck punch.*?Four-way die \(1\.970″ V up\).*?Four-way die holder.*?F1<.*?X 3\.115″, R 0\.000″.*?B1<.*?F2<.*?X 4\.475″, R 0\.000″.*?1\.360″ rearward.*?B2</);
+  assert.doesNotMatch(pack,/\b(?:P2|D1D|H1)\b/);
+  assert.match(pack,/<strong>B1<\/strong><div class="bendSettings"><span>Side 1 up<\/span><span>90° up · 5\.00″<\/span><span>Side removal · right<\/span>/);
+  assert.doesNotMatch(pack,/Before B2|X →|PASS|FAIL|WARNING|R 1\.360″/);
+  assert.doesNotMatch(pack.split('<b>F2</b>')[1],/Position the fingers|Adjust the finger projection/);
+  const reversed={...rows[1].finger,from:rows[1].finger.to,to:rows[1].finger.from};
+  const reverseHtml=api.bendRows({...api.job,rows:[{...rows[1],finger:reversed}]},'pack');
+  assert.match(reverseHtml,/Position the back-gauge to \(X 3\.115″, R 0\.000″\).*1\.360″ forward/);
+});
+
+function sketchesFor(rows){
+  const pack=api.bendRows({...api.job,rows},'pack');
+  return Array.from(pack.matchAll(/<svg class="fingerSketch".*?<\/svg>/g),m=>m[0]);
+}
+function tips(s,cls){
+  return Array.from(s.matchAll(/<g class="(\w+)" transform="translate\(([^ ]+) ([^)]+)\) scale\(([^ ]+) ([^)]+)\)"/g))
+    .filter(m=>m[1]===cls).map(m=>m.slice(2).map(Number));
+}
+
+function arrows(s){
+  return Array.from(s.matchAll(/class="fingerArrow" transform="translate\(([^ ]+) ([^)]+)\) rotate\(([^)]+)\)"/g),
+    m=>m.slice(1).map(Number));
+}
+
+test('Arrows run from the gray fingers with upper stops toward the dashed targets',()=>{
+  const [first,second]=sketchesFor(rows);
+  for(const s of [first,second]){
+    assert.equal((s.match(/class="previousTip"[^>]*fill="#b5aea4" stroke="#655f58">.*?ZM-1 -1H1"/g)||[]).length,2);
+    assert.equal((s.match(/class="fingerTip"[^>]*fill="none"[^>]*stroke-dasharray/g)||[]).length,2);
+    const start=tips(s,'previousTip'),end=tips(s,'fingerTip');
+    const moves=arrows(s);
+    assert.equal(moves.length,2);
+    for(const [i,[x,y,angle]] of moves.entries()){
+      assert.equal(x,start[i][0]);
+      assert.equal(y,start[i][1]-18.5);
+      near(angle,Math.atan2(end[i][1]-start[i][1],end[i][0]-start[i][0])*180/Math.PI);
     }
   }
-  const reversed={...rows[1].finger,from:rows[1].finger.to,to:rows[1].finger.from};
-  const reverseHtml=api.bendRows({...api.job,steps:[{row:rows[1],finger:reversed}]},'analysis');
-  assert.match(reverseHtml,/X 4\.475″ → 3\.115″.*1\.360″ forward/);
+});
+
+test('With no later adjustment F1 shows both fingers moving from the far sides to the near center',()=>{
+  const [start]=sketchesFor([rows[0]]);
+  const [left,right]=tips(start,'fingerTip'),[oldLeft,oldRight]=tips(start,'previousTip');
+  assert.ok(oldLeft[0]<left[0]&&left[0]<90&&90<right[0]&&right[0]<oldRight[0]);
+  assert.ok(oldLeft[1]<left[1]&&left[1]<96);
+  assert.equal(oldLeft[1],oldRight[1]);
+  assert.equal(left[1],right[1]);
+  assert.equal(oldLeft[0]+oldRight[0],180);
+  assert.equal(left[0]+right[0],180);
+});
+
+test('F1 ends close for rearward travel and far for forward travel, keeping both fingers centered for X-only moves',()=>{
+  const [first,second]=sketchesFor(rows);
+  for(const s of [first,second]){
+    assert.doesNotMatch(s,/<rect|<text|marker/);
+    assert.match(s,/<path d="M4 96H176" stroke="[^"]+"\/>/);
+    assert.match(s,/L-1 -0\.635Z/);
+  }
+  const close=tips(first,'fingerTip'),far=tips(second,'fingerTip');
+  assert.ok(close[0][2]>0&&close[1][2]<0);
+  assert.ok(close[0][1]>far[0][1]);
+  assert.deepEqual(tips(second,'previousTip'),close);
+  assert.deepEqual(far.map(p=>p[0]),close.map(p=>p[0]));
+  assert.deepEqual(far.map(p=>p[1]),tips(first,'previousTip').map(p=>p[1]));
+  const from=rows[0].finger.to;
+  const next={...rows[1],finger:{id:'F2',from,to:{...from,x:from.x-.5}}};
+  const [start,finish]=sketchesFor([rows[0],next]);
+  assert.deepEqual(tips(start,'previousTip').map(p=>p[1]),close.map(p=>p[1]));
+  assert.deepEqual(tips(start,'fingerTip'),far);
+  assert.deepEqual(tips(finish,'previousTip'),far);
+  assert.deepEqual(tips(finish,'fingerTip'),close);
+  assert.equal(sketchesFor([rows[0]])[0],first);
+});
+
+test('Each finger looks ahead to its own first horizontal move and holds that position through other adjustments',()=>{
+  const p=rows[0].finger.to;
+  const positions=[p,{...p,x:p.x+.8},{...p,x:p.x+.8,left:p.left+.2},
+    {...p,x:p.x+.8,left:p.left+.2,right:p.right+.5},{...p,x:p.x+.8,left:p.left+.2,right:p.right+.5,r:p.r+.1},
+    {...p,x:p.x+.4}];
+  const moves=positions.map((to,i)=>i?{...rows[1],finger:{id:'F'+(i+1),from:positions[i-1],to}}:rows[0]);
+  const [initial,back,inward,outward,raise,reverse]=sketchesFor(moves);
+  const before=s=>tips(s,'previousTip'),after=s=>tips(s,'fingerTip');
+  // F1 must end with the left finger wide and the right finger centered.
+  assert.ok(after(initial)[0][0]<before(initial)[0][0]);
+  assert.ok(after(initial)[1][0]<before(initial)[1][0]);
+  assert.deepEqual(before(back),after(initial));
+  assert.deepEqual(after(back).map(p=>p[0]),after(initial).map(p=>p[0]));
+  assert.deepEqual(before(inward),[after(back)[0]]);
+  assert.ok(after(inward)[0][0]>after(back)[0][0]);
+  assert.deepEqual(after(inward)[1],after(back)[1]);
+  assert.deepEqual(before(outward),[after(inward)[1]]);
+  assert.ok(after(outward)[1][0]>after(inward)[1][0]);
+  assert.deepEqual(after(outward)[0],after(inward)[0]);
+  assert.deepEqual(before(raise),[]);
+  assert.deepEqual(after(raise),after(outward));
+  assert.doesNotMatch(raise,/stroke-dasharray|fingerArrow/);
+  for(const s of [inward,outward]){
+    assert.equal(arrows(s).length,1);
+    assert.equal((s.match(/stroke-dasharray/g)||[]).length,1);
+    assert.equal((s.match(/fill="#b5aea4"/g)||[]).length,2);
+  }
+  assert.deepEqual(before(reverse),after(raise));
+  assert.deepEqual(after(reverse),after(initial));
+});
+
+test('F1 looks past bends and lateral-only adjustments without inventing X motion',()=>{
+  const from=rows[0].finger.to,to={...from,left:from.left-.5};
+  const manual={...rows[1],finger:{id:'F2',from,to}};
+  const next={...rows[1],finger:{id:'F3',from:to,to:{...to,x:to.x-.8}}};
+  const [start,adjust,finish]=sketchesFor([rows[0],{...rows[1],finger:null},manual,next]);
+  const rear=tips(start,'fingerTip')[0][1];
+  assert.equal(tips(adjust,'previousTip').length,1);
+  assert.equal(tips(adjust,'previousTip')[0][1],rear);
+  assert.equal(tips(adjust,'fingerTip')[0][1],rear);
+  assert.ok(tips(adjust,'fingerTip')[0][0]<tips(adjust,'previousTip')[0][0]);
+  assert.equal(tips(finish,'previousTip')[0][1],rear);
+  assert.ok(tips(finish,'fingerTip')[0][1]>rear);
+});
+
+test('The lower fingers show pointed inner corners while keeping the conservative collision envelopes',()=>{
+  const g=api.poseFor(rows[0],0,1);
+  for(const side of ['Left','Right']){
+    const finger=tool(g,side+' finger');
+    const faces=api.facesFor(rows[0].ctx,{...g,tools:[finger],work:[]},api.projectAt(0,Math.PI/2),true);
+    const front=x=>Math.min(...faces.flatMap(face=>face.points).filter(p=>p[0]===x).map(p=>-p[1]));
+    near(front(side==='Left'?finger.r:finger.l),finger.y0);
+    near(front(side==='Left'?finger.l:finger.r),finger.y0+.635);
+    assert.equal(finger.v.filter(([y])=>y===finger.y0).length,2);
+  }
 });
 
 test('F1 and F2 ease between positions with a stationary blank, raised punch and moving supports',()=>{
@@ -48,7 +171,7 @@ test('F1 and F2 ease between positions with a stationary blank, raised punch and
       near(g.tip,parked.tip);
       for(const name of ['Left finger','Right finger']){
         near(tool(g,name).y0,expected);
-        assert.deepEqual(palette(row,g,name),[offset<1000?'#0ab6a5':'#b5aea4']);
+        assert.deepEqual(palette(row,g,name),[offset>0&&offset<1000?'#0ab6a5':'#b5aea4']);
       }
       for(const name of ['Gauge beam','Gauge block','Gauge riser']){
         near(tool(g,name).y0,expected+row.finger.to.projection);

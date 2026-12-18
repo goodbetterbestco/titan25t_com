@@ -197,7 +197,7 @@ test('STEP import prepares a read-only bend sheet with automatic estimates and n
   assert.equal(stock.family,'mild');
   almost(stock.nominal,.120);almost(stock.tensileKsi,60);
   almost(flat.bends[0].d,1.3823824633);
-  assert.match(get('info').textContent,/CRS · A1008.*0\.12″ thick.*8\.00″ × 6\.00″ × 1\.50″.*4 bends/);
+  assert.equal(get('info').textContent,'CRS · A1008 (assumed), 0.12″');
   assert.match(get('moves').content,/7\.42″/);
   assert.match(get('drawing').content,/10\.53″/);
   assert.match(get('capacityRows').content,/>0\.13<\/td><td>1\.00<\/td><td>33\.00</);
@@ -225,7 +225,10 @@ test('Shop dimensions round to hundredths, gauge X/R to the nearest five thousan
   get('sample').click();
   assert.match(get('drawing').content,/7\.63″/);
   almost(api.job.flat.depth,7.625);
-  assert.match(get('moves').content,/F2.*X 0\.750″ → 0\.875″.*0\.125″ rearward/);
+  assert.doesNotMatch(get('moves').content,/fingerStep|class="change"|<b>[TF]\d/);
+  const pack=api.bendRows(api.job,'pack');
+  assert.match(pack,/F1.*\(X 0\.750″, R 0\.000″\).*F2.*\(X 0\.875″, R 0\.000″\)/);
+  assert.match(pack,/F2.*0\.125″ rearward/);
 });
 test('STEP stock labels survive import and new jobs reset material assumptions',()=>{
   const tagged=label=>api.sampleText.replace('DATA;', 'DATA;\n#99990='+label+';');
@@ -269,13 +272,13 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   assert.match(get('drawing').content,/SIDE 1 UP/);
   const {part:model,flat:v,loads}=api.job;
   const moves=get('moves');
-  assert.equal(moves.rows.length,9);
+  assert.equal(moves.rows.length,8);
   assert.match(moves.content,/<strong>B1 · Front<.*Widen base A between flanges D and E by at least 0\.18″/);
   assert.match(moves.content,/<strong>R1<.*FAIL.*Shorten all four flanges by at least 0\.18″/);
   assert.match(moves.content,/<strong>R2<.*FAIL.*B1 and R1/);
-  moves.onclick({target:moves.rows[6]});
+  moves.onclick({target:moves.rows[5]});
   assert.equal(api.elapsed,14950);
-  moves.onclick({target:moves.rows[7]});
+  moves.onclick({target:moves.rows[6]});
   assert.equal(api.elapsed,16000);
   assert.deepEqual([model.outsideX,model.outsideY,model.height,model.t,model.r],[8,6,1.5,.06,.1]);
   assert.equal(v.outline.length,12);
@@ -321,9 +324,11 @@ test('Reopening a different file resets dimensions, results, and diagrams',()=>{
   const broken=api.boxText.replace(/CYLINDRICAL_SURFACE\(([^,]+),([^,]+),[^)]+\)/,'CYLINDRICAL_SURFACE($1,$2,9.0)');
   assert.notEqual(broken,api.boxText);assert.throws(()=>api.readPart(broken),/Unsupported box/);
   get('sample').click();
-  assert.equal(get('moves').rows.length,6);
-  assert.doesNotMatch(get('moves').content,/Before B3|B4 after|<b>T2<|Change tooling/);
-  assert.equal(get('setupTitle').textContent,'T1 · Starting setup');
+  assert.equal(get('moves').rows.length,4);
+  assert.doesNotMatch(get('moves').content,/Before B3|B4 after|<b>[FT]\d|Change tooling|fingerStep/);
+  const pack=api.bendRows(api.job,'pack');
+  assert.match(pack,/<b>T1<.*<b>F1</);
+  assert.doesNotMatch(pack,/<b>T2<|B4 after/);
   almost(api.job.flat.width,8);almost(api.job.flat.depth,7.625);
 
 });

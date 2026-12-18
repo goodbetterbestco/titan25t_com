@@ -15,6 +15,8 @@ function element(id) {
   return {
     id, style: {}, attrs: {}, rows: [], classList:{add() {}, remove() {}},
     append(child) { child.parentNode = this; },
+    cloneNode() { return element('headerCopy'); },
+    removeAttribute(key) { delete this.attrs[key]; },
     setAttribute(key, value) { this.attrs[key] = String(value); },
     click() { this.onclick(); },
     set innerHTML(value) {
@@ -25,6 +27,9 @@ function element(id) {
       }
     },
     querySelectorAll(selector) {
+      if (id === 'moves' && selector === '.repeatHeading')
+        return Array.from(this.content.matchAll(/class="repeatHeading"/g), () => element('headingSlot'));
+      if (id === 'headerCopy') return [];
       assert.equal(selector, '.bend');
       return this.rows;
     },

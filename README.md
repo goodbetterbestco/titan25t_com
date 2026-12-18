@@ -1,8 +1,8 @@
-# Titan 25T bend sheet
+# Titan 25T Sheet Metal Bend Planner
 
 Open [Titan25T_Part_Review.html](Titan25T_Part_Review.html) in a browser.
-Drop in a STEP file, choose one from disk or select an example. The sheet
-automatically shows the flat pattern, starting setup and a fixed bend order.
+Follow **Create the model** or go directly to **Analyze the bends** to
+drop in a folded STEP file. Select **Analyze Bends** after validation.
 Change the source file and reopen it to revise the part. All processing
 runs locally in the browser.
 
@@ -34,15 +34,30 @@ The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
 actual catalog opening for the load estimate. The press, punch, available
 tool lengths and shop limits can still rule out a bend.
 
-On the bend sheet and in the shop pack, **T1** lists the initial punch,
-die and any holders. **T2**, **T3** and later rows show what to change
-before the next bend. Tooling numbers follow the order of use.
+**Analyze the bends** lists bends and removals.
+**Generate bending instructions** shows a Titan 25T sketch, the calculated
+flat pattern, **Machine setup** and the action list. Select either drawing
+to enlarge it. The filename is followed by the
+material and thickness. Machine setup lists the initial finger positions,
+projection E, gauge X and R, estimated peak load, bend count and K-factor.
+The first action, **T1**, names the punch, die and any holders and identifies
+the upward-facing V on a four-way die. **T2**, **T3** and later rows show
+what to change before the next bend. Shading alternates by row.
+Read the punch and die sections in the front views from the operator’s left.
+The sketch on the right shows the tools from the machine’s right end.
+It shows all four grooves on a four-way die with the selected V facing up.
 
 **F1** gives the left and right finger positions, projection E and gauge
 settings X and R for the first bend. **F2**, **F3** and later
-steps appear only when the settings change. The sketch looks down on the
-die with the rear of the machine at the top. Dashed outlines show the
-previous position. The animation highlights moving fingers in teal.
+steps appear only when the settings change. Arrows point from the solid
+gray fingers to their dashed targets. Each gray finger has a line across
+it marking the upper stop and a pointed tip marking the lower stop.
+The solid line is the die. Each finger can appear near or far from the die,
+at the center or out to its side. F1 sets up the first change in each
+direction independently. With no later moves, both fingers start wide at
+the rear and finish together near the die. Use the written settings for
+distances. Travel is shown separately from the X and R targets.
+In the animation the fingers start grey and turn teal during movement.
 The initial approach is illustrative because the starting position is unknown.
 
 Each modeled bend has a matching removal row with its own fit result.
@@ -54,12 +69,18 @@ Click **Bend locations** to enlarge the diagram or **Bend animation**
 to enlarge the replay. Press Escape, click × or click outside to close
 either viewer. The animation keeps its position and camera angle.
 
-Select a finger move, bend or removal to jump to that action. Play runs one
+Select a bend or removal to jump to that action. Play runs one
 second per finger move and five seconds per bend, including removal.
 Pause, scrub the timeline or drag the view
 to inspect the motion. Double-click the enlarged view to reset the camera.
-Print sheet keeps the orientation and before/after drawings. Only
-**Machine limits by stock thickness** expands and collapses.
+
+**Print shop pack** uses five action rows per landscape Letter page.
+Each tooling or finger adjustment stays with its bend. Unused rows are
+blank. The machine sketch, flat pattern and setup repeat on each printed page.
+In a bend row, the instructions on the left identify which side faces up.
+Read the top views from left to right, starting with the initial blank in
+the left position. The angled views show the part before and after bending.
+All top views use one scale and all angled views use another.
 
 In **Bend locations**, A marks the base. B, C, D and E mark the flanges
 at B1, B2, B3 and B4, even if the planner starts with a different bend.
@@ -81,7 +102,6 @@ for model assumptions, limitations and the document index.
 
 ## Modeling
 
-Open **Modeling** or follow `#modeling` for the interactive Fusion workflow.
 Each checkbox covers one action. Numbering restarts at 1 in every section.
 
 1. **Create the model** — Assign the physical material to the part in Fusion.
@@ -99,19 +119,19 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
 3. **Generate bending instructions** — Print the shop pack for the same
    STEP. The first top view shows the blank aligned for the first bend,
    with the gauge at the top. Later views show how to turn or flip the
-   part between bends. The pack includes the calculated layout, starting
-   setup, setup changes and before/after views.
+   part between bends. The pack includes the calculated layout, machine
+   setup and an action list with before and after views.
 4. **Generate cutting instructions** — Create the flat pattern in Fusion
    Design after checking the radius and K-factor. In Manufacture, simulate
    the plasma toolpaths and post the CrossFire PRO G-code to Downloads.
 
-Modeling shares the current STEP with **Bend sheet**. The export checkmarks
+The export checkmarks
 track progress and are optional. Replacing a file on the upload page clears
-the previous analysis. Example parts stay in **Bend sheet**.
+the previous analysis.
 
 Your browser saves one checklist per site. **Reset checklist** clears the
 checkmarks and returns to the first stage. The loaded STEP stays open.
-Switching tabs pauses playback. Closing or replacing the STEP locks both
+Removing or replacing the STEP locks both
 Generate stages until the current part passes. Reloading clears the STEP
 file and returns either Generate stage to the upload page.
 
