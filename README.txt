@@ -14,10 +14,11 @@ Titan25T project documents
 SHEET METAL BEND PLANNER
 
 Titan25T_Part_Review.html
-  In Create a sheet metal rule, the calculator follows step 10. Choose
+  The Sheet metal rule calculator follows step 10. Choose
   the physical material and enter the measured thickness and longest
   bend line in inches or millimeters. Step 12 displays the starting
-  inside radius for Fusion. Changing units converts both dimensions.
+  inside radius for Fusion. Step 14 displays the K-factor. Changing units
+  converts the dimensions and leaves the K-factor unchanged.
   The calculator screens tooling and estimated load before modeling.
   The STEP analysis selects tooling independently for each bend.
 
@@ -313,7 +314,21 @@ documents/Titan25T_Tonnage_Review.pdf
   load. A chart entry alone cannot qualify a setup.
 
 Titan25T_Part_Review.html
-  New imports start at K = 0.410. The planner reads STEP material
+  The calculator and imported part use the longest bend to select the
+  predicted radius for the K-factor estimate. Air bending estimates
+  follow https://sheetmetal.me/formulas-and-functions/k-factor/
+  For radii up to 1x thickness, over 1x through 3x, and over 3x, the
+  factors are 0.380, 0.430, 0.500 for steel and 0.400, 0.450, 0.500
+  for stainless. The actual STEP radii remain in the bend allowances.
+  If the tooling radius is unavailable, 0.410 is an assumption.
+
+  Select "Use a measured K-factor" to save a value from 0.001 to 0.500
+  with up to three decimal places for that grade, thickness, punch and
+  die face. This browser retains the measurement across checklist resets.
+  A STEP with assumed material or mixed tooling uses the estimate.
+  Check the K-factor in Fusion against Machine setup before cutting.
+
+  The planner reads STEP material
   designations, descriptive Material labels and Fusion's linked
   material name. Steel, AISI 1018, Cold Drawn uses the mild steel limits
   and a typical ultimate tensile strength of 440 MPa (63.82 ksi) from

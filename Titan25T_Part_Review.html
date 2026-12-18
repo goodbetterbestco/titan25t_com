@@ -215,10 +215,15 @@ tr.match{background:#d9f1e9}
 #radiusCalc #calcUnits{font-size:14px;width:auto;height:32px;margin:0;padding:4px 6px}
 .calcFields,.calcValues{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 #radiusCalc .calcResult{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;font-size:14px;color:var(--muted)}
-#radiusCalc .calcValues{margin:0;grid-template-columns:1fr 1.3fr 1.35fr}
+#radiusCalc .calcValues{margin:0;grid-template-columns:1fr 1.2fr 1.6fr 1.7fr}
 #radiusCalc .calcValues span{display:block;font-size:13px;margin-bottom:3px}
 #radiusCalc .calcValues strong{font-size:14px;color:var(--ink)}
-#radiusCalc #calcRadius{color:var(--teal);font-size:21px;line-height:1.1}
+#radiusCalc :is(#calcRadius,#calcK){color:var(--teal);font-size:21px;line-height:1.1}
+#radiusCalc .calcLink{color:var(--teal);border:0;background:none;padding:6px 0;margin-top:6px;font-size:13px;text-decoration:underline;text-underline-offset:3px;white-space:normal;text-align:left}
+#calcKForm{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;font-size:13px}
+#calcKForm .row{gap:8px;flex-wrap:wrap}
+#radiusCalc #calcKInput{max-width:115px;margin:0}
+#calcKForm p{margin:6px 0 0}
 #radiusCalc .calcError{color:#932e15}
 @container (max-width:650px){
  .calcFields{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -228,9 +233,16 @@ tr.match{background:#d9f1e9}
  #radiusCalc .calcValues strong{text-align:right}
  #radiusCalc .calcValues span{flex-shrink:0;margin:0}
 }
+@container (max-width:270px){
+ #radiusCalc .calcValues div{gap:6px}
+ #radiusCalc .calcValues div:first-child{flex-wrap:wrap;row-gap:2px}
+}
 @container (max-width:350px){
  #radiusCalc .calcHead label{justify-content:space-between;width:100%}
  #radiusCalc :is(select,input){font-size:16px}
+ #calcKForm .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+ #calcKForm label{grid-column:1/-1}
+ #calcKForm .row button{padding-inline:9px}
 }
 @media(max-width:370px){
  #radiusCalc{padding-inline:10px}
@@ -1163,6 +1175,42 @@ function startingTools(stock,width){
 // Langmuir's approximate punch capacities, not certified limits.
 // https://forum.langmuirsystems.com/t/tooling-information/44189/2
 const punchEstimates={P1:44,P2:26,P3:15,P4:20,P5:13};
+// Air bending only. SheetMetal.Me's medium steel and hard stainless rows.
+// https://sheetmetal.me/formulas-and-functions/k-factor/
+// Include equality in the lower band, allowing for STEP unit conversion.
+function estimatedK(family,radius,t){
+  if(!positive(radius)||!positive(t))return null;
+  const band=radius<=t+1e-9?0:radius<=3*t+1e-9?1:2;
+  if(family==='mild')return [.380,.430,.500][band];
+  if(family==='stainless')return [.400,.450,.500][band];
+  return null;
+}
+// One measurement per physical setup, independent of filenames, checklist
+// progress and bend length. Keep die faces distinct. Never calibrate a guess.
+function measurementKey(stock,setup){
+  if(stock.assumed||!stock.grade||!setup.punch||!setup.die)return null;
+  const grade=stock.grade.toLowerCase().replace(/\s+/g,'');
+  const name=grade==='cold-rolledsteel(a1008)'?'a1008':grade;
+  return ['titan25t.airK.v1',name,stock.t.toFixed(9),setup.punch,setup.die].join(':');
+}
+function measuredK(text){
+  if(typeof text!=='string'||!/^0?\.\d{1,3}$/.test(text.trim()))return null;
+  const k=Number(text);
+  return k>0&&k<=.5?k:null;
+}
+function sheetMetalK(stock,setup,radius,uniform=true){
+  const estimate=estimatedK(stock.family,radius,stock.t);
+  // Without a tooling prediction (including 6061-T6), retain the original
+  // preview assumption and distinguish it from an estimate in the shop pack.
+  if(estimate===null)return {k:.410,kSource:'Assumed',kKey:null};
+  const kKey=uniform?measurementKey(stock,setup):null;
+  let measured=null;
+  if(kKey){
+    try{measured=measuredK(window.localStorage.getItem(kKey))}
+    catch{} // Private browsing or an offline file can disable storage.
+  }
+  return {k:measured??estimate,kSource:measured?'Measured':'Estimated',kKey};
+}
 // Before a part exists, screen the longest expected bend using the same
 // stock and tooling rules as analysis. Do not assume the part clears the press.
 function recommendRadius(grade,t,width){
@@ -1181,7 +1229,7 @@ function recommendRadius(grade,t,width){
     return {error:'The estimated load exceeds the available tooling or press capacity.'};
   const radius=predictedRadius(stock.family,dieProfiles[die],review.effectiveV);
   if(!positive(radius))return {error:'No radius estimate is available for this material and die. Use a verified inside radius.'};
-  return {radius,punch:punchProfiles[punch].name,die:dieName(die,review.effectiveV)};
+  return {radius,...sheetMetalK(stock,setup,radius),punch:punchProfiles[punch].name,die:dieName(die,review.effectiveV)};
 }
 function chartRows(limits){
   $('capacityRows').innerHTML=capacityRows.map(r=>{
@@ -2315,16 +2363,23 @@ function holeRisk(part,bendId,opening){
 // The installed height locates the table. The measured four-way
 // opening independently locates the raised ram above the die shoulder.
 const plannerMotion={dieHeight:2.362+.250,fourWayRamGap:5.636,start:.250,extra:'auto'};
-function planPart(part,material,k){
- const flat=develop(part,k);
+function planPart(part,material,explicitK){
  const stock={...material,kind:part.kind,t:part.t,nominal:part.t,width:part.width};
  const setups=part.bends.map(b=>{
    const {punch,die,tons}=startingTools(stock,b.engagedLength??part.width);
    return {punch,die,family:stock.family,position:'center',tons,tonnageSource:'estimate',ratings:{punch:punchEstimates[punch]}};
  });
  const loads=reviewLoads(stock,part.bends,setups);
+ // Fusion uses a single rule for the part. Match the calculator's longest
+ // bend even if the motion solver changes the order. Keep actual STEP radii
+ // for development, and only use a measurement if every setup matches.
+ const longest=loads.results.reduce((a,b)=>a.engagedLength>=b.engagedLength?a:b);
+ const uniform=setups.every(s=>s.punch===longest.setup.punch&&s.die===longest.setup.die);
+ const rule=explicitK===undefined?sheetMetalK(stock,longest.setup,longest.radius?.predicted,uniform):
+   {k:explicitK,kSource:'Explicit',kKey:null};
+ const flat=develop(part,rule.k);
  const risks=new Map(loads.results.map(({bendId,effectiveV})=>[bendId,holeRisk(part,bendId,effectiveV)]));
- const plan={part,flat,stock,loads,k,risks};
+ const plan={part,flat,stock,loads,...rule,risks};
  if(setups.some(s=>!s.die)){
    const rows=flat.bends.map((b,i)=>({id:b.id,b,changes:[],
      why:!positive(stock.tensileKsi)?'No load estimate for this material.':
@@ -2482,7 +2537,7 @@ function designActions(plan,failures){
  }
  // Recompute tools, gauge, bend order, stroke and the full withdrawal path.
  // Only the displayed part can unlock instructions, never this trial.
- const revised=planPart(trial,stock,k);
+ const revised=planPart(trial,stock,plan.kSource==='Explicit'?k:undefined);
  if(revised.rows.some(r=>r.why))return;
  const applied=new Map();
  for(const step of failures){
@@ -2602,7 +2657,7 @@ function machineSetup(plan,filename,material){
    ['Reference edge stop',gauge.stop],
    ['Backgauge jog speed','Per BendControl'],
    ['Bends',plan.rows.length],
-   ['K-factor',fmt(plan.k,3)],
+   [plan.kSource==='Explicit'?'K-factor':plan.kSource+' K-factor',fmt(plan.k,3)],
    ...(positive(peak)?[['Est. peak load',fmt(peak,2)+' tons']]:[])
  ];
  // Both the file name and the material label come from the upload.
@@ -3292,6 +3347,17 @@ function hasPassingPart(){
    job.rows.length===job.part.bends.length&&job.rows.every(row=>!row.why)&&
    job.loads.results.every(load=>load.radius?.status!=='FAIL');
 }
+// Changing a measurement invalidates the motion and shop pack, not the
+// accepted STEP. Require another analysis before generating instructions.
+function invalidateK(key){
+ if(!job?.kKey||(key!==null&&key!==job.kKey))return;
+ pause();
+ job=null;
+ window.dispatchEvent?.(new Event('partchange'));
+}
+function cuttingK(){
+ return hasPassingPart()?fmt(job.k,3)+' ('+job.kSource.toLowerCase()+')':'the value in Machine setup';
+}
 function showSheet(mode){
  closeViewer();
  pause();
@@ -3388,9 +3454,9 @@ function installPlan(plan){
 function prepareAnalysis(){
  if(!hasAcceptedPart())return false;
  if(job)return true;
- const {part,stock,filename,k}=acceptedPart;
+ const {part,stock,filename}=acceptedPart;
  try{
-   installPlan(planPart(part,stock,k));
+   installPlan(planPart(part,stock));
    return true;
  }catch(error){
    clearPart();
@@ -3402,9 +3468,9 @@ function loadPart(raw,filename,example=false,defer=sheetMode==='upload'){
  ++fileRequest;
  let candidate,plan;
  try{
-   const part=readPart(raw),stock=loadStock(raw),k=example&&raw!==crsText?.400:.410;
-   candidate={part,stock,filename,k};
-   if(!defer||sheetMode==='sheet')plan=planPart(part,stock,k);
+   const part=readPart(raw),stock=loadStock(raw);
+   candidate={part,stock,filename};
+   if(!defer||sheetMode==='sheet')plan=planPart(part,stock);
  }catch(error){
    fileError(filename,error);
    return;
@@ -3528,7 +3594,7 @@ const guide=[
     ["step", "Under *Info*, set *Minimum gap* to the clearance between adjoining edges shown on your drawing, such as the gap at a box corner. Keep the copied value if no gap is specified.", "rule-gap", "1-9"],
     ["step", "In Fusion, set *Info > Bend radius* to", "rule-radius", "1-10"],
     ["step", "Under *Unfold Method*, set *Type* to *Linear*.", "rule-linear", "1-11"],
-    ["step", "Under *Unfold Method*, keep the copied *K-factor* as a starting estimate. You’ll verify it before creating the flat pattern.", "rule-k", "1-12"],
+    ["step", "In Fusion, set *Unfold Method > K-factor* to", "rule-k", "1-12"],
     ["step", "Under *Bend Relief*, choose the *Shape* specified for the end of a bend. If none is specified, keep the default.", "rule-relief", "1-13"],
     ["step", "Under *Bend Relief*, enter the specified *Width* or keep the default.", "rule-width", "1-14"],
     ["step", "Under *Bend Relief*, enter the specified *Depth* or keep the default.", "rule-depth", "1-15"],
@@ -3601,7 +3667,7 @@ const guide=[
     ["section", "Autodesk Fusion · Design", "Create the flat pattern"],
     ["step", "Open the Fusion design that matches the STEP file you analyzed.", "cam-design"],
     ["step", "Check the design inside bend radius against the drawing.", "cut-radius"],
-    ["step", "Check the sheet metal rule’s *K-factor* against the verified value for this stock and tooling.", "cut-k"],
+    ["step", "Check that the Fusion sheet metal rule’s *K-factor* matches", "cut-k"],
     ["note", "If the Browser already lists a *Flat Pattern*, activate it and continue at step 7."],
     ["step", "Choose *Sheet Metal > Create > Create Flat Pattern*.", "flat-start", "1-60"],
     ["step", "For *Stationary Face*, click the large flat face of the base. Fusion holds this face in place as it unfolds the walls.", "flat-face", "1-61"],
@@ -3832,7 +3898,7 @@ function progress(){
 const bold=s=>s.replace(/\*([^*]+)\*/g,'<strong>$1</strong>');
 const calculator=`<div id="radiusCalc" role="group" aria-labelledby="calcTitle">
  <div class="calcHead">
-  <h3 id="calcTitle">Bend radius calculator</h3>
+  <h3 id="calcTitle">Sheet metal rule calculator</h3>
   <label>Units <select id="calcUnits"><option value="in">Inches</option><option value="mm">Millimeters</option></select></label>
  </div>
  <div class="calcFields">
@@ -3851,10 +3917,23 @@ const calculator=`<div id="radiusCalc" role="group" aria-labelledby="calcTitle">
   <p id="calcError" class="calcError" hidden></p>
   <div class="calcValues" id="calcValues" hidden>
    <div><span>Inside radius</span><strong id="calcRadius"></strong></div>
+   <div><span id="calcKLabel">Estimated K-factor</span><strong id="calcK"></strong></div>
    <div><span>Punch</span><strong id="calcPunch"></strong></div>
    <div><span>Die</span><strong id="calcDie"></strong></div>
   </div>
  </div>
+ <button type="button" class="calcLink" id="calcKEdit" hidden>Use a measured K-factor</button>
+ <form id="calcKForm" hidden>
+  <div class="row">
+   <label for="calcKInput">Measured K-factor</label>
+   <input id="calcKInput" type="text" inputmode="decimal" autocomplete="off" aria-describedby="calcKHelp calcKError">
+   <button type="submit" class="main">Save</button>
+   <button type="button" id="calcKCancel">Cancel</button>
+  </div>
+  <p id="calcKHelp">Save in this browser for the material, thickness, punch and die shown above.</p>
+  <button type="button" id="calcKClear" class="calcLink" hidden>Remove saved K-factor</button>
+  <p class="calcError" id="calcKError" role="alert" hidden></p>
+ </form>
 </div>`;
 function setupCalculator(){
  const grade=$('calcGrade'),units=$('calcUnits'),thickness=$('calcThickness'),length=$('calcLength');
@@ -3864,12 +3943,14 @@ function setupCalculator(){
  thickness.value=saved?.thickness??'';
  length.value=saved?.length??'';
  const dimension=field=>/^(?:\d+\.?\d*|\.\d+)$/.test(field.value.trim())?Number(field.value):NaN;
+ const editK=$('calcKEdit'),form=$('calcKForm'),input=$('calcKInput'),issue=$('calcKError');
+ let result;
  function update(){
   const metric=units.value==='mm',scale=metric?25.4:1;
   thickness.placeholder=metric?'e.g. 6.35':'e.g. 0.250';
   length.placeholder=metric?'e.g. 127':'e.g. 5.000';
   const invalid=[thickness,length].find(field=>field.value.trim()&&!(dimension(field)>0));
-  const result=grade.value&&!invalid&&thickness.value&&length.value?
+  result=grade.value&&!invalid&&thickness.value&&length.value?
     recommendRadius(grade.value,dimension(thickness)/scale,dimension(length)/scale):null;
   const error=invalid?'Enter a positive decimal number for '+(invalid===thickness?'thickness.':'the longest bend.'):result?.error;
   const value=result?.radius?radiusNumber(result.radius*scale)+(metric?' mm':'″'):'';
@@ -3878,10 +3959,50 @@ function setupCalculator(){
   $('calcError').hidden=!error;
   $('calcError').textContent=error||'';
   $('calcRadius').textContent=value;
+  const k=result?.k?.toFixed(3)??'';
+  const measured=result?.kSource==='Measured';
+  $('calcK').textContent=k;
+  $('calcKLabel').textContent=measured?'Measured K-factor':'Estimated K-factor';
+  $('ruleKValue').textContent=k||(result?.error?'a verified K-factor for your setup':'the K-factor shown above');
+  form.hidden=issue.hidden=true;
+  input.value='';
+  editK.hidden=!result?.kKey;
+  editK.textContent=measured?'Edit measured K-factor':'Use a measured K-factor';
+  $('calcKClear').hidden=!measured;
   $('calcPunch').textContent=result?.punch||'';
   $('calcDie').textContent=result?.die||'';
   $('ruleRadiusValue').textContent=value||(result?.error?'a verified inside radius for your setup':'the calculated inside radius above');
  }
+ editK.onclick=()=>{
+  editK.hidden=true;
+  form.hidden=false;
+  input.value=result.kSource==='Measured'?result.k.toFixed(3):'';
+  input.focus();
+ };
+ $('calcKCancel').onclick=()=>{update();editK.focus()};
+ function saveK(clear){
+  const key=result?.kKey;
+  if(!key||form.hidden)return;
+  const k=measuredK(input.value);
+  issue.hidden=false;
+  if(!clear&&!k){
+   issue.textContent='Enter a K-factor from 0.001 to 0.500 with up to three decimal places.';
+   input.focus();
+   return;
+  }
+  try{
+   if(clear)window.localStorage.removeItem(key);
+   else window.localStorage.setItem(key,k.toFixed(3));
+  }catch{
+   issue.textContent='This browser could not save the change. Check site storage permissions.';
+   return;
+  }
+  invalidateK(key);
+  update();
+  editK.focus();
+ }
+ form.onsubmit=e=>{e.preventDefault();saveK(false)};
+ $('calcKClear').onclick=()=>saveK(true);
  function edit(){
   state.radius={grade:grade.value,units:units.value,thickness:thickness.value,length:length.value};
   update();
@@ -3911,7 +4032,9 @@ function render(){
   if(kind==='note')return '<p class="mNotice">'+bold(text)+'</p>';
   if(kind==='calculator')return calculator;
   const id=detail;
-  const value=id==='rule-radius'?' <strong id="ruleRadiusValue">the calculated inside radius above</strong>.':'';
+  const value=id==='rule-radius'?' <strong id="ruleRadiusValue">the calculated inside radius above</strong>.':
+    id==='rule-k'?' <strong id="ruleKValue">the K-factor shown above</strong>.':
+    id==='cut-k'?' <strong>'+cuttingK()+'</strong>.':'';
   const line='<span class="mNum">'+String(++sectionStep).padStart(2,'0')+'</span><span>'+bold(text)+value+'</span>';
   const notice=id==='cut-radius'?cuttingRadiusNotice():'';
   return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'>'+line+'</label>'+notice;
@@ -3929,6 +4052,12 @@ function syncGenerationAccess(){
  for(const button of Array.from($('mNav').children).slice(2))button.disabled=locked;
 }
 window.addEventListener('partchange',syncGenerationAccess);
+window.addEventListener('storage',e=>{
+ if(e.key!==null&&!e.key.startsWith('titan25t.airK.v1:'))return;
+ invalidateK(e.key);
+ if(state.stage===0)render();
+ displayStage();
+});
 function displayStage(){
  syncGenerationAccess();
  if((state.stage>=2&&!hasPassingPart())||(reviewing&&!hasAcceptedPart(true))){
@@ -3965,7 +4094,7 @@ $('mNext').onclick=()=>{
  go(state.stage+1);
 };
 $('mNew').onclick=()=>{
- if(!confirm('Clear all checkmarks and radius calculator entries? The loaded STEP file will stay open.'))return;
+ if(!confirm('Clear all checkmarks and calculator inputs? Saved K-factors and the loaded STEP file will stay.'))return;
  state=blank();go(0);
 };
 // Use the same workflow for root, saved #modeling and old #bend-sheet links.

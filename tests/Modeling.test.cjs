@@ -1,6 +1,6 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {src,api} = require('./bend-sheet.cjs');
+const {src,api,window:sheetWindow} = require('./bend-sheet.cjs');
 
 const key = 'titan25t.modeling.v14';
 const legacyKey = 'titan25t.modeling.v1';
@@ -24,7 +24,8 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
   const events = {};
   const window = {scrollTo() {}, addEventListener(name, listener) {events[name]=listener}};
   get.navigate=hash=>{location.hash=hash;events.hashchange?.()};
-  const localStorage = {getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v)};
+  const localStorage = {getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v), removeItem:k=>storage.delete(k)};
+  window.localStorage=sheetWindow.localStorage=localStorage;
   const script = src.split('<script>')[2].split('</script>')[0];
   // File validation and the real button states are exercised in Modeling_Live.
   // Here a successful import lets us test the guide's own routing and progress.
@@ -50,8 +51,8 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
     analyzed=false;
     showSheet(get('sheetView').mode);
   };
-  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber',script)(
-    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber);
+  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber','measuredK','invalidateK','cuttingK',script)(
+    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber,api.measuredK,api.invalidateK,()=>get.cuttingK??'0.430 (estimated)');
   assert.equal(get('modeling').hidden,false);
   return get;
 }
@@ -150,15 +151,20 @@ function calculate(get,grade=grade1018,t='0.250',length='5'){
   get('calcLength').oninput();
 }
 
-test('The radius calculator sits between steps 10 and 11 and fills step 12 without checking an action',()=>{
+test('The rule calculator sits between steps 10 and 11 and fills steps 12 and 14 without checking an action',()=>{
   const get=worksheet(),[,rule,model]=openStage(get,0);
   assert.match(rule.html,/data-id="rule-thickness"[^>]*>.*?mNum">10<.*?id="radiusCalc".*?data-id="rule-gap"[^>]*>.*?mNum">11</s);
   assert.match(rule.actions[11],/^12In Fusion, set Info > Bend radius to the calculated inside radius above\./);
+  assert.match(rule.html,/Sheet metal rule calculator/);
+  assert.match(rule.actions[13],/^14In Fusion, set Unfold Method > K-factor to the K-factor shown above\./);
   assert.match(model.actions[24],/Bend radius from your sheet metal rule/);
   assert.equal(get('calcValues').hidden,true);
   calculate(get);
   assert.equal(get('ruleRadiusValue').textContent,'0.328″');
   assert.equal(get('calcRadius').textContent,'0.328″');
+  assert.equal(get('calcKLabel').textContent,'Estimated K-factor');
+  assert.equal(get('calcK').textContent,'0.430');
+  assert.equal(get('ruleKValue').textContent,'0.430');
   assert.equal(get('calcPunch').textContent,'88° standard gooseneck punch');
   assert.equal(get('calcDie').textContent,'Four-way die (1.970″ V up)');
   assert.equal(get('calcValues').hidden,false);
@@ -174,6 +180,7 @@ test('Units convert both dimensions and retain the radius through navigation, re
   assert.equal(get('calcThickness').value,'6.35');
   assert.equal(get('calcLength').value,'127');
   assert.equal(get('calcRadius').textContent,'8.3312 mm');
+  assert.equal(get('ruleKValue').textContent,'0.430');
   openStage(get,1);
   openStage(get,0);
   assert.equal(get('ruleRadiusValue').textContent,'8.3312 mm');
@@ -188,6 +195,61 @@ test('Units convert both dimensions and retain the radius through navigation, re
   assert.equal(again('calcGrade').value,'');
   assert.equal(again('calcLength').value,'');
   assert.equal(worksheet(store)('calcValues').hidden,true);
+});
+
+test('Measured K-factors persist by setup through reload and checklist reset and can be removed',()=>{
+  const store=new Map(),get=worksheet(store);
+  calculate(get);
+  const submit=()=>get('calcKForm').onsubmit({preventDefault(){}});
+  get('calcKEdit').onclick();
+  for(const value of ['0','.501','-0.4','0.4321','','4e-1']){
+    get('calcKInput').value=value;
+    submit();
+    assert.equal(get('calcKError').hidden,false);
+    assert.equal(get('calcKForm').hidden,false);
+    assert.equal(get('ruleKValue').textContent,'0.430');
+  }
+  get('calcKInput').value='.418';
+  submit();
+  assert.equal(get('calcKLabel').textContent,'Measured K-factor');
+  assert.equal(get('ruleKValue').textContent,'0.418');
+  assert.equal(get('calcKForm').hidden,true);
+  get('calcUnits').value='mm';
+  get('calcUnits').onchange();
+  const again=worksheet(store);
+  assert.equal(again('calcK').textContent,'0.418');
+  again('mNew').onclick();
+  assert.equal(again('calcKEdit').hidden,true);
+  calculate(again,'Cold-rolled steel (A1008)');
+  assert.equal(again('ruleKValue').textContent,'0.430');
+  calculate(again);
+  assert.equal(again('ruleKValue').textContent,'0.418');
+  again('calcKEdit').onclick();
+  assert.equal(again('calcKInput').value,'0.418');
+  again('calcKInput').value='0.399';
+  again('calcKCancel').onclick();
+  assert.equal(again('calcK').textContent,'0.418');
+  again('calcKEdit').onclick();
+  again('calcKClear').onclick();
+  assert.equal(again('calcKLabel').textContent,'Estimated K-factor');
+  assert.equal(worksheet(store)('ruleKValue').textContent,'0.430');
+});
+
+test('An in-progress K edit never transfers to a different setup or pretends to save without storage',()=>{
+  const store=new Map(),get=worksheet(store);
+  calculate(get);
+  get('calcKEdit').onclick();
+  get('calcKInput').value='.411';
+  calculate(get,grade1018,'.125');
+  assert.equal(get('calcKForm').hidden,true);
+  assert.equal(get('calcKInput').value,'');
+  get('calcKEdit').onclick();
+  get('calcKInput').value='.421';
+  store.set=()=>{throw new Error('Storage blocked')};
+  get('calcKForm').onsubmit({preventDefault(){}});
+  assert.match(get('calcKError').textContent,/could not save/);
+  assert.equal(get('calcKLabel').textContent,'Estimated K-factor');
+  assert.equal(get('calcK').textContent,'0.430');
 });
 
 test('Changing or clearing inputs removes both stale results and unsuitable tool recommendations',()=>{
@@ -207,7 +269,9 @@ test('Changing or clearing inputs removes both stale results and unsuitable tool
     assert.equal(get('calcRadius').textContent,'0.328″');
     calculate(get,grade,t,length);
     assert.equal(get('calcValues').hidden,true);
-    for(const field of ['calcRadius','calcPunch','calcDie'])assert.equal(get(field).textContent,'');
+    for(const field of ['calcRadius','calcPunch','calcDie','calcK'])assert.equal(get(field).textContent,'');
+    assert.equal(get('calcKEdit').hidden,true);
+    assert.doesNotMatch(get('ruleKValue').textContent,/0\.430/);
     assert.doesNotMatch(get('ruleRadiusValue').textContent,/0\.328/);
     if(issue)assert.match(get('calcError').textContent,issue);
     else assert.equal(get('calcHelp').hidden,false);
@@ -516,6 +580,7 @@ test('Cutting instructions start with the Fusion flat pattern and end with FireC
   assert.deepEqual(flagged.actions,flat.actions);
   assert.doesNotMatch(flat.html,/Radius discrepancy/);
   assert.match(flat.title,/flat pattern/i);
+  assert.match(flat.actions[2],/K-factor.*0\.430 \(estimated\)/);
   inOrder(flat.actions,[/design.*STEP/i,/inside bend radius/i,/k[- ]factor/i,
     /create flat pattern/i,/stationary.*face|face.*stationary/i,/\bOK\b/i,/overlap/i,
     /holes?|openings?|cutouts?/i,/bend relief.*corner relief/i,/finish flat pattern/i,/save/i]);

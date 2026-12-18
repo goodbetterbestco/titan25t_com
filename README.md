@@ -45,6 +45,24 @@ For stainless steel, the planner uses 21% of the opening, the midpoint
 of [Langmuir’s 20–22% estimate](https://www.langmuirsystems.com/pages/titan25t-assembly).
 For 6061-T6, the planner requests verification without estimating a radius.
 
+**K-factor** affects bend allowance in the flat pattern. The calculator
+uses the predicted inside radius divided by the measured thickness and the
+[SheetMetal.Me air-bending chart](https://sheetmetal.me/formulas-and-functions/k-factor/).
+At the 1× and 3× boundaries it uses the lower radius range. For 0.250″ 1018
+steel with a predicted radius of 0.328″, the estimate is **0.430**.
+
+Select **Use a measured K-factor** to save a value for the displayed grade,
+thickness, punch and die face in this browser. **Edit measured K-factor** lets
+you replace or remove it. A saved measurement takes priority only when the
+STEP identifies the material and all bends use the matching setup. Changing
+a measurement for the loaded part requires a new analysis of the same STEP.
+
+Analysis chooses one K-factor for the sheet metal rule using the longest
+bend. It uses the actual STEP radii for the individual bend allowances.
+The flat pattern, gauge positions, shop pack and cutting checklist all use
+that rule. Without a supported tooling radius, the planner labels the
+existing 0.410 fallback **Assumed**. Verify it before cutting.
+
 The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
 actual catalog opening for the load estimate. The press, punch, available
 tool lengths and shop limits can still rule out a bend.
@@ -158,9 +176,9 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
 
 1. **Create the model** — Assign the physical material to the part in Fusion.
    Enter the same material name and the measured thickness under **Info**
-   in the sheet metal rule. After step 10, use the **Bend radius calculator**
+   in the sheet metal rule. After step 10, use the **Sheet metal rule calculator**
    with that material, thickness and the longest bend line on your drawing.
-   Step 12 shows the calculated inside radius to enter in Fusion.
+   Step 12 shows the inside radius and step 14 shows the K-factor to enter in Fusion.
    The suggested punch and die are preliminary. Stage 2 checks the actual
    STEP independently. Include all holes, slots and
    cutouts in the design. Use **Unfold** and **Refold** for cuts across bends.
@@ -186,7 +204,8 @@ track progress and are optional. Replacing a file on the upload page clears
 the previous analysis.
 
 Your browser saves one checklist and its calculator entries per site.
-**Reset checklist** clears both and returns to the first stage. The loaded STEP stays open.
+**Reset checklist** clears both and returns to the first stage. The loaded STEP
+and saved K-factor measurements are retained.
 Removing or replacing the STEP locks both
 Generate stages until the current part passes. Reloading clears the STEP
 file and returns either Generate stage to the upload page.

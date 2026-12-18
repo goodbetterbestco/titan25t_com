@@ -196,10 +196,10 @@ test('STEP import prepares a read-only bend sheet with automatic estimates and n
   assert.equal(stock.grade,'CRS · A1008');
   assert.equal(stock.family,'mild');
   almost(stock.nominal,.120);almost(stock.tensileKsi,60);
-  almost(flat.bends[0].d,1.3823824633);
+  almost(flat.bends[0].d,1.3842674189);
   assert.equal(get('info').textContent,'CRS · A1008 (assumed), 0.12″');
   assert.match(get('moves').content,/7\.42″/);
-  assert.match(get('drawing').content,/10\.53″/);
+  assert.match(get('drawing').content,/10\.54″/);
   assert.match(get('capacityRows').content,/>0\.13<\/td><td>1\.00<\/td><td>33\.00</);
   assert.match(get('setup').content,/Est. peak load/);
   assert.equal(loads.status,'HOLD');
@@ -224,7 +224,7 @@ test('Shop dimensions round to hundredths, gauge X/R to the nearest five thousan
     ['1.380″','1.385″','-1.385″','1.390″','0.000″','0.875″']);
   get('sample').click();
   assert.match(get('drawing').content,/7\.63″/);
-  almost(api.job.flat.depth,7.625);
+  almost(api.job.flat.depth,7.630654866776163);
   assert.doesNotMatch(get('moves').content,/fingerStep|class="change"|<b>[TF]\d/);
   const pack=api.bendRows(api.job,'pack');
   assert.match(pack,/F1.*\(X 0\.750″, R 0\.000″\).*F2.*\(X 0\.875″, R 0\.000″\)/);
@@ -267,8 +267,8 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   get('box').click();
   assert.equal(get('title').textContent,'BOX-01.step');
   assert.equal(get('errors').hidden,true);
-  assert.match(get('drawing').content,/10\.75″/);
-  assert.match(get('drawing').content,/8\.75″/);
+  assert.match(get('drawing').content,/10\.76″/);
+  assert.match(get('drawing').content,/8\.76″/);
   assert.match(get('drawing').content,/SIDE 1 UP/);
   const {part:model,flat:v,loads}=api.job;
   const moves=get('moves');
@@ -283,7 +283,7 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   assert.equal(api.elapsed,16000);
   assert.deepEqual([model.outsideX,model.outsideY,model.height,model.t,model.r],[8,6,1.5,.06,.1]);
   assert.equal(v.outline.length,12);
-  assert.ok(Math.abs(v.width-10.749557489045134)<1e-9&&Math.abs(v.depth-8.749557489045134)<1e-9);
+  assert.ok(Math.abs(v.width-10.755212355821596)<1e-9&&Math.abs(v.depth-8.755212355821596)<1e-9);
   const area=Math.abs(v.outline.reduce((a,[x,y],i)=>{
     const [u,w]=v.outline[(i+1)%v.outline.length];return a+x*w-y*u;
   },0)/2);
@@ -291,7 +291,7 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   for(const b of v.bends){
     const [[x,y],[u,w]]=b.centerline;
     assert.ok(Math.abs(Math.hypot(x-u,y-w)-b.engagedLength)<1e-9);
-    assert.ok(Math.abs(b.d-1.4373893722612838)<1e-9);
+    assert.ok(Math.abs(b.d-1.438803088955399)<1e-9);
   }
   assert.equal(loads.status,'HOLD');
   assert.deepEqual(loads.results.map(r=>r.engagedLength),[7.68,7.68,5.68,5.68]);
@@ -330,7 +330,7 @@ test('Reopening a different file resets dimensions, results, and diagrams',()=>{
   const pack=api.bendRows(api.job,'pack');
   assert.match(pack,/<b>T1<.*<b>F1</);
   assert.doesNotMatch(pack,/<b>T2<|B4 after/);
-  almost(api.job.flat.width,8);almost(api.job.flat.depth,7.625);
+  almost(api.job.flat.width,8);almost(api.job.flat.depth,7.630654866776163);
 
 });
 

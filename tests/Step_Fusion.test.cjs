@@ -144,7 +144,7 @@ test('The drilled channel with matching radius passes with eight holes and the m
   assert.deepEqual(Array.from(get('setup').content.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g),m=>m.slice(1)),[
     ['Program name','enclosure_bracket_5'],['Material',steel],
     ['Reference edge stop','Finger lower edge'],['Backgauge jog speed','Per BendControl'],
-    ['Bends','2'],['K-factor','0.410'],['Est. peak load','8.08 tons']
+    ['Bends','2'],['Estimated K-factor','0.430'],['Est. peak load','8.08 tons']
   ]);
   const pack=get('moves').content;
   assert.doesNotMatch(pack,/Side removal|<strong>R\d|class="result/);

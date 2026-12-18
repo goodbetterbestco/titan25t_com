@@ -72,7 +72,7 @@ test('The original bracket fails both radii despite passing fit, retains hole wa
   analyze(source);
   const plan=api.job;
   assert.deepEqual(plan.part,api.readPart(source));
-  assert.deepEqual(plan.flat,api.develop(api.readPart(source),.410));
+  assert.deepEqual(plan.flat,api.develop(api.readPart(source),.430));
   assert.ok(plan.rows.every(row=>!row.why));
   assert.deepEqual(plan.steps.map(step=>step.failed),[true,false,true,false]);
   const [b1,r1,b2,r2]=get('moves').content.split('</button>');
