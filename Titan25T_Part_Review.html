@@ -375,9 +375,11 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  #mLive #fileButtons{margin-top:10px;justify-content:center}
 }
 @media print{
- /* Half-inch top and bottom margins leave 720 px on landscape Letter.
-    Header 212 + gap 8 + bordered Action heading 26 + five 92 px rows
-    = 706 px, leaving 14 px for print rounding and font differences. */
+ /* Landscape Letter with half-inch vertical margins normally has 720 CSS px.
+    WebKit can instead lay out the same sheet at 939 x 674. Measure the
+    printed workspace because its page media query still sees the full paper. */
+ .pack #workspace{container:shop-page / inline-size}
+ /* Header 212 + gap 8 + bordered heading 26 + five 92 px rows = 706 px. */
  .pack .sheetHeader{display:grid;height:212px;grid-template-rows:auto minmax(0,1fr)}
  .pack .fileBar{min-height:54px;text-align:right}
  .pack .fileBar .brand{display:flex;flex:none;text-align:left}
@@ -406,6 +408,13 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  .toolSketch text{font-size:min(17px,var(--fit))}
  .pack .labels{padding:4px 10px;line-height:16px}
  .pack .pose svg,.pack .turn>svg{height:84px}
+ @container shop-page (max-width:959px){
+   /* 194 + 8 + 26 + five 86 px rows = 658 px. */
+   .pack .sheetHeader{height:194px}
+   .pack .actionRows>*{min-height:86px}
+   .pack .pose svg,.pack .turn>svg,.fingerSketch{height:78px}
+   .toolSettings,.fingerSettings{line-height:15px}
+ }
  #modeling:has(.pack) .mTitle,#mDecision{display:none}
  #modeling:has(.pack){margin:0;padding:0;max-width:none}
  #modeling:has(.pack) article{border:0;overflow:visible}
