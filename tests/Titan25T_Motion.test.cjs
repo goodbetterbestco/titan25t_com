@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'), test=require('node:test');
-const {get,api,document,pending,tick}=require('./bend-sheet.cjs');
+const {get,api,document,pending,tick,plainValues}=require('./bend-sheet.cjs');
 const M=api.Motion,p=api.readPart(api.crsText),f=api.develop(p,.41);
 const tools=p.bends.map(()=>({punch:'P2',die:'D5',position:'center'}));
 const original=M.analyze(p,f,tools),row=original.results.find(r=>r.key==='1234');
@@ -380,7 +380,7 @@ test('T1 lists the initial tooling, F1 sets the fingers and the first change is 
  // A separate acute die has no measured opening for this installation.
  for(const {ctx} of api.job.rows)near(ctx.maxGap+ctx.H+ctx.D,7.480315);
  assert.doesNotMatch(get('setup').content,/punch|die|holder|tool/i);
- const pack=api.bendRows(api.job,'pack');
+ const pack=plainValues(api.bendRows(api.job,'pack'));
  const [first,...rest]=pack.split('<strong>B');
  assert.match(first,/<b>T1<.*88° standard gooseneck punch · 8\.00″.*25 mm acute die · 8\.00″.*F1.*fingers at \(-1\.50″, \+1\.50″\).*projection to 3\.44″.*X 1\.385″, R 0\.000″/);
  assert.doesNotMatch(rest.join(''),/KEEP BOTH|3\.44″|Left finger|Right finger/);
@@ -404,7 +404,7 @@ test('T1 lists the initial tooling, F1 sets the fingers and the first change is 
  const adjustment=api.fingerAdjustment(rows[0].move,next);
  assert.deepEqual(adjustment.from,manual.from);
  assert.deepEqual(adjustment.to,{...manual.to,x:1.388,r:-.013});
- const html=api.bendRows({...api.job,rows:[{...rows[1],finger:{id:'F2',...adjustment}}]},'pack');
+ const html=plainValues(api.bendRows({...api.job,rows:[{...rows[1],finger:{id:'F2',...adjustment}}]},'pack'));
  assert.match(html,/Position the fingers at \(-2\.00″, \+1\.50″\)\./);
  assert.match(html,/Position the back-gauge to \(X 1\.390″, R -0\.015″\)\./);
  assert.doesNotMatch(html,/Adjust the finger projection/);

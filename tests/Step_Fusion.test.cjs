@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {api, get, window} = require('./bend-sheet.cjs');
+const {api, get, window, plainValues} = require('./bend-sheet.cjs');
 const {withRadius}=require('./bracket-radius.cjs');
 
 const filename = 'enclosure_bracket_r2.step';
@@ -103,7 +103,7 @@ test('A 5.518″ wall C fails R2 independently of the two radius failures',async
   const [b1,r1,b2,r2]=get('moves').content.split('</button>');
   for(const row of [b1,b2])assert.match(row,/FAIL.*Revise the inside radius in Fusion/);
   assert.match(r1,/✓ PASS/);
-  assert.match(r2,/<strong>R2<.*FAIL.*Shorten flange C by at least 0\.19″\./);
+  assert.match(r2,/<strong>R2<.*FAIL.*Shorten flange C by at least <strong class="calcValue">0\.19″<\/strong>\./);
   assert.equal(api.hasPassingPart(),false);
   assert.equal(get('mNext').disabled,true);
   api.showSheet('pack');
@@ -151,7 +151,7 @@ test('The drilled channel with matching radius passes with eight holes and the m
   assert.equal(pack.match(/Top Side<b>1<\/b>/g).length,2);
   assert.match(pack,/fill="#ffffff" stroke="#254e64"/);
   assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([TFBR]\d)/g),m=>m[1]),['T1','F1','B1','F2','B2']);
-  const [first,second]=pack.split('<b>F2</b>');
+  const [first,second]=plainValues(pack).split('<b>F2</b>');
   assert.match(first,/Additional retract<b>0\.000″<\/b>/);
   assert.match(second,/Additional retract<b>0\.634″<\/b>/);
   for(const row of api.job.rows){
@@ -199,12 +199,15 @@ test('Hole distortion warnings identify only the affected bends and leave the sh
   assert.equal(api.prepareAnalysis(),true);
   for(const mode of ['sheet','analysis']){
     api.showSheet(mode);
-    const rows=get('moves').content.split('</button>').filter(Boolean).map(s=>s.replace(/<[^>]*>/g,' '));
+    const rows=get('moves').content.split('</button>').filter(Boolean).map(s=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' '));
     assert.equal(rows.length,4);
     const [b1,r1,b2,r2]=rows;
     for(const row of [b1,r1,b2,r2])assert.match(row,/✓ PASS/);
-    assert.match(b1,/B1.*✓ WARNING.*Move H1 and H3 at least 1\.32″ farther from B1\./);
-    assert.match(b2,/B2.*✓ WARNING.*Move H5 and H7 at least 1\.23″ farther from B2\./);
+    assert.doesNotMatch(b1+b2,/WARNING|Move at least|plasma cut/);
+    const holes=plainValues(get('featureRows').content).split('</div>').filter(Boolean);
+    assert.equal(holes.length,8);
+    for(const i of [0,2])assert.match(holes[i],/✓ WARNING.*Move at least 1\.32″ farther from B1\./);
+    for(const i of [4,6])assert.match(holes[i],/✓ WARNING.*Move at least 1\.23″ farther from B2\./);
     assert.doesNotMatch(get('moves').content,/fingerStep|fingerSketch|class="change"|<b>[FT]\d/);
     assert.doesNotMatch(r1+r2,/WARNING|Hole distortion risk/);
     const highlights=get('drawing').content.match(/<circle [^>]*class="atRisk"[^>]*>/g)||[];
@@ -289,7 +292,7 @@ test('R2 uploads without mistaking the steel finish for stock, and a 1018 export
       assert.doesNotMatch(get('moves').content,/fingerStep|fingerSketch|class="change"|<b>[FT]\d/);
       assert.match(b1,/<strong>B1<.*FAIL.*Revise the inside radius in Fusion/);
       assert.match(r1,/<strong>R1<.*Side removal · right.*PASS/);
-      assert.match(b2,/<strong>B2<.*FAIL.*Shorten flange B by at least 0\.69″\./);
+      assert.match(b2,/<strong>B2<.*FAIL.*Shorten flange B by at least <strong class="calcValue">0\.69″<\/strong>\./);
       assert.match(b2,/Revise the inside radius in Fusion/);
       assert.equal(b2.match(/FAIL/g).length,1);
       assert.match(r2,/<strong>R2<.*Side removal · right.*FAIL.*Apply the change shown for B2\./);
@@ -444,7 +447,7 @@ test('Original radius blocks generation at the motion limits and an extra thousa
     const row=analyzeBracket(b-.750,c-.750);
     assert.ok(row.move.checks[phase].events.some(e=>e.part===flange&&e.obstacle==='Clamps'&&e.clearance<.25));
     assert.equal(api.hasPassingPart(),false);
-    assert.match(get('moves').content,/Shorten flange [BC] by at least 0\.01″/);
+    assert.match(get('moves').content,/Shorten flange [BC] by at least <strong class="calcValue">0\.01″<\/strong>/);
   }
 });
 
@@ -484,7 +487,7 @@ test('R2 accepts 0.250″ and 0.251″ but blocks 0.249″ independently of B2',
       const [,r1,b2,r2]=get('moves').content.split('</button>');
       assert.match(r1,/<strong>R1<.*PASS/);
       assert.match(b2,/<strong>B2<.*PASS/);
-      assert.match(r2,/<strong>R2<.*FAIL.*Shorten flange C by at least 0\.01″/);
+      assert.match(r2,/<strong>R2<.*FAIL.*Shorten flange C by at least <strong class="calcValue">0\.01″<\/strong>/);
       assert.doesNotMatch(get('moves').content,/0\.25″|clearance|ram and clamps/);
       assert.equal(api.hasPassingPart(),false);
     }else{

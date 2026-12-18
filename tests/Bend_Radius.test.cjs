@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {api,get}=require('./bend-sheet.cjs');
+const {api,get,plainValues}=require('./bend-sheet.cjs');
 const {withRadius}=require('./bracket-radius.cjs');
 const filename='enclosure_bracket_5.step';
 const source=fs.readFileSync(path.join(__dirname,'fixtures',filename),'utf8');
@@ -77,10 +77,11 @@ test('The original bracket fails both radii despite passing fit, retains hole wa
   assert.deepEqual(plan.steps.map(step=>step.failed),[true,false,true,false]);
   const [b1,r1,b2,r2]=get('moves').content.split('</button>');
   for(const row of [b1,b2]){
-    assert.match(row,/✕ FAIL.*Revise the inside radius in Fusion\..*Design 0\.500″ · Predicted 0\.328″/);
+    assert.match(plainValues(row),/✕ FAIL.*Revise the inside radius in Fusion\..*Design 0\.500″ · Predicted 0\.328″/);
     assert.doesNotMatch(row,/PASS|radiusWarning|Shorten/);
-    assert.match(row,/holeWarning.*✓ WARNING.*Move H/);
+    assert.doesNotMatch(row,/Hole distortion|Move at least|plasma cut/);
   }
+  assert.match(get('featureRows').content,/H1.*✓ WARNING.*Move at least.*plasma cut/);
   for(const row of [r1,r2]){
     assert.match(row,/✓ PASS/);
     assert.doesNotMatch(row,/WARNING|FAIL|radius/);
@@ -107,13 +108,14 @@ test('A replacement at 10% unlocks generation and groups the two warnings before
   assert.equal(get('print').hidden,false);
   assert.doesNotMatch(get('moves').content,/radiusWarning|Predicted|WARNING/);
   const notice=api.cuttingRadiusNotice();
-  assert.match(notice,/B1 and B2.*Design 0\.3608″ · Predicted 0\.328″.*before creating the flat pattern/);
+  assert.match(plainValues(notice),/B1 and B2.*Design 0\.3608″ · Predicted 0\.328″.*before creating the flat pattern/);
   assert.equal(notice.match(/Predicted/g).length,1);
+  assert.deepEqual(Array.from(notice.matchAll(/<strong class="calcValue">([^<]+)<\/strong>/g),m=>m[1]),['0.3608″','0.328″']);
 });
 
 test('Small deviations remain visible and a matching STEP clears the warning and cutting reminder',()=>{
   analyze(withRadius(source,.3281));
-  assert.match(get('moves').content,/✓ WARNING.*Design 0\.3281″ · Predicted 0\.328″/);
+  assert.match(plainValues(get('moves').content),/✓ WARNING.*Design 0\.3281″ · Predicted 0\.328″/);
   assert.ok(api.hasPassingPart());
   assert.match(api.cuttingRadiusNotice(),/0\.3281″/);
   analyze(withRadius(source,.328));

@@ -96,7 +96,7 @@ test('A 1018 STEP uses the rule estimate for both allowances, developed length, 
   }
   api.showSheet('pack');
   assert.match(get('setup').content,/K-factor.*?0\.430/i);
-  const stops=Array.from(get('moves').content.matchAll(/Position the back-gauge to \(X ([\d.]+)″/g),m=>m[1]);
+  const stops=Array.from(get('moves').content.matchAll(/Position the back-gauge to \(X <strong class="calcValue">([\d.]+)″<\/strong>/g),m=>m[1]);
   assert.deepEqual(stops,['2.985','4.345']);
 });
 

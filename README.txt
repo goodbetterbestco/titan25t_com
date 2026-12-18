@@ -51,8 +51,12 @@ Titan25T_Part_Review.html
   subtract the hole radius from its distance to that flange's tangent.
   The shop target is 0.75 times the selected V opening. The comparison
   uses unrounded dimensions and excludes the curved portion of the bend.
-  A yellow WARNING groups holes by the extra distance needed to reach
-  the target, rounded up to 0.01 in. The diagram marks them in amber.
+  Features lists each hole once, with its panel, diameter and result.
+  A yellow WARNING shows the extra distance needed to reach the target,
+  rounded up to 0.01 in. The diagram marks these holes in amber.
+  Holes smaller than 1.5 times the stock thickness also carry a plasma
+  warning to test on scrap. A missing die opening gives FAIL because
+  clearance cannot be checked. Holes that clear both checks show PASS.
   Check the proposed positions for other holes and panel edges in Fusion.
   The warning does not change fit, removal, or access to instructions.
   Hole distortion is a risk assessment only. It assumes the holes are

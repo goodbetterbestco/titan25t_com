@@ -1,8 +1,22 @@
-# Titan 25T tooling inventory
+# Titan 25T and CrossFire PRO tooling inventory
+
+## CrossFire PRO plasma cartridges
+
+**December 18, 2026 · Powermax45 XP · Duramax machine torch · 428951 adapter**
+
+| Hypertherm part | Process | Installed | On order from Baker’s Gas |
+|---|---|---:|---:|
+| 428925 | 45 A mechanized cutting | 1 | 2 |
+| 428926 | 30–45 A mechanized FineCut | 0 | 2 |
+| **Total** | | **1** | **4** |
+
+The shop confirmed the order and installed cartridge on December 18. Receipt of the four cartridges is pending. The installed 428925 predates the order. The 428928 hand cartridge and individual shielded consumables are separate from this count.
+
+## Titan 25T press brake tooling
 
 **December 11, 2026 · 40 pieces available for planning**
 
-The project assumes all purchased tooling has been received, including the 13 pieces in the December 11 order. The order breakdown below is included in these totals.
+For the press brake, the project assumes all purchased tooling has been received, including the 13 pieces in the December 11 order. The order breakdown below is included in these totals.
 
 | Category | Available pieces |
 |---|---:|

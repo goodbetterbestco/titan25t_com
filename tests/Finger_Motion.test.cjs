@@ -2,7 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {api} = require('./bend-sheet.cjs');
+const {api, plainValues} = require('./bend-sheet.cjs');
 
 const file = 'enclosure_bracket_5.step';
 api.loadPart(fs.readFileSync(path.join(__dirname, 'fixtures', file), 'utf8'), file);
@@ -22,7 +22,15 @@ test('Only the shop pack includes setup actions and travel is separate from the 
     const html=api.bendRows(api.job,mode);
     assert.doesNotMatch(html,/fingerSketch|<b>[FT]\d|Position the back-gauge/);
   }
-  const pack=api.bendRows(api.job,'pack');
+  const html=api.bendRows(api.job,'pack');
+  const settings=Array.from(html.matchAll(/<div class="(?:tool|finger)Settings">(.*?)<\/div>/g),m=>m[1]);
+  assert.deepEqual(settings.map(s=>Array.from(s.matchAll(/<strong class="calcValue">([^<]+)<\/strong>/g),m=>m[1])),[
+    ['4.00″','1.00″','1.970″','4.00″','1.00″','6.00″'],
+    ['-1.50″','+1.50″','3.44″','3.115″','0.000″'],
+    ['4.475″','0.000″','1.360″']
+  ]);
+  assert.match(html,/aria-label="Front elevations[^"<]+Four-way die \(1\.970″ V up\) · 4\.00″ \+ 1\.00″\."/);
+  const pack=plainValues(html);
   assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([FTBR]\d)/g),m=>m[1]),['T1','F1','B1','F2','B2']);
   assert.match(pack,/T1<.*?88° standard gooseneck punch.*?Four-way die \(1\.970″ V up\).*?Four-way die holder.*?F1<.*?X 3\.115″, R 0\.000″.*?B1<.*?F2<.*?X 4\.475″, R 0\.000″.*?1\.360″ rearward.*?B2</);
   assert.doesNotMatch(pack,/\b(?:P2|D1D|H1)\b/);
@@ -32,7 +40,7 @@ test('Only the shop pack includes setup actions and travel is separate from the 
   assert.doesNotMatch(pack.split('<b>F2</b>')[1],/Position the fingers|Adjust the finger projection/);
   const reversed={...rows[1].finger,from:rows[1].finger.to,to:rows[1].finger.from};
   const reverseHtml=api.bendRows({...api.job,rows:[{...rows[1],finger:reversed}]},'pack');
-  assert.match(reverseHtml,/Position the back-gauge to \(X 3\.115″, R 0\.000″\).*1\.360″ forward/);
+  assert.match(plainValues(reverseHtml),/Position the back-gauge to \(X 3\.115″, R 0\.000″\).*1\.360″ forward/);
 });
 
 function sketchesFor(rows){

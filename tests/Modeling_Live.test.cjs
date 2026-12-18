@@ -1,6 +1,6 @@
 const {test, beforeEach} = require('node:test');
 const assert = require('node:assert/strict');
-const {api, get, pending, window, src} = require('./bend-sheet.cjs');
+const {api, get, pending, window, src, plainValues} = require('./bend-sheet.cjs');
 
 // Extend the short flange of the channel fixture by 1/8 in for a passing review.
 const revised = api.sampleText.replaceAll('19.116309944563','22.291309944563');
@@ -87,7 +87,7 @@ test('Failed analysis keeps results in the bend rows and blocks both generation 
     ['B1','R1','B2','R2','B3','R3','B4','R4']);
   assert.doesNotMatch(moves.content, /<svg|fingerStep|<b>[FT]\d/);
   assert.doesNotMatch(moves.content, /class="change"|Gauge X|Side 1 up|Punch hits/);
-  assert.match(moves.content, /FAIL.*Widen base A between flanges B and C by at least 0\.34″/);
+  assert.match(moves.content, /FAIL.*Widen base A between flanges B and C by at least <strong class="calcValue">0\.34″<\/strong>/);
   assert.match(moves.content, /<strong>R4<.*PASS/);
   assert.equal((moves.content.match(/class="estimate"/g)||[]).length,4);
   assert.equal(api.hasPassingPart(),false);
@@ -118,7 +118,7 @@ test('Analysis pairs each estimate and numbered removal with its original bend i
   const html = api.bendRows(plan,'analysis');
   assert.deepEqual(Array.from(html.matchAll(/<strong>([BR]\d)/g), m=>m[1]),
     ['B3','R3','B4','R4','B1','R1','B2','R2']);
-  assert.deepEqual(Array.from(html.matchAll(/<strong>(B\d).*?class="estimate">([\d.]+) tons/g),
+  assert.deepEqual(Array.from(html.matchAll(/<strong>(B\d).*?class="estimate"><strong class="calcValue">([\d.]+) tons<\/strong><\/span>/g),
     ([, id, tons]) => [id, tons]), [['B3','6.94'],['B4','6.94'],['B1','9.69'],['B2','9.69']]);
 });
 
@@ -271,7 +271,7 @@ test('The reviewed revision survives a static shop pack, a return to analysis an
   assert.match(pack,/<div class="actionRows"><div class="change"[^>]*>.*?<b>T1<\/b>.*?<div class="fingerStep">.*?<b>F1<\/b>.*?<svg class="fingerSketch".*?<strong>B1/);
   assert.equal((pack.match(/class="blankAction" aria-hidden="true"/g)||[]).length,1);
   assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([TFBR]\d)/g),m=>m[1]),['T1','F1','B1','B2']);
-  assert.match(pack,/Position the fingers at \(-1\.50″, \+1\.50″\)\..*Adjust the finger projection to 3\.44″\..*Position the back-gauge to \(X 0\.875″, R 0\.000″\)\..*<svg class="fingerSketch"/);
+  assert.match(plainValues(pack),/Position the fingers at \(-1\.50″, \+1\.50″\)\..*Adjust the finger projection to 3\.44″\..*Position the back-gauge to \(X 0\.875″, R 0\.000″\)\..*<svg class="fingerSketch"/);
   assert.match(get('drawing').content, /<svg/);
   assert.match(pack,/Top view.*aria-label="B1 before bending".*aria-label="B1 after bending"/);
   assert.doesNotMatch(pack,/>(Before|After)<|<\/svg><b>/);

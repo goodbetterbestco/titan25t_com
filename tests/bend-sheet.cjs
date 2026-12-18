@@ -48,11 +48,13 @@ function tick(now) {
   fn(now);
 }
 const api = new Function('document', 'window', 'requestAnimationFrame', 'cancelAnimationFrame', page + `
-  return {Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry, stripPattern, boxPattern,
-          machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory, holeRisk, cuttingRadiusNotice, recommendRadius, radiusNumber,
+  return {plasmaName, plasmaPreset, plasmaPlan, plasmaTools, cuttingStock, cuttingPartKey, Motion, crsText, boxText, sampleText, readPart, develop, boxGeometry, stripPattern, boxPattern,
+          machineLimits, capacityRows, evaluateBend, reviewLoads, toolingInventory, reviewHoles, featureRows, cuttingRadiusNotice, recommendRadius, radiusNumber,
           estimatedK, sheetMetalK, measuredK, invalidateK,
           loadPart, openFile, loadStock, hasAcceptedPart, hasPassingPart, prepareAnalysis, planPart, bendRows, setupChanges, fingerAdjustment, frameAt,
           poseFor, bendMs, showFrame, showSheet, dim, gaugeDim, facesFor, projectAt, rasterize,
           get job(){return job}, get elapsed(){return elapsed}};
 `)(document, window, nextFrame, id => pending.delete(id));
-module.exports = { src, api, get, document, window, pending, tick };
+// Keep the surrounding row and SVG markup intact in checks of instruction text.
+const plainValues = html => html.replace(/<strong class="calcValue">([^<]*)<\/strong>/g,'$1');
+module.exports = { src, api, get, document, window, pending, tick, plainValues };

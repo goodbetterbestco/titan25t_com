@@ -14,7 +14,7 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
     return {
       children, append: child => children.push(child),
       querySelector: s => fields[s] ??= {},
-      classList: {toggle() {}}, setAttribute() {}, removeAttribute() {},
+      classList: {toggle(name,on) { this[name]=!!on; }}, setAttribute() {}, removeAttribute() {},
       focus() {}, scrollIntoView() {}
     };
   }
@@ -31,6 +31,9 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
   // Here a successful import lets us test the guide's own routing and progress.
   let accepted=false,analyzed=false,passing=false;
   get.analysisCalls=0;
+  get.partKey=1;
+  get.holes=[];
+  get.stock={family:'mild',grade:'Steel, AISI 1018, Cold Drawn',t:.25};
   const hasAcceptedPart=requireAnalysis=>accepted&&(!requireAnalysis||analyzed);
   const hasPassingPart=()=>hasAcceptedPart(true)&&passing;
   const prepareAnalysis=()=>{get.analysisCalls++;analyzed=accepted;return analyzed};
@@ -51,8 +54,8 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
     analyzed=false;
     showSheet(get('sheetView').mode);
   };
-  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber','measuredK','invalidateK',script)(
-    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber,api.measuredK,api.invalidateK);
+  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber','measuredK','invalidateK','cuttingStock','cuttingPartKey','plasmaPlan','plasmaTools','plasmaName',script)(
+    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber,api.measuredK,api.invalidateK,()=>get.stock,()=>get.partKey,(stock,tool)=>api.plasmaPlan(stock,tool,get.holes),api.plasmaTools,api.plasmaName);
   assert.equal(get('modeling').hidden,false);
   return get;
 }
@@ -160,6 +163,8 @@ test('The rule calculator sits between steps 10 and 11 and fills steps 12 and 14
   assert.match(model.actions[24],/Bend radius from your sheet metal rule/);
   assert.equal(get('calcValues').hidden,true);
   calculate(get);
+  assert.ok(get('ruleRadiusValue').classList.calcValue);
+  assert.ok(get('ruleKValue').classList.calcValue);
   assert.equal(get('ruleRadiusValue').textContent,'0.328″');
   assert.equal(get('calcRadius').textContent,'0.328″');
   assert.equal(get('calcKLabel').textContent,'Estimated K-factor');
@@ -271,6 +276,8 @@ test('Changing or clearing inputs removes both stale results and unsuitable tool
     assert.equal(get('calcValues').hidden,true);
     for(const field of ['calcRadius','calcPunch','calcDie','calcK'])assert.equal(get(field).textContent,'');
     assert.equal(get('calcKEdit').hidden,true);
+    assert.equal(get('ruleRadiusValue').classList.calcValue,false);
+    assert.equal(get('ruleKValue').classList.calcValue,false);
     assert.doesNotMatch(get('ruleKValue').textContent,/0\.430/);
     assert.doesNotMatch(get('ruleRadiusValue').textContent,/0\.328/);
     if(issue)assert.match(get('calcError').textContent,issue);
@@ -315,7 +322,7 @@ test('Version 12 drops stock fields and stock checks without changing the Fusion
   openStage(get,3);
   assert.deepEqual(checkedIds(get),['cam-export']);
   assert.deepEqual(JSON.parse(store.get(key)),{
-    version:14,stage:3,checked:{'rule-material':true,'inspect-close':true,'cam-export':true}
+    version:14,stage:3,camPartKey:1,camKey:JSON.stringify(['428925',grade1018,'0.2500000',false]),checked:{'rule-material':true,'inspect-close':true,'cam-export':true}
   });
   assert.equal(store.get(previous),prior);
   const again=worksheet(store);
@@ -574,22 +581,148 @@ test('Cutting instructions group the flat pattern, setup, 2D Profile and G-code 
   const get=worksheet();
   passAnalysis(get);
   const sections=openStage(get,3);
-  assert.deepEqual(sections.map(s=>s.title),['Create the flat pattern','Set up the CrossFire PRO',
-    'Add a 2D Profile cutting operation','Post-process the G-code']);
-  assert.deepEqual(sections.map(s=>s.actions.length),[5,26,34,11]);
-  const [flat,setup,profile,post]=sections;
+  assert.deepEqual(sections.map(s=>s.title),['Create the flat pattern','CAM Setup','Stock layout',
+    'Speeds & feeds','CAM programming','Simulate operation','Post-process the G-code']);
+  assert.deepEqual(sections.map(s=>s.actions.length),[5,13,13,21,21,12,11]);
+  const [flat,setup,layout,preset,profile,simulate,post]=sections;
+  assert.match(setup.actions.at(-1),/13Confirm that .Y/);
+  assert.match(layout.actions[0],/01On the Stock tab/);
+  assert.match(profile.actions[0],/^01Choose Fabrication > Cutting > 2D Profile/);
+  assert.match(profile.actions.at(-1),/21Click OK/);
+  assert.ok(!ids(get).includes('cam-current'));
+  assert.match(simulate.actions[0],/01Select the cutting setup/);
+  inOrder(preset.actions,[/manage.*tool library/i,/editable library/i,/428925.*Edit tool/i,/kerf width.*0.058/i,
+    /Cutting data/,/Add preset/,/1018.*0.250.*428925.*45 A/,/Stock material association/i,/Machine uses feeds/i,
+    /cutting feedrate.*48 in\/min/i,/lead-in feedrate.*48 in\/min/i,/lead-out feedrate.*48 in\/min/i,
+    /Cut height.*0.060 in/,/Pierce height.*0.150 in/,/45 in Cut power/,/45 in Pierce power/,/Pierce time.*0.60 s/,
+    /Pressure.*Automatic/,/Assist gas.*Air/,/Accept/,/Close/]);
+  assert.match(layout.actions[4],/0.250 in/);
+  assert.match(post.actions[5],/0.60 s/);
+  assert.match(post.actions[6],/0.150 in/);
+  assert.match(post.actions[7],/0.060 in/);
+  assert.doesNotMatch(steps(get),/\{\w+\}|find the row|enter the cut chart/i);
   assert.deepEqual(ids(get).slice(0,flat.actions.length),['flat-start','flat-face','flat-ok','flat-exit','flat-save']);
   inOrder(flat.actions,[/create flat pattern/i,/stationary.*face|face.*stationary/i,/\bOK\b/i,/finish flat pattern/i,/save/i]);
   assert.doesNotMatch(steps(get),/<details|<summary|mNotice/i);
   assert.doesNotMatch(get('mCaption').textContent+' '+text(steps(get)),/finalize the model|finalized in stage 3|flat pattern.*in stage 3|BendControl|STEP files|downloads|post library|\.cps/i);
-  inOrder(setup.actions,[/manufacture/i,/models/i,/flat pattern/i,/new setup/i,/crossfire pro/i,/cutting/i,
+  inOrder([...setup.actions,...layout.actions],[/manufacture/i,/models/i,/flat pattern/i,/new setup/i,/crossfire pro/i,/cutting/i,
     /orientation/i,/z axis/i,/x axis/i,/fixed size box/i,/width/i,/depth/i,/thickness/i,/stock box point/i,/lower.left/i]);
-  inOrder(profile.actions,[/2D Profile/i,/kerf/i,/feedrate/i,/contour selections/i,/hole.*slot/i,/perimeter/i,
+  inOrder([...profile.actions,...simulate.actions],[/2D Profile/i,/kerf/i,/1018.*preset/i,/feedrate/i,/contour selections/i,/hole.*slot/i,/perimeter/i,
     /compensation/i,/keep nozzle down/i,/lead.out/i,/simulate/i,/exit simulation/i]);
   assert.deepEqual(ids(get).slice(-post.actions.length),['cam-post-setup','cam-process','cam-ihs','cam-thc',
     'cam-springback','cam-delay','cam-pierce','cam-cut','cam-retract','cam-operations','cam-export']);
   inOrder(post.actions,[/simulated setup/i,/post process/i,/IHS/i,/THC/i,/springback/i,/pierce delay/i,
     /pierce height/i,/cut height/i,/retract height/i,/operations/i,/click post.*g-code.*\.nc/i]);
+});
+
+test('Speeds & feeds presents just four selectors with the recommendation in the tool name',()=>{
+  const get=worksheet();
+  passAnalysis(get);
+  const [,,,preset]=openStage(get,3);
+  const panel=preset.html.split('<label class="mCheck">')[0];
+  assert.deepEqual(Array.from(panel.matchAll(/<label for="(\w+)">([^<]+)<\/label><select id="\1"/g),
+    ([,id,name])=>[id,name]),[
+    ['camMachine','Machine'],['camMaterial','Material'],['camCutter','Plasma cutter'],['camTool','Tool']
+  ]);
+  assert.match(panel,/Langmuir CrossFire PRO.*Steel, AISI 1018, Cold Drawn.*Hypertherm Powermax45 XP/);
+  assert.match(panel,/<option value="428925" selected>428925 · Mechanized \(Recommended\)<\/option>/);
+  assert.equal(panel.match(/Recommended/g).length,1);
+  assert.doesNotMatch(panel,/<(?:a|button|p|dl)\b|chart|scrap|adapter|assumed/i);
+  assert.doesNotMatch(preset.html,/camNote|FireControl v1\.6/);
+});
+
+test('Cutting steps highlight each preset field, including tool and material, and leave commands unmarked',()=>{
+  const get=worksheet();
+  passAnalysis(get);
+  const [,,layout,preset,profile,,post]=openStage(get,3);
+  const values=section=>Array.from(section.html.matchAll(/<strong class="calcValue">([^<]+)<\/strong>/g),m=>m[1]);
+  assert.deepEqual(values(layout),['0.250 in']);
+  const toolAndPreset=['428925 cartridge','0.058 in',grade1018,'0.250″','428925','45 A'];
+  assert.deepEqual(values(preset),[...toolAndPreset,grade1018,'Machine uses feeds','48 in/min','48 in/min','48 in/min',
+    '0.060 in','0.150 in','45','45','0.60 s','Automatic','Air']);
+  assert.deepEqual(values(profile),[...toolAndPreset,'Machine uses feeds','48 in/min']);
+  assert.deepEqual(values(post),['0.60 s','0.150 in','0.060 in']);
+});
+
+test('The consumable switch refreshes every preset, programming and post value, preserving setup progress',()=>{
+  const store=new Map(),get=worksheet(store);
+  passAnalysis(get);openStage(get,3);
+  assert.match(steps(get),/value="428925" selected/);
+  assert.match(steps(get),/428925 · Mechanized \(Recommended\)/);
+  for(const id of ['cam-flat','cam-origin','preset-kerf','cam-kerf','cam-select-preset','cam-play','cam-export'])check(get,id);
+  get('camTool').onchange({target:{value:'220941'}});
+  assert.deepEqual(checkedIds(get),['cam-flat','cam-origin']);
+  assert.equal(steps(get).match(/<strong class="calcValue">220941 shielded nozzle<\/strong>/g).length,2);
+  assert.equal(steps(get).match(/<strong class="calcValue">220941<\/strong>/g).length,2);
+  assert.match(steps(get),/428925 · Mechanized \(Recommended\)/);
+  assert.doesNotMatch(steps(get),/220817 shield|HYP172110/);
+  assert.equal((steps(get).match(/0\.061 in/g)||[]).length,2);
+  assert.doesNotMatch(steps(get),/0\.058 in|428928|220818/);
+  check(get,'preset-edit');
+  const again=worksheet(store);
+  passAnalysis(again);openStage(again,3);
+  assert.match(steps(again),/value="220941" selected/);
+  assert.deepEqual(checkedIds(again),['cam-flat','cam-origin','preset-edit']);
+  again.stock={family:'al6061',grade:'Aluminum 6061-T6',t:.125};
+  openStage(again,3);
+  assert.match(steps(again),/170 in\/min/);
+  assert.doesNotMatch(steps(again),/48 in\/min|0\.061 in|1018/);
+  assert.deepEqual(checkedIds(again),['cam-flat','cam-origin']);
+  again('mNew').onclick();
+  openStage(again,3);
+  assert.match(steps(again),/value="428925" selected/);
+});
+
+test('A replacement part of the same stock requires a fresh program and simulation',()=>{
+  const get=worksheet();
+  passAnalysis(get);openStage(get,3);
+  for(const id of ['flat-ok','cam-origin','preset-edit','cam-profile','cam-save','cam-export'])check(get,id);
+  get.stock={...get.stock};
+  get.partKey++;
+  passAnalysis(get);openStage(get,3);
+  assert.deepEqual(checkedIds(get),['preset-edit']);
+});
+
+test('Invalid stored tool identifiers cannot change the default cartridge kerf',()=>{
+  for(const camTool of [428925, ['428925'], 'toString', '428928']){
+    const get=worksheet(new Map([[key,JSON.stringify({version:14,stage:1,camTool})]]));
+    passAnalysis(get);openStage(get,3);
+    assert.match(steps(get),/value="428925" selected/);
+    assert.match(steps(get),/0\.058 in/);
+  }
+});
+
+test('A missing grade needs confirmation for this STEP and unsupported stock never shows a prior preset',()=>{
+  const get=worksheet();
+  passAnalysis(get);openStage(get,3);
+  get.stock={...api.loadStock(''),t:.12};
+  openStage(get,3);
+  assert.match(steps(get),/Confirm material/);
+  assert.match(steps(get),/<option value="stock">CRS · A1008/);
+  assert.match(steps(get),/id="camTool" disabled/);
+  assert.doesNotMatch(steps(get),/48 in\/min|cam-export|cam-delay/);
+  get('camMaterial').onchange({target:{value:'stock'}});
+  assert.match(steps(get),/107\.3 in\/min/);
+  assert.doesNotMatch(steps(get),/Confirm material|Estimated between|camConfirm/);
+  assert.match(steps(get),/cam-export/);
+  assert.ok(get.stock.assumed,'Confirmation does not mutate the bend inputs');
+  get.stock={...get.stock};
+  openStage(get,3);
+  assert.match(steps(get),/Confirm material/);
+  assert.match(steps(get),/<option value="stock">CRS · A1008/);
+  assert.match(steps(get),/id="camTool" disabled/);
+  get.stock={t:.5,family:'al6061',grade:'<img src=x onerror=boom>'};
+  openStage(get,3);
+  assert.match(steps(get),/edge start/i);
+  assert.doesNotMatch(steps(get),/<img|cam-export|in\/min/);
+  get.stock={t:2/25.4,family:'al6061',grade:'6061-T6'};
+  openStage(get,3);
+  assert.match(steps(get),/calculated feed of <strong class="calcValue">310\.6 in\/min<\/strong>.*300 in\/min/);
+  assert.doesNotMatch(steps(get),/cam-export|preset-feed/);
+  get.stock={t:.25,family:'mild',grade:'CRS <b>stock</b> & *extra*'};
+  openStage(get,3);
+  assert.doesNotMatch(steps(get),/<b>stock/);
+  assert.equal(steps(get).match(/<strong class="calcValue">CRS &lt;b&gt;stock&lt;\/b&gt; &amp; \*extra\*<\/strong>/g).length,3);
 });
 
 test('A radius discrepancy appears before the first flat pattern action without adding a checkbox',()=>{
@@ -622,7 +755,9 @@ test('Four stages have independent progress and restart each checklist section a
     assert.doesNotMatch(get('mCaption').textContent+' '+text(rendered),/Part & stock|material ID|stage [56]|Identify the part and stock|finalize the model|view reference/i);
     assert.doesNotMatch(rendered,/data-id="(?:part|stock|sketch)-/i);
     assert.doesNotMatch(rendered,/undefined|\*|job record|stock record|At the bench|Notes for this stage|five fields|<textarea/i);
-    if(i!==0)assert.doesNotMatch(rendered,/calculator|<select|<input(?! type="checkbox")/i);
+    if(i!==0)assert.doesNotMatch(rendered,/calculator|<input(?! type="checkbox")/i);
+    if(i===3)assert.equal((rendered.match(/<select/g)||[]).length,4);
+    else if(i!==0)assert.doesNotMatch(rendered,/<select/i);
     if(i===2){
       assert.deepEqual(ids(get),[]);
       assert.doesNotMatch(nav[i].innerHTML,/<small>/);
@@ -774,7 +909,7 @@ test('Version 13 keeps model, flat pattern and CAM progress while retiring manua
   assert.deepEqual(checkedIds(get),['flat-ok','cam-profile']);
   assert.equal(get('mProgress').value,3);
   assert.deepEqual(JSON.parse(store.get(key)),{
-    version:14,stage:3,checked:{'inspect-close':true,'flat-ok':true,'cam-profile':true}
+    version:14,stage:3,camPartKey:1,camKey:JSON.stringify(['428925',grade1018,'0.2500000',false]),checked:{'inspect-close':true,'flat-ok':true,'cam-profile':true}
   });
   assert.equal(store.get(previous),prior);
 });
@@ -809,7 +944,7 @@ test('Version 14 drops retired cutting checks while keeping progress in the merg
   const kept=['flat-save','cam-orientation','cam-origin','cam-selection','cam-simulate','cam-process','cam-ihs'];
   const retired=['cam-design','cut-radius','cut-k','flat-overlap','flat-compare','flat-features','flat-relief',
     'cam-post-download','cam-post-library','cam-post-local','cam-post-import','cam-post-open',
-    'cam-post','cam-name','cam-folder','cam-local','cam-extension','cam-units'];
+    'cam-current','cam-post','cam-name','cam-folder','cam-local','cam-extension','cam-units'];
   const checked=Object.fromEntries([...kept,...retired].map(id=>[id,true]));
   const store=new Map([[key,JSON.stringify({version:14,stage:3,checked})]]);
   const get=worksheet(store);
@@ -883,4 +1018,60 @@ test('Version 2 retains the original model setup without the retired import chec
   openStage(get,0);
   assert.deepEqual(checkedIds(get),fusionGroups[0]);
   assert.equal(worksheet(store)('mProgress').value,get('mProgress').value);
+});
+
+test('Automatic FineCut selection follows the STEP and allows a reversible manual override',()=>{
+  const store=new Map(),get=worksheet(store);
+  get.stock={family:'mild',grade:'A1008',t:.125};
+  get.holes=[{r:.15}];
+  passAnalysis(get);openStage(get,3);
+  assert.match(steps(get),/value="428926" selected/);
+  assert.match(steps(get),/428926 · FineCut \(Recommended\)/);
+  assert.doesNotMatch(steps(get),/smallest hole|1\.5 times|hole on scrap/);
+  assert.equal(steps(get).match(/<strong class="calcValue">428926 FineCut cartridge<\/strong>/g).length,2);
+  assert.equal(steps(get).match(/<strong class="calcValue">428926 FineCut high speed<\/strong>/g).length,2);
+  assert.doesNotMatch(steps(get),/id="camUse"/);
+  for(const id of ['cam-flat','preset-time','cam-kerf','cam-play','cam-export'])check(get,id);
+  get('camTool').onchange({target:{value:'428925'}});
+  assert.match(steps(get),/value="428925" selected/);
+  assert.match(steps(get),/428926 · FineCut \(Recommended\)/);
+  assert.equal(steps(get).match(/Recommended/g).length,1);
+  assert.deepEqual(checkedIds(get),['cam-flat']);
+  get('camTool').onchange({target:{value:'428926'}});
+  assert.match(steps(get),/value="428926" selected/);
+  assert.equal(JSON.parse(store.get(key)).camTool,undefined);
+  get('camTool').onchange({target:{value:'220941'}});
+  get.partKey++;
+  get.holes=[];
+  passAnalysis(get);openStage(get,3);
+  assert.match(steps(get),/value="428925" selected/);
+  assert.doesNotMatch(steps(get),/smallest hole|id="camUse"/);
+  get('camTool').onchange({target:{value:'428926'}});
+  get.stock={family:'al6061',grade:'6061-T6',t:.125};
+  openStage(get,3);
+  assert.match(steps(get),/value="428925" selected/);
+  get('camTool').onchange({target:{value:'428926'}});
+  assert.match(steps(get),/only for mild steel and stainless/);
+  assert.doesNotMatch(steps(get),/cam-export|preset-time|in\/min/);
+  get('camTool').onchange({target:{value:'428925'}});
+  assert.match(steps(get),/170 in\/min/);
+});
+
+test('Thin steel gets the low-speed FineCut amperage and a separate FireControl delay check',()=>{
+  const get=worksheet();
+  get.stock={family:'mild',grade:'A1008',t:.0179};
+  passAnalysis(get);
+  const [,,,preset,profile,,post]=openStage(get,3);
+  assert.doesNotMatch(steps(get),/HYP254759|Best quality|chart row/);
+  assert.match(preset.actions[6],/428926 FineCut low speed.*30 A/);
+  assert.match(preset.actions[9],/150 in\/min/);
+  assert.match(preset.actions[14],/30 in Cut power/);
+  assert.match(preset.actions[15],/30 in Pierce power/);
+  assert.match(preset.actions[16],/0.00 s/);
+  assert.match(profile.actions[0],/2D Profile/);
+  assert.match(profile.actions[6],/428926.*30 A/);
+  assert.match(post.actions[5],/verified table delay.*0.00 s after arc transfer/);
+  assert.match(post.actions[6],/0.140 in/);
+  assert.match(post.actions[7],/0.140 in/);
+  assert.doesNotMatch(steps(get),/350 in\/min|45 A|Baker|on order|\{\w+\}/i);
 });

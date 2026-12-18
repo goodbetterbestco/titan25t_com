@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'), test=require('node:test');
-const {src,get,api}=require('./bend-sheet.cjs');
+const {src,get,api,plainValues}=require('./bend-sheet.cjs');
 const {machineLimits,capacityRows,evaluateBend,reviewLoads}=api;
 // Synthetic fixtures for the code paths. These are not usable material or tool records.
 const sheet={family:'mild',nominal:.125,t:.120,width:12,grade:'TEST ONLY'};
@@ -226,7 +226,7 @@ test('Shop dimensions round to hundredths, gauge X/R to the nearest five thousan
   assert.match(get('drawing').content,/7\.63″/);
   almost(api.job.flat.depth,7.630654866776163);
   assert.doesNotMatch(get('moves').content,/fingerStep|class="change"|<b>[TF]\d/);
-  const pack=api.bendRows(api.job,'pack');
+  const pack=plainValues(api.bendRows(api.job,'pack'));
   assert.match(pack,/F1.*\(X 0\.750″, R 0\.000″\).*F2.*\(X 0\.875″, R 0\.000″\)/);
   assert.match(pack,/F2.*0\.125″ rearward/);
 });
@@ -274,7 +274,7 @@ test('Box STEP, developed cross, four bends and read-only modeled fit',()=>{
   const moves=get('moves');
   assert.equal(moves.rows.length,8);
   assert.match(moves.content,/<strong>B1 · Front<.*PASS.*<strong>R1<.*PASS.*<strong>B2 · Back<.*PASS.*<strong>R2<.*PASS/);
-  assert.match(moves.content,/<strong>B3 · Left<.*FAIL.*Widen base A between flanges B and C by at least 0\.18″/);
+  assert.match(moves.content,/<strong>B3 · Left<.*FAIL.*Widen base A between flanges B and C by at least <strong class="calcValue">0\.18″<\/strong>/);
   assert.match(moves.content,/<strong>B4 · Right<.*FAIL.*Apply the change shown for B3/);
   assert.doesNotMatch(moves.content,/Shorten all four/);
   moves.onclick({target:moves.rows[5]});

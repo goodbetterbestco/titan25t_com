@@ -20,11 +20,18 @@ and flanges. Each hole must be perpendicular to its panel and clear of
 the bends and edges. The drawings and animation show the holes. The
 interference check treats them as filled.
 
+**Features** lists each hole by its drawing ID, panel and diameter between
+the diagrams and the action list. Each row combines plasma and bend
+clearance checks in one result. A missing die opening gives **FAIL**
+because the planner cannot check clearance. Either advisory gives
+**WARNING**. Holes that clear both checks show **PASS**.
+
 **Hole distortion risk** flags pre-cut holes in amber on the bend diagram.
 For each bend, the planner measures from the nearest edge of each hole
 to the start of the bend curve along the straight panel. The shop target
 is 75% of the selected die opening. A yellow **WARNING** shows how much
 farther each affected hole would need to move to reach that target.
+For a base hole too close to both bends, the row lists both shortfalls.
 Check the proposed locations against the other holes and panel edges.
 The warning leaves fit results and both Generate stages unchanged.
 
@@ -184,7 +191,7 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
 2. **Analyze the bends** — On page 1, export the folded model from Fusion
    and open the STEP below the checklist. **Analyze Bends** becomes available
    when the file passes the import checks. On page 2, review the material,
-   bend locations, animation, estimated loads, inside radii and modeled fit. If an action
+   bend locations, animation, hole checks, estimated loads, inside radii and modeled fit. If an action
    fails, correct the model in Fusion and return to **STEP file** to
    replace the file and repeat the analysis. When all actions pass, both
    Generate stages unlock. Select **Generate bending instructions** to open
@@ -195,12 +202,16 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
    part between bends. The pack includes the calculated layout, machine
    setup and an action list with before and after views.
 4. **Generate cutting instructions** — Create the flat pattern in Fusion
-   Design. In Manufacture, set up the CrossFire PRO, add and simulate a
-   **2D Profile** cutting operation, then post the G-code. This assumes
-   the FireControl post and output folder are already configured.
+   Design. In Manufacture, follow **CAM Setup** and **Stock layout**.
+   Use **Speeds & feeds** to create the tool preset. Follow **CAM programming**
+   to select it in **2D Profile**, then **Simulate operation** and
+   **Post-process the G-code**. This assumes the FireControl post and
+   output folder are already configured.
 
-The export checkmarks
-track progress and are optional. Replacing a file on the upload page clears
+The guide highlights calculated values and their units in teal, including
+the radius, K-factor and gauge positions. Cutting instructions use the same
+highlight for the stock grade, tool, preset name and cutting settings. The export
+checkmarks track progress and are optional. Replacing a file on the upload page clears
 the previous analysis.
 
 Your browser saves one checklist and its calculator entries per site.
@@ -209,6 +220,60 @@ and saved K-factor measurements are retained.
 Removing or replacing the STEP locks both
 Generate stages until the current part passes. Reloading clears the STEP
 file and returns either Generate stage to the upload page.
+
+### CrossFire PRO cutting presets
+
+Under **Speeds & feeds**, the **Machine** and **Plasma cutter** menus show
+the configured CrossFire PRO and Powermax45 XP. **Material** follows the
+analyzed STEP grade. If the grade is missing, select **CRS · A1008** only
+if it matches the sheet. For other stock, assign the correct material in
+Fusion and analyze the revised STEP. The planner uses the STEP thickness.
+In **Tool**, select the consumables installed on the Duramax machine torch.
+
+- **428925 mechanized** uses adapter 428951. See
+  [Hypertherm 811300MU, pp. 53–55](https://xnet.hypertherm.com/Xnet/library/download/?file=HYP254759#page=53).
+- **428926 mechanized FineCut** uses the same adapter. See
+  [811300MU, pp. 57–60](https://xnet.hypertherm.com/Xnet/library/download/?file=HYP254759#page=57).
+- **220941 standard shielded nozzle** uses a 220817 shield, 220854 retaining
+  cap, 220842 electrode and 220857 swirl ring. See
+  [Hypertherm 809240, pp. 132–134](https://xnet.hypertherm.com/Xnet/library/download/?file=HYP172110#page=132).
+
+The automatic choice follows a shop preference. Use 428926 for mild or
+stainless steel thinner than ⅛″, and through 10 gauge when the smallest
+round through-hole is under 1″. Otherwise use 428925, including for 6061-T6.
+The 428926 adapter charts extend to 4 mm for manual selection. The importer
+supplies round holes on the web and flanges. Slots and custom reliefs are
+outside its scope. **Analyze the bends** shows a plasma warning in
+**Features** for each hole smaller than 1.5 times the sheet thickness.
+This warning is independent of bend clearance and allows generation.
+Verify these holes on scrap. See [Hypertherm’s guidance on hole quality](https://partners.hypertherm.com/resources/system-support/maintenance-and-use/cut-quality/hole-quality/).
+
+Check **Tool** against the actual torch before cutting. A manual choice
+persists for the same part and stock. Select the option marked
+**(Recommended)** to restore automatic selection. Changing tool or stock clears preset and
+subsequent checks. A geometry change clears the part-specific cutting
+checks and re-evaluates the recommendation. A recommendation does not
+establish availability. The [tooling inventory](documents/Titan_Tooling_Inventory.md)
+tracks purchases separately from the web build.
+
+The planner uses Best Quality values and separate [gauge scales](https://unipunch.com/support/charts/metal-gauges/)
+for each steel. FineCut uses the high-speed chart unless either bounding
+feed exceeds the [CrossFire PRO limit of 300 in/min](https://www.langmuirsystems.com/pages/crossfire-pro).
+Then it uses the complete low-speed chart for both sizes. Exact matches use
+the published inch or metric row. Between rows at the same current the app
+interpolates feed, kerf and pierce time in inches, taking both heights
+from the thicker row. Across a change in current the complete thicker row
+provides a trial setting. Verify estimates on scrap. No extrapolation,
+edge-start, over-speed or unknown-material presets are supplied.
+
+The lead feeds default to the cutting feed. Kerf belongs to the Fusion tool.
+Use separate tool copies for different kerfs. The two power entries record
+the chart current for reference. Set the current and automatic pressure
+on the Powermax. Enter the delay and, with IHS enabled, both heights in the
+[FireControl v1.6 post](https://assets.langmuirsystems.com/firecontrol/posts/FireControl-v1.6.cps).
+Verify actual arc transfer and piercing before motion on scrap. A zero
+chart delay still requires checking [torch start time](https://www.langmuirsystems.com/pages/thc-guide)
+at the table.
 
 ## Development
 
