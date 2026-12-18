@@ -71,6 +71,8 @@ html:has(#viewer[open]){overflow:hidden}
 .machineFields{flex:1;display:grid;grid-auto-rows:1fr;padding:3px 16px 7px}
 .machineFields div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e3ebef}
 .machineFields div:last-child{border:0}
+.machineFields dt{flex-shrink:0}
+.machineFields dd{min-width:0;overflow-wrap:anywhere}
 dt{color:var(--muted);font-size:14px}
 dd{font-weight:650;text-align:right}
 #movie{display:flex;flex-direction:column}
@@ -108,7 +110,8 @@ canvas:active{cursor:grabbing}
 .withdrawal{min-height:65px}
 .failed span{color:#8e2e1a}
 .results{display:grid;gap:8px;min-width:0}
-.holeWarning b{background:#ffeb9d;color:#694800}
+.warning b{background:#ffeb9d;color:#694800}
+.result small{margin:2px 0 0;font-size:13px;font-weight:500}
 #sheetView:not(.pack) circle.atRisk{fill:#ffc65d;stroke:#974907;stroke-width:2.6}
 #sheetView:not(.pack) text.atRisk{fill:#874000;font-weight:750}
 #chart{margin-top:14px;color:var(--muted);font-size:14px}
@@ -141,8 +144,8 @@ tr.match{background:#d9f1e9}
  .labels{padding-inline:14px}.bend{grid-template-columns:1fr 1fr;gap:9px 13px;padding:14px}
  .bend strong{font-size:18px}.result{grid-column:2;grid-row:1;justify-self:end;align-items:flex-end;text-align:right}
  .results{display:contents}
- .results .holeWarning{grid-column:1/-1;grid-row:auto;justify-self:stretch;flex-direction:row;align-items:center;text-align:left;gap:6px 12px}
- .results .holeWarning span{flex:1}
+ .results .warning{grid-column:1/-1;grid-row:auto;justify-self:stretch;flex-direction:row;align-items:center;text-align:left;gap:6px 12px}
+ .results .warning span{flex:1}
  .turn{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:8px}
  .turn svg{width:55%;height:auto;max-height:85px}.turn b{flex:1;font-size:15px}
  .pose svg{height:auto;max-height:110px}
@@ -256,16 +259,25 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 .pack #sequence{border:0;overflow:visible;margin:0;background:none}
 .pack #sequence>.labels,.repeatHeading{display:none}
 .actionList{margin-top:14px}
-.pack .labels{padding-inline:12px;display:flex;justify-content:space-between}
-.pageCount{letter-spacing:0;text-transform:none;font-weight:550}
+.pack .labels{padding-inline:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pageCount,.programNote{letter-spacing:0;text-transform:none;font-weight:550}
+.pageCount{white-space:nowrap}
 .pack #moves{--id-width:28px}
 .pack .actionRows>*{display:grid;align-items:center;min-height:124px;gap:12px;padding:9px 12px;border-top:1px solid var(--line);text-align:left;font-size:14px;font-weight:550;background:white}
 .pack .actionRows>:nth-child(even){background:#f7fafb}
 .pack .actionRows>*>:first-child{font-size:16px;font-weight:700;letter-spacing:0;color:var(--ink)}
-.pack .grid{grid-template-columns:var(--id-width) minmax(150px,1.15fr) 1.8fr 1fr 1fr}
-.pack .turn svg{height:81px}
+.pack .grid{grid-template-columns:var(--id-width) 340px minmax(0,1fr)}
+.bendSettings{display:grid;grid-template-columns:1fr 1.07fr;gap:12px;min-width:0;font:13px/1.58 Arial,sans-serif;color:#39586a}
+.bendSettings>div+div{border-left:1px solid var(--line);padding-left:10px}
+.bendSettings span{display:flex;justify-content:space-between;gap:4px}
+.bendSettings b{color:var(--ink);white-space:nowrap}
+.bendDiagrams{display:grid;grid-template-columns:1.7fr 1fr 1fr;align-items:center;gap:10px;min-width:0}
+.pack .turn{display:grid;grid-area:auto;grid-template-columns:minmax(0,1fr) clamp(54px,8cqi,82px) minmax(0,1fr);align-items:center;gap:0}
+.pack .turn>svg,.pack .pose svg{width:100%;height:100px;max-height:none}
+.turnCue{display:grid;justify-items:center;gap:3px;font:bold 12px/14px Arial,sans-serif;color:#12564f;white-space:nowrap}
+.pack .turnCue svg{width:min(87%,56px);height:auto}
 .change,.fingerStep{grid-template-columns:var(--id-width) minmax(0,1fr) 43%}
-.toolSettings,.fingerSettings,.bendSettings{display:grid;gap:4px;min-width:0;line-height:1.35;color:#23495a}
+.toolSettings,.fingerSettings{display:grid;gap:4px;min-width:0;line-height:1.35;color:#23495a}
 .toolLabel{font-weight:700}
 .fingerSettings small{font-size:13px}
 .fingerSketch,.toolSketch{display:block;width:100%}
@@ -279,6 +291,20 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  #mLive .overview:has(#movie[hidden]):has(#setupPanel[hidden]){grid-template-columns:1fr}
  #mLive .monitor{min-height:200px}
  .pack .actionRows{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+ @container (max-width:750px){
+   .pack .grid{grid-template-columns:var(--id-width) minmax(0,1fr)}
+   .bendDiagrams{grid-column:1/-1;gap:5px}
+   .bendSettings{font-size:12px}
+ }
+ @container (max-width:390px){
+   .bendSettings{grid-template-columns:1fr;gap:0}
+   .bendSettings>div+div{border:0;padding:0}
+   .pack .turn>svg,.pack .pose svg{height:72px}
+   .pack .turn{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
+   .turnCue{font-size:11px}
+   .pack .labels{flex-wrap:wrap;gap:4px}
+   .programNote{order:1;flex-basis:100%}
+ }
 }
 @container (max-width:670px){
  #mLive .overview{grid-template-columns:minmax(0,1fr)}
@@ -287,17 +313,13 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  #mLive .analysis .bend{grid-template-columns:1fr 1fr;gap:7px 12px;padding:12px}
  #mLive .analysis .result{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;justify-content:flex-end;text-align:right}
  #mLive .results{display:contents}
- #mLive .analysis .holeWarning{grid-column:1/-1;grid-row:auto;justify-self:stretch;justify-content:start;text-align:left}
+ #mLive .analysis .warning{grid-column:1/-1;grid-row:auto;justify-self:stretch;justify-content:start;text-align:left}
  .analysis .estimate{grid-column:1;font-size:13px;color:var(--muted)}
  .analysis .estimate::before{content:"Est. load ";}
  .pack .actionRows>*{align-content:center;gap:6px 10px;font-size:13px;padding:12px}
- .pack .actionRows>*>:first-child{align-self:end}
- .toolSettings,.fingerSettings,.bendSettings{grid-column:1;align-self:start}
- .toolSketch,.fingerSketch,.pack .turn{grid-column:2;grid-row:1/3}
- .pack .bend{grid-template-columns:1fr 1fr}
- .pack .turn{display:block}
- .pack .turn svg{width:100%;height:auto;max-height:85px}
- .pack .pose svg{height:auto;max-height:110px}
+ .pack .actionRows>:not(.bend)>:first-child{align-self:end}
+ .toolSettings,.fingerSettings{grid-column:1;align-self:start}
+ .toolSketch,.fingerSketch{grid-column:2;grid-row:1/3}
  .fingerStep{grid-template-columns:minmax(0,1fr) 40%}
  .change{grid-template-columns:minmax(0,1fr) 46%}
  .toolSketch text{font-size:min(var(--fit),clamp(15px,46px - 6cqi,25px))}
@@ -322,6 +344,7 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  .pack .sheetDrawing svg{height:100%}
  .pack .machineSketch{stroke-width:5}
  .pack .machineFields div{padding:0}
+ .pack .machineFields dd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .pack #moves{--id-width:22px}
  .pack .actionPage{break-inside:avoid}
  .pack .actionPage+.actionPage{break-before:page}
@@ -329,12 +352,14 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  .pack .actionList{margin-top:9px}
  .pack .actionRows>*{min-height:98px;gap:10px;padding:4px 10px;break-inside:avoid;font-size:12px}
  .pack .actionRows>*>:first-child{font-size:14px}
- .toolSettings,.fingerSettings,.bendSettings{gap:1px}
+ .toolSettings,.fingerSettings{gap:1px}
+ .pack .grid{grid-template-columns:var(--id-width) 314px minmax(0,1fr)}
+ .bendSettings{font-size:12px;line-height:19px}
  .fingerSketch{height:82px}
  .toolSketch{height:70px}
  .toolSketch text{font-size:min(17px,var(--fit))}
  .pack .labels{padding:4px 10px}
- .pack .pose svg,.pack .turn svg{height:78px}
+ .pack .pose svg,.pack .turn>svg{height:88px}
  #modeling:has(.pack) .mTitle,#mDecision{display:none}
  #modeling:has(.pack){margin:0;padding:0;max-width:none}
  #modeling:has(.pack) article{border:0;overflow:visible}
@@ -845,7 +870,7 @@ const $=id=>document.getElementById(id),fmt=(v,d)=>Number(v).toFixed(d),eq=(a,b)
 // symmetrically even when STEP unit conversion leaves floating-point noise.
 function inchNumber(x,perInch=100){
  const ticks=Math.round(Number((Math.abs(x)*perInch).toFixed(9)));
- return (x<0&&ticks?'-':'')+fmt(ticks/perInch,perInch===200?3:2);
+ return (x<0&&ticks?'-':'')+fmt(ticks/perInch,perInch===100?2:3);
 }
 const dim=x=>inchNumber(x)+'″',gaugeDim=x=>inchNumber(x,200)+'″';
 // BEGIN TITAN TONNAGE REVIEW
@@ -886,13 +911,15 @@ const punchProfiles={
   P4:{name:'30° standard acute punch',span:toolSpan('P4')},
   P5:{name:'30° narrow acute punch',span:toolSpan('P5')}
 };
-const fourWay=v=>({name:'Four-way die',v,span:toolSpan('D1'),holder:'H1'});
+// Nominal air-bend radii in inches, Langmuir Tooling Purchasing Guide p. 2.
+// Keep the published values with each opening, including each four-way face.
+const fourWay=(v,steelRadius)=>({name:'Four-way die',v,steelRadius,span:toolSpan('D1'),holder:'H1'});
 const dieProfiles={
-  D1A:fourWay(.630),D1B:fourWay(.866),D1C:fourWay(1.378),D1D:fourWay(1.970),
-  D2:{name:'35° die (2″ V)',v:1.949,span:toolSpan('D2')},
-  D3:{name:'8 mm acute die',v:.315,span:toolSpan('D3')},
-  D4:{name:'16 mm acute die',v:.650,span:toolSpan('D4')},
-  D5:{name:'25 mm acute die',v:1.024,span:toolSpan('D5')}
+  D1A:fourWay(.630,.105),D1B:fourWay(.866,.144),D1C:fourWay(1.378,.229),D1D:fourWay(1.970,.328),
+  D2:{name:'35° die (2″ V)',v:1.949,steelRadius:.324,span:toolSpan('D2')},
+  D3:{name:'8 mm acute die',v:.315,steelRadius:.053,span:toolSpan('D3')},
+  D4:{name:'16 mm acute die',v:.650,steelRadius:.108,span:toolSpan('D4')},
+  D5:{name:'25 mm acute die',v:1.024,steelRadius:.170,span:toolSpan('D5')}
 };
 const holderProfiles={H1:{name:'Four-way die holder',span:toolSpan('H1')}};
 const positive=n=>Number.isFinite(n)&&n>0;
@@ -969,6 +996,21 @@ function dieIssue(stock,die,width,limits,referenceV){
 function verdict(failures,pending){
   return failures.length?'REJECT':pending.length?'HOLD':'PASS';
 }
+function checkInsideRadius(family,design,die,opening){
+  if(!die||!positive(opening)||!positive(design)||!['mild','stainless','al6061'].includes(family))return null;
+  // Langmuir's Inside Bend Radius Percentage table gives stainless 20–22%.
+  // Its soft aluminum range doesn't cover 6061-T6. A different opening
+  // also invalidates the catalog steel radius (e.g. D5 at 0.984 in).
+  let predicted=null;
+  if(family==='mild'&&opening===die.v)predicted=die.steelRadius;
+  if(family==='stainless')predicted=.21*opening;
+  if(!positive(predicted))return {design,predicted:null,status:'WARNING'};
+  // Compare before display rounding. Allow only STEP conversion noise at
+  // equality and the inclusive 10% warning boundary.
+  const difference=Math.abs(design-predicted);
+  const status=eq(design,predicted)?'MATCH':difference>.10*predicted+1e-9?'FAIL':'WARNING';
+  return {design,predicted,status};
+}
 function evaluateBend(stock,bend,setup={},limits=machineLimits(stock.family,stock.nominal,stock.t)){
   const failures=[],pending=[],notes=[];
   const {t,nominal,family}=stock;
@@ -1012,6 +1054,7 @@ function evaluateBend(stock,bend,setup={},limits=machineLimits(stock.family,stoc
   if(!nonempty(source))pending.push('Documented tool ratings required.');
   return {bendId:bend.id,angle:bend.angle,engagedLength:width,setup,machineStatus,
     effectiveV:d?.v??null,holder:d?.holder??null,ramBound,lineLoad,
+    radius:checkInsideRadius(family,bend.r,catalog,d?.v),
     forceMargin:positive(tons)?limits.total-tons:null,
     failures,pending,notes,status:verdict(failures,pending)};
 }
@@ -1210,7 +1253,7 @@ const Motion=(()=>{
  const structure=b=>b.type==='ram'||b.type==='frame'||b.type==='gauge'||b.type==='holder';
  const phases=['Insert','Clamp','Bend','Retract','Remove'];
  const punchSpec={P1:[4.098,35],P2:[3.744,88],P3:[4.531,85],P4:[4.059,30],P5:[4.610,30]};
- const defaultInputs={trial:null,spring:.8,start:.08,extra:null,half:1.5,projection:3.4375,lift:.05,buffer:.03,dieHeight:null,reverse:false,profile:'',opening:1.024};
+ const defaultInputs={trial:null,spring:.8,start:.08,extra:null,half:1.5,projection:3.4375,lift:.05,buffer:.03,dieHeight:null,fourWayRamGap:null,reverse:false,profile:'',opening:1.024};
  const rounded=x=>Math.round(x*1e6)/1e6;
  const lo=(v,n)=>Math.min(...v.map(q=>q[n])),hi=(v,n)=>Math.max(...v.map(q=>q[n]));
  function prism(name,l,r,v,type='part'){
@@ -1326,7 +1369,10 @@ const Motion=(()=>{
    const g=pose(c,0,0),same=previous||m;
    // Start at the open ram position left by removal. Ease down to the
    // insertion height while the part is still out in front of the press.
-   g.tip=c.open+(c.jog-c.open)*u;
+   // A different retract on the next bend must not make the ram jump.
+   const sameTools=previous&&previous.setup.punch===m.setup.punch&&previous.setup.die===m.setup.die;
+   const startTip=sameTools?previous.tipOpen:c.maxGap;
+   g.tip=startTip+(c.jog-startTip)*u;
    g.tools=machine(c,g.tip,gauge);
    const y0=-same.park,z0=c.p.t/2+(previous?previous.setup.seatHeight-c.D+c.o.lift:0);
    const center=[y0+u*(-m.park-y0),z0+u*(c.p.t/2-z0)];
@@ -1382,7 +1428,7 @@ const Motion=(()=>{
    const lateral=!b?'SET BOTH':left&&right?'MOVE BOTH':left?'MOVE LEFT':right?'MOVE RIGHT':'KEEP BOTH';
    const action=projection?(lateral==='KEEP BOTH'?'RESET BOTH E':lateral+' + RESET E'):lateral;
    const sectionsChanged=!!prev&&['dieSections','holderSections'].some(k=>prev.setup[k].join(',')!==move.setup[k].join(','));
-   const zero=!b?'Establish X/R zero':projection?'Recheck X zero':null;
+   const zero=projection?'Recheck X zero':null;
    const dieChanged=!!prev&&(prev.setup.die!==move.setup.die||prev.setup.seatHeight!==move.setup.seatHeight||prev.setup.V!==move.setup.V);
    const recheck=dieChanged?'Recheck die and X/R zero':zero;
    const x=rounded(t.contactX),dx=prev?rounded(t.contactX-prev.travel.contactX):null;
@@ -1399,14 +1445,15 @@ const Motion=(()=>{
        left:a.left,right:a.right,clearGap:rounded(t.betweenFingers),projection:a.projection,
        delta:{left,right,projection},projectionAction:!prev?'SET E':projection?'RESET BOTH E':'KEEP E',
        verifyAfterInvalid:!!previousInvalid},
-     powered:{action:axis,x,r:0,deltaX:dx,deltaR:prev?0:null,sectionsChanged,zero:recheck||(sectionsChanged?'Recheck datum after die section change':null),reference:'Lower edge, X at die center, R flush at die top'},
+     powered:{action:axis,x,r:0,deltaX:dx,deltaR:prev?0:null,sectionsChanged,zero:recheck||(sectionsChanged?'Recheck datum after die section change':null),stop:'Finger lower edge',reference:'G54 X zero at die centerline for the selected stop, R flush at die top'},
      width:a.width,contactMargins:[a.leftMargin,a.rightMargin],verified:false};
  }
  function inputs(data){
    const o={...defaultInputs,...data};
    if(o.fingers!==undefined&&(!o.fingers||typeof o.fingers!=='object'||Array.isArray(o.fingers)||Object.keys(o.fingers).some(id=>!/^B[1-4]$/.test(id))))throw Error('Check the bend IDs in the finger plan.');
-   for(const [k,a,b] of [['trial',.001,33],['spring',0,20],['start',0,8],['extra',0,8],['half',0,20],['lift',0,8],['projection',0,20],['buffer',0,1],['dieHeight',.1,12]]){
-     if(o[k]===null&&['extra','dieHeight','trial'].includes(k))continue;
+   for(const [k,a,b] of [['trial',.001,33],['spring',0,20],['start',0,8],['extra',0,8],['half',0,20],['lift',0,8],['projection',0,20],['buffer',0,1],['dieHeight',.1,12],['fourWayRamGap',.1,12]]){
+     if(k==='extra'&&o.extra==='auto')continue;
+     if(o[k]===null&&['extra','dieHeight','fourWayRamGap','trial'].includes(k))continue;
      if(!Number.isFinite(o[k])||o[k]<a||o[k]>b)throw Error('Check '+k+' ('+a+' to '+b+').');
    }
    if(![1.024,.984].includes(o.opening))throw Error('Choose a D5 reference opening.');
@@ -1431,10 +1478,14 @@ const Motion=(()=>{
    }
    return o.reverse?lines.map(([z,y,u])=>[z,-u,-y]):lines;
  }
- function station(punch,die,dieHeight){
+ function station(punch,die,{dieHeight,fourWayRamGap}){
    const [H,A]=punchSpec[punch];
-   const D=dieProfiles[die].holder?(dieHeight??60/25.4):die==='D2'?3.004:1.862;
-   return {H,A,D,maxGap:7.480315-H-D};
+   const fourWay=dieProfiles[die].holder==='H1';
+   const D=fourWay?(dieHeight??60/25.4):die==='D2'?3.004:1.862;
+   // Measured from the four-way die shoulder, so its holder is already
+   // included. Other tool stacks still use the ram position in the CAD file.
+   const ramGap=fourWay&&fourWayRamGap!==null?fourWayRamGap:7.480315-D;
+   return {H,A,D,maxGap:ramGap-H};
  }
  function context(p,f,setups,opts,i,done,slide=0){
    const o=inputs(opts),b=f.bends[i],box=p.kind==='box',s=setups[i],d=known(dieProfiles,s?.die);
@@ -1449,9 +1500,9 @@ const Motion=(()=>{
    const die=span(d.holder?'D1':s.die,Math.max(L,s.dieSpan??0));
    const holder=d.holder&&die?span('H1',Math.max(die.total,s.holderSpan??0)):null;
    if(!punch||!die||d.holder&&!holder)throw Error(b.id+' requires more continuous tool length than the selected inventory provides.');
-   const {H,A,D,maxGap}=station(s.punch,s.die,o.dieHeight);
+   const {H,A,D,maxGap}=station(s.punch,s.die,o);
    const V=s.die==='D5'?o.opening:d.v,da=d.holder?85:s.die==='D2'?35:30;
-   const jog=p.t+o.start,open=o.extra===null?maxGap:jog+o.extra;
+   const jog=p.t+o.start,open=o.extra===null||o.extra==='auto'?maxGap:jog+o.extra;
    const turn=180-b.angle,peak=turn+o.spring;
    if(peak>=179.9||turn<.001||b.ba/(peak*rad)-(b.ba/(turn*rad)-b.r)<=0)
      throw Error(b.id+' has a collapsed or unsupported overbend. Check its angle, radius and recovery.');
@@ -1499,7 +1550,7 @@ const Motion=(()=>{
    const dz=Math.min(depth,V/(2*Math.tan(da*rad/2))),inner=Math.max(0,V/2-dz*Math.tan(da*rad/2));
    return {wide,depth,dz,inner};
  }
- // Machine STEP in its saved pose. The seating planes are 7.480315 apart.
+ // The fixed throat stays at the STEP elevation even when the ram opens higher.
  // Frames use a conservative inscribed throat, ram/clamps use outer bounds.
  function machine(c,tip,gauge){
    const {D,H,V,die,punch,holder,lines,b}=c;
@@ -1875,8 +1926,62 @@ const Motion=(()=>{
      state,unresolved,blocked:state==='HIT'||state==='CLEARANCE'};
  }
  const permutations=arr=>arr.length?arr.flatMap(x=>permutations(arr.filter(y=>y!==x)).map(v=>[x,...v])):[[]];
+ function sideSlides(c){
+   const half=Math.max(...pose(c,3,1).work.map(w=>Math.max(-w.l,w.r)));
+   const distance=half+Math.max(c.punch.total,c.die.total)/2+c.o.buffer+.05;
+   return distance+half+Math.max(machineClearance,c.o.buffer)<=14.5+eps?[distance,-distance]:[];
+ }
+ // At a particular point in the exit, a convex pair that is too close
+ // stays blocked over one continuous interval of vertical translations.
+ // Skip only ticks ruled out by that pair. The whole exit need not be
+ // monotonic (e.g. a gooseneck can catch a different flange higher up).
+ function nextRetractTick(c,removal,tick,limit){
+   let next=tick+1;
+   for(const e of removal.events){
+     const g=pose(c,4,e.at);
+     for(const a of g.work)if(a.name===e.part)for(const t of g.tools)if(t.name===e.obstacle){
+       const measure=structure(t),margin=measure?machineClearance:0;
+       const blocked=n=>{
+         const dz=(n-tick)/1000;
+         const tool=dz?prism(t.name,t.l,t.r,t.v.map(([y,z])=>[y,z+dz]),t.type):t;
+         return separation(a,tool,margin,measure)<margin-eps;
+       };
+       if(!blocked(tick))continue;
+       if(!['punch','ram'].includes(t.type)||blocked(limit))return limit+1;
+       let lo=next,hi=limit;
+       while(lo<hi){
+         const mid=Math.floor((lo+hi)/2);
+         if(blocked(mid))lo=mid+1;else hi=mid;
+       }
+       next=lo;
+     }
+   }
+   return next;
+ }
+ function automaticOpening(c,steps){
+   // BendControl extra is relative to the starting plane, in thousandths.
+   // Never round the machine's available travel up. On a failed search
+   // show the last achievable opening so diagnostics use a real pose.
+   const limit=Math.max(0,Math.floor((c.maxGap-c.jog+eps)*1000));
+   let best=limit+1;
+   for(const slide of [0,...sideSlides(c)]){
+     const trial={...c,slide,gaugeDomain:{reason:'Probe only'}};
+     for(let tick=0;tick<best;){
+       trial.open=c.jog+tick/1000;
+       const removal=check(trial,4,steps);
+       if(!removal.blocked){best=tick;break}
+       tick=nextRetractTick(trial,removal,tick,best-1);
+     }
+     if(!best)break;
+   }
+   return c.jog+Math.min(best,limit)/1000;
+ }
  function examine(c,stepDeg=2){
    const steps=Math.max(4,Math.ceil(c.peak/stepDeg));
+   // Recheck all phases and finger constraints with the actual printable
+   // opening. A longer retraction includes every shorter ram sweep.
+   const auto=c.o.extra==='auto';
+   if(auto)c.open=automaticOpening(c,steps);
    c.gaugeDomain=gaugeDomain(c);
    const checks=[0,1,2,3].map(idx=>check(c,idx,steps));
    // Do not carry over gauge exclusions from a discarded withdrawal path.
@@ -1886,12 +1991,10 @@ const Motion=(()=>{
    };
    let exit=tryExit(0);
    const punchHit=exit.removal.events.some(e=>e.obstacle==='Punch');
-   if(punchHit||exit.removal.state==='CLEARANCE'){
-     const half=Math.max(...pose(c,3,1).work.map(w=>Math.max(-w.l,w.r)));
-     const distance=half+Math.max(c.punch.total,c.die.total)/2+c.o.buffer+.05;
+   if(punchHit||exit.removal.state==='CLEARANCE'||auto&&exit.removal.blocked){
      // Stay between the two frame uprights. Recheck every solid along
      // the slide, the offset pivot, the forward pull and the return.
-     if(distance+half+Math.max(machineClearance,c.o.buffer)<=14.5+eps)for(const slide of [distance,-distance]){
+     for(const slide of sideSlides(c)){
        const candidate=tryExit(slide);
        if(!candidate.removal.blocked){exit=candidate;break}
        // A clash already present at the end of retraction stays a failure.
@@ -1900,12 +2003,13 @@ const Motion=(()=>{
        const carried=candidate.removal.events.every(e=>e.clearance!==undefined||
          e.at===0&&e.lastAt<sideExit[1][0]&&checks[3].events.some(prev=>
            prev.clearance===undefined&&prev.part===e.part&&prev.obstacle===e.obstacle));
-       if(punchHit&&!exit.slide&&carried)exit=candidate;
+       const clearsPunch=auto&&!candidate.removal.events.some(e=>e.obstacle==='Punch');
+       if(punchHit&&!exit.slide&&(carried||clearsPunch))exit=candidate;
      }
    }
    c.slide=exit.slide;c.gaugeDomain=exit.domain;checks.push(exit.removal);
    const maxStroke=rounded(c.maxGap-Math.min(...checks.map(a=>a.minTip)));
-   if(maxStroke>4+eps)c.constraints.push('Travel exceeds '+dim(4)+' from saved pose');
+   if(maxStroke>4+eps)c.constraints.push('Travel exceeds '+dim(4)+' from the raised position');
    const slope=c.peak*rad/2;
    const R=c.b.ba/(2*slope)-c.kT+c.p.t;
    const run=(c.V/2-R*Math.sin(slope))/Math.cos(slope);
@@ -2150,6 +2254,9 @@ function holeRisk(part,bendId,opening){
 
 // The read-only sheet and replay use one order, selected from the owned inventory.
 // A fit result describes the modeled setup. It never grants a tonnage pass.
+// The installed height locates the table. The measured four-way
+// opening independently locates the raised ram above the die shoulder.
+const plannerMotion={dieHeight:2.362+.250,fourWayRamGap:5.636,start:.250,extra:'auto'};
 function planPart(part,material,k){
  const flat=develop(part,k);
  const stock={...material,kind:part.kind,t:part.t,nominal:part.t,width:part.width};
@@ -2168,7 +2275,7 @@ function planPart(part,material,k){
  }
  let report;
  try{
-   report=Motion.analyze(part,flat,setups);
+   report=Motion.analyze(part,flat,setups,plannerMotion);
  }catch(error){
    // A missing span or an impossible radius can prevent a complete simulation.
    // Leave the STEP drawing and the reasons visible, without a fabricated pose.
@@ -2193,7 +2300,11 @@ function planPart(part,material,k){
  let cursor=0,fingerCount=0,toolCount=0;
  const rows=best.moves.map((move,i)=>{
    const previous=best.moves[i-1],b=flat.bends[move.index],load=loads.results[move.index];
-   const ctx=Motion.context(part,flat,setups,report.params,move.index,move.priorMask,move.slide);
+   const extra=Math.round((move.tipOpen-move.tipStart)*1000)/1000;
+   const ctx=Motion.context(part,flat,setups,{...report.params,extra},move.index,move.priorMask,move.slide);
+   // Material springback is separate from BendControl's measured angle
+   // correction. The STEP provides no residual correction for this bend.
+   const program={angle:b.angle,compensation:0,start:ctx.o.start,extra,thickness:part.t,width:ctx.L};
    const why=fitProblem(move,load);
    const changes=previous?setupChanges(previous,move):[];
    const toolId=!previous||changes.length?'T'+(++toolCount):null;
@@ -2201,7 +2312,7 @@ function planPart(part,material,k){
    if(finger)finger.id='F'+(++fingerCount);
    const start=cursor,bendStart=start+(finger?fingerMs:0);
    cursor=bendStart+bendMs;
-   return {id:move.id,b,move,previous,ctx,why,start,bendStart,finger,toolId,changes};
+   return {id:move.id,b,move,previous,ctx,program,why,start,bendStart,finger,toolId,changes};
  });
  return {...plan,rows};
 }
@@ -2271,6 +2382,13 @@ function reviewSteps(plan){
  }
  const failures=steps.filter(s=>s.failed);
  if(failures.length)designActions(plan,failures);
+ // Keep radius corrections separate from the motion solver's flange edits.
+ // Only bend steps have a load. Removal is checked on its own.
+ for(const step of steps){
+   if(step.load?.radius?.status!=='FAIL')continue;
+   step.failed=true;
+   step.action=(step.action?step.action+' ':'')+'Revise the inside radius in Fusion.';
+ }
  return steps;
 }
 
@@ -2413,21 +2531,22 @@ function setupChanges(before,after){
    out.push(g.sectionsChanged&&!die?'Recheck datum':g.zero.replace(' after die section change',''));
  return out;
 }
-function machineSetup(plan){
- // Read the first action in sequence order so the summary matches F1
- // even if the selected order starts on another bend.
- const first=plan.rows[0].finger?.to;
- if(!first)return '<div><dt>Setup unavailable</dt></div>';
+function machineSetup(plan,filename,material){
+ const gauge=plan.rows[0].move?.fingers.powered;
+ if(!gauge)return '<div><dt>Setup unavailable</dt></div>';
  const peak=Math.max(...plan.loads.results.map(r=>r.setup.tons));
  const items=[
-   ['Fingers L / R',signed(first.left)+' / '+signed(first.right)],
-   ['Projection E',dim(first.projection)],
-   ['Gauge X / R',gaugeDim(first.x)+' / '+gaugeDim(first.r)],
-   ...(positive(peak)?[['Est. peak load',fmt(peak,2)+' tons']]:[]),
+   ['Program name',filename.replace(/\.ste?p$/i,'')],
+   ['Material',material],
+   ['Reference edge stop',gauge.stop],
+   ['Backgauge jog speed','Per BendControl'],
    ['Bends',plan.rows.length],
-   ['K-factor',fmt(plan.k,3)]
+   ['K-factor',fmt(plan.k,3)],
+   ...(positive(peak)?[['Est. peak load',fmt(peak,2)+' tons']]:[])
  ];
- return items.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('');
+ // Both the file name and the material label come from the upload.
+ const text=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ return items.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+text(value)+'</dd></div>').join('');
 }
 
 // All views use the simulation's surfaces. For the top drawing, screen up is
@@ -2518,17 +2637,34 @@ function vectorView(faces,box,x,y,scale,top=false){
    return '<polygon points="'+points+'" fill="'+a.fill+'" stroke="'+a.stroke+'" stroke-width="'+(top?.55:a.thin?.36:.7)+'" stroke-linejoin="round"/>';
  }).join('');
 }
+function packTurn(views,scale,width,move,orientation){
+ const {clockwise:cw,flip}=move;
+ const arrow=cw?'<path d="M6 28A21 21 0 1 1 44 36" fill="none"/><path d="M42 39V25L54 33Z"/>':
+   '<path d="M7 22H51M41 12L51 22L41 32" fill="none"/>';
+ const label=[flip?'Flip':'',cw?cw+'° CW':''].filter(Boolean).join('<br>')||'Straight';
+ const cue='<span class="turnCue"><svg viewBox="0 0 58 44" stroke="currentColor" fill="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">'+
+   arrow+'</svg><span>'+label+'</span></span>';
+ const slots=views.map(({faces,box})=>'<svg viewBox="'+(-width/2)+' -35 '+width+' 70">'+
+   vectorView(faces,box,0,0,scale,true)+'</svg>');
+ // The first blank stays in the left column. Its other slots are empty.
+ return '<span class="turn" role="img" aria-label="Top view, gauge at top. '+orientation+'">'+slots.join(cue)+'</span>';
+}
 function bendSketches(rows,pack){
  // Measure every projection before drawing any of them. Even across pages
  // the top views share one scale and the two perspective views share another.
  const top=projectAt(0,Math.PI/2),perspective=projectAt(.48,.58);
  const views=new Map();
- let turnScale=Infinity,foldScale=Infinity;
+ let turnScale=Infinity,foldScale=Infinity,maxTop=0,maxFold=0;
  function view(ctx,pose,project){
    const faces=facesFor(ctx,pose,project);
    const box=bounds(faces.flatMap(a=>a.points));
-   if(project===top)turnScale=Math.min(turnScale,90/box.w,64/box.h);
-   else foldScale=Math.min(foldScale,158/box.w,86/box.h);
+   if(project===top){
+     turnScale=Math.min(turnScale,90/box.w,64/box.h);
+     maxTop=Math.max(maxTop,box.w);
+   }else{
+     foldScale=Math.min(foldScale,158/box.w,86/box.h);
+     maxFold=Math.max(maxFold,box.w);
+   }
    return {faces,box};
  }
  for(const row of rows){
@@ -2538,6 +2674,9 @@ function bendSketches(rows,pack){
    const folds=[view(ctx,Motion.pose(ctx,0,1),perspective),view(ctx,Motion.pose(ctx,4,.5),perspective)];
    views.set(row,{turn,folds});
  }
+ // Crop horizontal whitespace once per pack. Giving each view its own
+ // crop would also change its apparent scale on smaller screens.
+ const turnWidth=Math.ceil(maxTop*turnScale)+6,foldWidth=pack?Math.ceil(maxFold*foldScale)+6:166;
  const sketches=new Map();
  for(const [row,{turn,folds}] of views){
    const {move,previous,id}=row;
@@ -2547,27 +2686,53 @@ function bendSketches(rows,pack){
    const arrow=cw?'<path d="M108 40a20 20 0 1 1 35 10" fill="none"/><path d="M143 50l-1-11 11 7z"/>':
      '<path d="M107 36h42m-9-9 9 9-9 9" fill="none"/>';
    // The initial blank occupies the same left slot as each later incoming view.
-   const rotation='<span class="turn"><svg role="img" aria-label="Top view, gauge at top. '+orientation+'" viewBox="0 0 256 72">'+
+   const rotation=pack?packTurn(turn,turnScale,turnWidth,move,orientation):
+     '<span class="turn"><svg role="img" aria-label="Top view, gauge at top. '+orientation+'" viewBox="0 0 256 72">'+
      turn.map(({faces,box},i)=>vectorView(faces,box,48+160*i,36,turnScale,true)).join('')+
      (previous?'<g stroke="#006b65" fill="#006b65" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">'+arrow+'</g>':'')+
-     '</svg>'+(pack?'':'<b>'+orientation+'</b>')+'</span>';
+     '</svg><b>'+orientation+'</b></span>';
    const poses=folds.map(({faces,box},i)=>{
      const when=i?'After':'Before';
-     return '<span class="pose"><svg role="img" aria-label="'+id+' '+when.toLowerCase()+' bending" viewBox="0 0 166 92">'+
+     return '<span class="pose"><svg role="img" aria-label="'+id+' '+when.toLowerCase()+' bending" viewBox="'+(83-foldWidth/2)+' 0 '+foldWidth+' 92">'+
        vectorView(faces,box,83,46,foldScale)+'</svg>'+(pack?'':'<b>'+when+'</b>')+'</span>';
    }).join('');
-   sketches.set(row,{orientation,diagrams:rotation+poses});
+   sketches.set(row,rotation+poses);
  }
  return sketches;
 }
-const holeList=new Intl.ListFormat('en');
+const itemList=new Intl.ListFormat('en');
+function radiusValues({design,predicted}){
+ // Keep at least three decimals and show smaller differences when present.
+ const inches=r=>r.toFixed(9).replace(/(\.\d{3}\d*?)0+$/,'$1')+'″';
+ return 'Design '+inches(design)+' · '+(predicted===null?'No tooling estimate':'Predicted '+inches(predicted));
+}
+function radiusWarning({radius,effectiveV}){
+ if(radius?.status!=='WARNING')return '';
+ const detail=radius.predicted===null?'No radius data for this material and die opening.':
+   'The design differs by up to 10% from the estimate for the '+inchNumber(effectiveV,1000)+'″ V opening.';
+ return '<span class="result warning radiusWarning" title="'+detail+'"><b>✓ WARNING</b>'+
+   '<span>Verify the inside radius before cutting.<small>'+radiusValues(radius)+'</small></span></span>';
+}
+function cuttingRadiusNotice(){
+ if(!hasPassingPart())return '';
+ const groups=new Map();
+ for(const {bendId,radius} of job.loads.results){
+   if(radius?.status!=='WARNING')continue;
+   const values=radiusValues(radius);
+   if(!groups.has(values))groups.set(values,[]);
+   groups.get(values).push(bendId);
+ }
+ if(!groups.size)return '';
+ const lines=[...groups].map(([values,ids])=>'<strong>'+itemList.format(ids)+'</strong> · '+values);
+ return '<p class="mNotice">'+lines.join('<br>')+'<br>Confirm the inside radius for this stock and tooling before creating the flat pattern. If you change the model, re-analyze the revised STEP.</p>';
+}
 function holeWarning(risk,bendId){
  if(!risk)return '';
  const {moves,target,opening}=risk;
  const detail='Hole distortion risk. Aim for '+dim(target)+' from the hole edge to the start of the bend (75% of the '+
    fmt(opening,3)+'″ die opening). Check the new locations against other holes and edges.';
- return [...moves].map(([by,ids])=>'<span class="result holeWarning" title="'+detail+'"><b>✓ WARNING</b>'+
-   '<span>Move '+holeList.format(ids)+' at least '+dim(by)+' farther from '+bendId+'.</span></span>').join('');
+ return [...moves].map(([by,ids])=>'<span class="result warning holeWarning" title="'+detail+'"><b>✓ WARNING</b>'+
+   '<span>Move '+itemList.format(ids)+' at least '+dim(by)+' farther from '+bendId+'.</span></span>').join('');
 }
 // X increases toward the rear. Use the displayed gauge resolution for travel.
 function fingerTravel(finger){
@@ -2710,8 +2875,9 @@ function actionPages(groups){
  return pages.map((actions,i)=>{
    const count=pages.length>1?'<span class="pageCount">Page '+(i+1)+' of '+pages.length+'</span>':'';
    const blank='<div class="blankAction" aria-hidden="true"></div>';
+   const note='<span class="programNote">Verify the proposed punch clearance on the machine. 0.0° means no added correction.</span>';
    return '<div class="actionPage">'+(i?'<div class="repeatHeading" aria-hidden="true"></div>':'')+
-     '<div class="panel actionList"><div class="labels">Action'+count+'</div><div class="actionRows">'+
+     '<div class="panel actionList"><div class="labels">Action'+note+count+'</div><div class="actionRows">'+
      actions.join('')+blank.repeat(capacity-actions.length)+'</div></div></div>';
  }).join('');
 }
@@ -2728,6 +2894,21 @@ function repeatPrintHeading(){
    slot.append(copy);
  }
 }
+function bendProgram(row){
+ const {program,move}=row;
+ if(!program)return '<div class="bendSettings">Settings unavailable</div>';
+ const {angle,compensation,start,extra,thickness,width}=program;
+ const field=(label,value)=>'<span>'+label+'<b>'+value+'</b></span>';
+ const degrees=n=>Number.isFinite(n)?fmt(n,1)+'°':'—';
+ const inches=n=>Number.isFinite(n)?inchNumber(n,1000)+'″':'—';
+ const correction=compensation>0?'UB ':compensation<0?'OB ':'';
+ const top=move?.materialFace==='A'?1:move?.materialFace==='B'?2:'—';
+ return '<div class="bendSettings"><div>'+field('Included angle',degrees(angle))+
+   field('Compensation',Number.isFinite(compensation)?correction+degrees(Math.abs(compensation)):'—')+
+   field('Punch clearance',inches(start))+field('Additional retract',inches(extra))+'</div><div>'+
+   field('Material thickness',inches(thickness))+field('Bend width',inches(width))+
+   field('Top Side',top)+'</div></div>';
+}
 function bendRows(plan,mode='sheet'){
  const pack=mode==='pack';
  const steps=pack?plan.rows.map(row=>({row})):(plan.steps??=reviewSteps(plan));
@@ -2735,7 +2916,8 @@ function bendRows(plan,mode='sheet'){
  const sketches=mode==='analysis'?null:bendSketches(plan.rows,pack);
  const entries=steps.map(({row,withdrawal,failed,action,load},i)=>{
    const {id,b,move,ctx}=row;
-   const badge=failed?'<span class="result failed"><b>✕ FAIL</b><span>'+action+'</span></span>':
+   const radiusDetail=load?.radius?.status==='FAIL'?'<small>'+radiusValues(load.radius)+'</small>':'';
+   const badge=failed?'<span class="result failed"><b>✕ FAIL</b><span>'+action+radiusDetail+'</span></span>':
      '<span class="result"><b>✓ PASS</b></span>';
    const exit=move?.slide?'Side removal · '+(move.slide>0?'right':'left'):'';
    if(withdrawal){
@@ -2747,17 +2929,16 @@ function bendRows(plan,mode='sheet'){
    const spec=direction+' · '+dim(b.engagedLength??plan.part.width);
    const heading='<span><strong>'+title+'</strong><small>'+spec+'</small></span>';
    const button='<button class="bend grid" data-move="'+i+'" '+(ctx?'title="View '+id+' in animation"':'disabled')+'>';
-   const warning=pack?'':holeWarning(plan.risks.get(id),id);
+   const warning=pack?'':radiusWarning(load)+holeWarning(plan.risks.get(id),id);
    const results=warning?'<span class="results">'+badge+warning+'</span>':badge;
    if(mode==='analysis'){
      const tons=load.setup.tons;
      return button+heading+'<span class="estimate">'+(positive(tons)?fmt(tons,2)+' tons':'Unavailable')+'</span>'+results+'</button>';
    }
-   const {orientation,diagrams}=sketches.get(row)??{diagrams:'<span></span><span></span><span></span>'};
+   const diagrams=sketches.get(row)??'<span></span><span></span><span></span>';
    if(pack){
      const adjustment=row.finger?fingerRow(row.finger,fingers.get(row.finger)):'';
-     const details=[b.side,orientation,spec,exit].filter(Boolean).map(s=>'<span>'+s+'</span>').join('');
-     const bend='<div class="bend grid"><strong>'+id+'</strong><div class="bendSettings">'+details+'</div>'+diagrams+'</div>';
+     const bend='<div class="bend grid"><strong>'+id+'</strong>'+bendProgram(row)+'<div class="bendDiagrams">'+diagrams+'</div></div>';
      return [toolRow(row),adjustment,bend].filter(Boolean);
    }
    return button+heading+diagrams+results+'</button>';
@@ -3046,7 +3227,8 @@ function hasAcceptedPart(requirePlan=false){
 }
 function hasPassingPart(){
  return hasAcceptedPart(true)&&job.part===acceptedPart.part&&job.rows.length>0&&
-   job.rows.length===job.part.bends.length&&job.rows.every(row=>!row.why);
+   job.rows.length===job.part.bends.length&&job.rows.every(row=>!row.why)&&
+   job.loads.results.every(load=>load.radius?.status!=='FAIL');
 }
 function showSheet(mode){
  closeViewer();
@@ -3106,7 +3288,7 @@ function renderSheet(){
  const material=stock.grade+(stock.assumed?' (assumed)':'');
  $('info').textContent=material+', '+Number(part.t.toPrecision(10))+'″';
  $('setupTitle').textContent='Machine setup';
- $('setup').innerHTML=analysis?'':machineSetup(job);
+ $('setup').innerHTML=analysis?'':machineSetup(job,$('title').textContent,material);
  $('moves').innerHTML=bendRows(job,sheetMode);
  if(pack)repeatPrintHeading();
  // Reapply the current animation selection after replacing the bend rows.
@@ -3594,7 +3776,8 @@ function render(){
   if(kind==='note')return '<p class="mNotice">'+bold(text)+'</p>';
   const id=detail;
   const line='<span class="mNum">'+String(++sectionStep).padStart(2,'0')+'</span><span>'+bold(text)+'</span>';
-  return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'>'+line+'</label>';
+  const notice=id==='cut-radius'?cuttingRadiusNotice():'';
+  return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'>'+line+'</label>'+notice;
  }).join('');
  $('mPrev').hidden=i===0;
  $('mPrev').textContent=reviewing?'← STEP file':i===1?'← Create the model':i===2?'← Analyze the bends':'← Previous';

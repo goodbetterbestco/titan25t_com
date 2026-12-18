@@ -62,7 +62,9 @@ test('Quarter-inch clearance measures the 3D gap and only applies to part versus
 test('The 29″ frame leaves exactly 0.25″ per side at 28.50″, even with the review buffer off',()=>{
  const channel=api.readPart(api.sampleText),stock=api.loadStock(api.sampleText);
  for(const width of [28.49,28.50,28.51]){
-   const part={...channel,width,bends:[{...channel.bends[0],leg:3.5,angle:160}]};
+   // The 165° leg clears the punch when the four-way holder is installed.
+   // Keep the full 3.5″ reach so the frame limits the width in all phases.
+   const part={...channel,width,bends:[{...channel.bends[0],leg:3.5,angle:165}]};
    const row=api.planPart(part,stock,.41).rows[0];
    const {moves:[move]}=M.analyze(part,api.develop(part,.41),[row.ctx.s],{buffer:0}).results[0];
    assert.equal(move.blocked,width>28.50);
@@ -272,7 +274,7 @@ test('One finger move precedes four continuous five-second bends at display refr
  assert.deepEqual(api.frameAt(21000,4,rows),{index:3,phase:4,u:1});
  for(const [i,r] of rows.entries()){
    const start=api.poseFor(r,-1,0),end=api.poseFor(r,-1,1);
-   near(start.tip,i?api.poseFor(rows[i-1],4,1).tip:r.ctx.open);
+   near(start.tip,i?api.poseFor(rows[i-1],4,1).tip:r.ctx.maxGap);
    near(end.tip,api.poseFor(r,0,0).tip);
    near(start.rotation,0);near(end.rotation,r.move.clockwise);
  }
@@ -373,7 +375,9 @@ test('Shared setup, invalid gap and contact, X only and datum changes',()=>{
 test('T1 lists the initial tooling, F1 sets the fingers and the first change is T2',()=>{
  get('crs').click();
  assert.equal(get('setupTitle').textContent,'Machine setup');
- assert.match(get('setup').content,/Fingers.*-1\.50″ \/ \+1\.50″.*Projection E.*3\.44″.*Gauge X.*1\.380″ \/ 0\.000″.*Est. peak load.*Bends.*>4<.*K-factor.*0\.410/);
+ assert.match(get('setup').content,/Program name.*BOX-01_CRS120<.*Reference edge stop.*Finger lower edge.*Bends.*>4<.*K-factor.*0\.410.*Est. peak load/);
+ // A separate acute die has no measured opening for this installation.
+ for(const {ctx} of api.job.rows)near(ctx.maxGap+ctx.H+ctx.D,7.480315);
  assert.doesNotMatch(get('setup').content,/punch|die|holder|tool/i);
  const pack=api.bendRows(api.job,'pack');
  const [first,...rest]=pack.split('<strong>B');

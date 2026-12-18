@@ -50,6 +50,19 @@ Titan25T_Part_Review.html
   Hole distortion is a risk assessment only. It assumes the holes are
   present when forming and cannot predict how much they will change.
 
+  Each bend compares the unrounded inside radius from the STEP with
+  the selected die's nominal steel radius or, for stainless, 21% of
+  the V opening. For example, the 1.970 in four-way opening gives a
+  nominal steel radius of 0.328 in. Matching radii need no action.
+  A nonzero difference up to and including 10% of the predicted radius
+  in either direction gives a yellow WARNING. A larger difference
+  gives that bend a FAIL and blocks both Generate stages.
+  These estimates are uncalibrated. The planner requests a manual
+  check for 6061-T6 or an opening without a matching steel radius.
+  The cutting checklist repeats affected bend IDs before unfolding.
+  The original design radius still drives development and simulated
+  motion. A fit pass cannot confirm the radius that will form.
+
   The sheet is read-only. Revise the STEP model and reopen it to
   change the job. Check the file name, material and dimensions above
   the sheet. See the stock assumptions below for unlabeled files.
@@ -124,11 +137,27 @@ Titan25T_Part_Review.html
 SETUP AND MODELED FIT
 
   The material and thickness appear below the filename. Machine setup
-  gives the initial finger positions, projection E, gauge X and R,
-  estimated peak load, bend count and K-factor. The sheet rounds
+  shows the STEP filename without its extension as the program name,
+  the material, reference edge stop, source of the backgauge jog speed,
+  bend count, K-factor and estimated peak load. The controller sets
+  jog speed. The planner assumes the rams and backgauge are homed
+  and G54 X is zero for the selected stop at the die centerline.
+  The sheet rounds
   dimensions to 0.01 in and backgauge X and R to 0.005 in. These
-  display increments do not set part tolerances. All calculations and
-  fit checks use the original values.
+  display increments do not set part tolerances. BendControl fields
+  use 0.1 degree and 0.001 in precision. Verify the actual thickness,
+  installed tool heights and controller settings before use.
+
+  B rows show the included angle, compensation, starting clearance,
+  additional retract, material thickness, bend width and top side.
+  Compensation starts at 0.0 degrees. UB means underbent and OB means
+  overbent. BendControl material springback and the model's assumed
+  0.8 degree recovery are separate from that per-bend correction.
+  The starting clearance is a proposed 0.250 in above the sheet. The
+  model cannot establish finger safety. For each bend, the planner
+  searches from zero additional retract above the starting position
+  in 0.001 in increments, skipping openings ruled out by interference.
+  The selected distance feeds the fit checks, replay and printed row.
 
   T1 names the centered punch, die and any holders. For a four-way
   die, it specifies the V opening to face up. F1 gives the
@@ -225,15 +254,18 @@ MODEL BASIS AND LIMITS
   and backgauge worksheets. The HTML embeds simplified station envelopes
   derived from that STEP, including a conservative frame throat. It does
   not reread a replacement machine STEP automatically. The saved ram
-  position gives 7.480315 in from bare table to ram. The lower gauge
+  position gives 7.480315 in from bare table to ram for unmeasured
+  setups. The installed four-way die and holder have a measured
+  5.636 in from the die shoulder to the raised ram. Subtract only
+  punch height to find the fully raised tip opening. The lower gauge
   reference is flush with the die top. Travel retains 0.500 in margins.
   Simulated finger positions replace the wide spacing in the saved pose.
 
   Tool angles and heights follow the project catalog. Body widths, necks,
   tip shapes and V shoulders are approximations. The replay shows
   web and flange holes but the clearance model treats them as filled.
-  It does not predict hole distortion. Without an
-  installed D1 height, the bare body gives only an optimistic opening.
+  It does not predict hole distortion. The nominal 2.362 in die and
+  0.250 in holder still locate the table relative to the four-way die.
   D5 has conflicting catalog values. The sheet uses 1.024 in. Only a
   single centered station is modeled. There is no forming force solver,
   deformation or springback calibration, machine control, automatic

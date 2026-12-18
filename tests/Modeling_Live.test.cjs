@@ -112,14 +112,14 @@ test('Failed analysis keeps results in the bend rows and blocks both generation 
 });
 
 test('Analysis pairs each estimate and numbered removal with its original bend in the chosen order', () => {
-  const part = api.boxGeometry({kind:'box', t:.1875, outsideX:8.24, outsideY:6.25,
+  const part = api.boxGeometry({kind:'box', t:.1875, outsideX:8.5, outsideY:6.25,
     height:1.52, r:.1, sourceUnit:'mm', holes:[]});
   const plan = api.planPart(part,api.loadStock(''),.410);
   const html = api.bendRows(plan,'analysis');
   assert.deepEqual(Array.from(html.matchAll(/<strong>([BR]\d)/g), m=>m[1]),
     ['B3','R3','B4','R4','B1','R1','B2','R2']);
   assert.deepEqual(Array.from(html.matchAll(/<strong>(B\d).*?class="estimate">([\d.]+) tons/g),
-    ([, id, tons]) => [id, tons]), [['B3','6.94'],['B4','6.94'],['B1','9.37'],['B2','9.37']]);
+    ([, id, tons]) => [id, tons]), [['B3','6.94'],['B4','6.94'],['B1','9.69'],['B2','9.69']]);
 });
 
 test('T1 and T2 place the right-side profiles to the right of the ordered front elevations',()=>{
@@ -209,33 +209,40 @@ test('The initial top view uses the incoming slot and both sketch scales hold ac
   const part=api.boxGeometry({kind:'box',t:.12,outsideX:8.72,outsideY:6.72,height:1.5,r:.25,sourceUnit:'mm',holes:[]});
   const plan=api.planPart(part,api.loadStock(''),.410);
   const pack=api.bendRows(plan,'pack');
-  const sketches=Array.from(pack.matchAll(/<span class="(turn|pose)"><svg.*?<\/svg>/g),m=>
-    Array.from(m[0].matchAll(/<polygon points="([^"]+)"/g),p=>p[1].split(' ').map(pair=>pair.split(',').map(Number))).flat());
-  assert.equal(sketches.length,3*plan.rows.length);
-  const scales={};
-  function check(points,row,pose,top,cx,cy){
+  const sketches=Array.from(pack.matchAll(/<div class="bendDiagrams">(.*?)<\/div>/g),m=>
+    Array.from(m[1].matchAll(/<svg[^>]*viewBox="([^"]+)".*?<\/svg>/g),([svg,viewBox])=>({
+      viewBox:viewBox.split(' ').map(Number),
+      points:Array.from(svg.matchAll(/<polygon points="([^"]+)"/g),p=>p[1].split(' ').map(pair=>pair.split(',').map(Number))).flat()
+    })).filter(view=>view.points.length));
+  assert.equal(sketches.length,plan.rows.length);
+  const scales={},frames={};
+  function check({points,viewBox},row,pose,top){
+    frames[top]??=viewBox;
+    assert.deepEqual(viewBox,frames[top]);
     const projected=api.facesFor(row.ctx,pose,top?api.projectAt(0,Math.PI/2):api.projectAt(.48,.58)).flatMap(f=>f.points);
     const extent=(ps,k)=>{
       const a=ps.map(p=>p[k]);
       return [Math.min(...a),Math.max(...a)];
     };
     assert.equal(points.length,projected.length);
-    for(const [k,center] of [cx,cy].entries()){
+    for(const k of [0,1]){
+      const center=viewBox[k]+viewBox[k+2]/2;
       const [lo,hi]=extent(points,k),[a,b]=extent(projected,k);
+      assert.ok(lo>viewBox[k]&&hi<viewBox[k]+viewBox[k+2]);
       assert.ok(Math.abs((lo+hi)/2-center)<.01,'aligned slot for '+row.id);
       scales[top]??=(hi-lo)/(b-a);
       assert.ok(Math.abs(hi-lo-scales[top]*(b-a))<.04,'same scale for '+row.id);
     }
   }
   for(const [i,row] of plan.rows.entries()){
-    const [top,before,after]=sketches.slice(3*i,3*i+3);
+    const views=sketches[i];
+    assert.equal(views.length,i?4:3);
     const {ctx,move,previous}=row;
     const turn=u=>api.Motion.transfer(ctx,move,previous,u);
-    check(top.filter(([x])=>x<128),row,turn(i?0:1),true,48,36);
-    if(i)check(top.filter(([x])=>x>128),row,turn(1),true,208,36);
-    else assert.ok(top.every(([x])=>x<128));
-    check(before,row,api.Motion.pose(ctx,0,1),false,83,46);
-    check(after,row,api.Motion.pose(ctx,4,.5),false,83,46);
+    check(views[0],row,turn(i?0:1),true);
+    if(i)check(views[1],row,turn(1),true);
+    check(views.at(-2),row,api.Motion.pose(ctx,0,1),false);
+    check(views.at(-1),row,api.Motion.pose(ctx,4,.5),false);
   }
 });
 
@@ -257,8 +264,8 @@ test('The reviewed revision survives a static shop pack, a return to analysis an
   assert.equal(get('movie').hidden, true);
   assert.equal(get('setupPanel').hidden, false);
   assert.equal(get('setupTitle').textContent,'Machine setup');
-  assert.match(get('setup').content,/Fingers L \/ R.*Projection E.*Gauge X \/ R.*0\.875″ \/ 0\.000″.*Est. peak load.*Bends.*K-factor/);
-  assert.doesNotMatch(get('setup').content,/punch|die|holder|tool/i);
+  assert.match(get('setup').content,/Program name.*Revised<.*Material.*CRS · A1008 \(assumed\).*Reference edge stop.*Backgauge jog speed.*Bends.*K-factor.*Est. peak load/);
+  assert.doesNotMatch(get('setup').content,/punch|die|holder|tool|Fingers L|Projection E|Gauge X/i);
   const pack=get('moves').content;
   assert.match(pack,/<div class="actionRows"><div class="change"[^>]*>.*?<b>T1<\/b>.*?<div class="fingerStep">.*?<b>F1<\/b>.*?<svg class="fingerSketch".*?<strong>B1/);
   assert.equal((pack.match(/class="blankAction" aria-hidden="true"/g)||[]).length,1);
@@ -267,8 +274,9 @@ test('The reviewed revision survives a static shop pack, a return to analysis an
   assert.match(get('drawing').content, /<svg/);
   assert.match(pack,/Top view.*aria-label="B1 before bending".*aria-label="B1 after bending"/);
   assert.doesNotMatch(pack,/>(Before|After)<|<\/svg><b>/);
-  assert.match(pack,/<div class="bendSettings"><span>Side 1 up<\/span>/);
-  assert.match(pack,/<div class="bendSettings"><span>180° CW · Side 1 up<\/span>/);
+  assert.equal((pack.match(/Top Side<b>1<\/b>/g)||[]).length,2);
+  assert.match(pack,/<span class="turnCue"><svg.*?<\/svg><span>180° CW<\/span>/);
+  assert.doesNotMatch(pack,/Side removal|90° up|>Side 1 up</);
   const orientations=Array.from(get('moves').content.matchAll(/aria-label="Top view, gauge at top\. ([^"]+)"/g),m=>m[1]);
   assert.deepEqual(orientations,['Side 1 up','180° CW · Side 1 up']);
   assert.doesNotMatch(get('moves').content,/class="result|PASS|Flange touches stops|<strong>R\d/);

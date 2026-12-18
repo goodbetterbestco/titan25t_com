@@ -3,9 +3,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {api,get,src,tick,pending}=require('./bend-sheet.cjs');
+const {withRadius}=require('./bracket-radius.cjs');
 
 const file='enclosure_bracket_5.step';
-const bracket=fs.readFileSync(path.join(__dirname,'fixtures',file),'utf8');
+const bracket=withRadius(fs.readFileSync(path.join(__dirname,'fixtures',file),'utf8'),.328);
 const viewer=get('viewer'),body=get('viewerContent'),movie=get('movie'),scene=get('scene'),drawing=get('drawing');
 const machine=get('machineDrawing');
 

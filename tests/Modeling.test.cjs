@@ -50,8 +50,8 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
     analyzed=false;
     showSheet(get('sheetView').mode);
   };
-  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart',script)(
-    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart);
+  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice',script)(
+    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'');
   assert.equal(get('modeling').hidden,false);
   return get;
 }
@@ -413,6 +413,11 @@ test('Cutting instructions start with the Fusion flat pattern and end with FireC
   const get=worksheet();
   passAnalysis(get);
   const [flat,...sections]=openStage(get,3);
+  get.radiusNotice='<p class="mNotice">Radius discrepancy</p>';
+  const [flagged]=openStage(get,3);
+  assert.match(flagged.html,/data-id="cut-radius".*Radius discrepancy.*data-id="cut-k"/);
+  assert.deepEqual(flagged.actions,flat.actions);
+  assert.doesNotMatch(flat.html,/Radius discrepancy/);
   assert.match(flat.title,/flat pattern/i);
   inOrder(flat.actions,[/design.*STEP/i,/inside bend radius/i,/k[- ]factor/i,
     /create flat pattern/i,/stationary.*face|face.*stationary/i,/\bOK\b/i,/overlap/i,

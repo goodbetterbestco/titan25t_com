@@ -26,7 +26,8 @@ test('Only the shop pack includes setup actions and travel is separate from the 
   assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([FTBR]\d)/g),m=>m[1]),['T1','F1','B1','F2','B2']);
   assert.match(pack,/T1<.*?88° standard gooseneck punch.*?Four-way die \(1\.970″ V up\).*?Four-way die holder.*?F1<.*?X 3\.115″, R 0\.000″.*?B1<.*?F2<.*?X 4\.475″, R 0\.000″.*?1\.360″ rearward.*?B2</);
   assert.doesNotMatch(pack,/\b(?:P2|D1D|H1)\b/);
-  assert.match(pack,/<strong>B1<\/strong><div class="bendSettings"><span>Side 1 up<\/span><span>90° up · 5\.00″<\/span><span>Side removal · right<\/span>/);
+  assert.match(pack,/<strong>B1<\/strong><div class="bendSettings">/);
+  assert.doesNotMatch(pack,/Side removal|90° up|<span>Side 1 up/);
   assert.doesNotMatch(pack,/Before B2|X →|PASS|FAIL|WARNING|R 1\.360″/);
   assert.doesNotMatch(pack.split('<b>F2</b>')[1],/Position the fingers|Adjust the finger projection/);
   const reversed={...rows[1].finger,from:rows[1].finger.to,to:rows[1].finger.from};

@@ -28,8 +28,23 @@ farther each affected hole would need to move to reach that target.
 Check the proposed locations against the other holes and panel edges.
 The warning leaves fit results and both Generate stages unchanged.
 
+**Inside bend radius** compares the STEP radius for each bend with the
+selected tooling’s predicted radius. An exact match needs no action.
+A difference of up to and including 10% of the prediction in either
+direction adds a yellow **WARNING**. The cutting checklist repeats the
+warning before flat pattern creation. A larger difference marks that
+bend **FAIL** and locks both Generate stages. Revise the model in Fusion
+and analyze the updated STEP. The planner keeps the original geometry
+for the flat pattern and motion checks. Confirm the actual radius for
+the stock and tooling against the drawing tolerance.
+
 For mild steel, the planner checks the die and bend length against
 [Langmuir's tooling guide, page 2](https://forum.langmuirsystems.com/uploads/short-url/r2NRguJYinDGEbQoZOEd25KrGQC.pdf#page=2).
+The same table supplies the nominal steel radius for each V opening.
+For stainless steel, the planner uses 21% of the opening, the midpoint
+of [Langmuir’s 20–22% estimate](https://www.langmuirsystems.com/pages/titan25t-assembly).
+For 6061-T6, the planner requests verification without estimating a radius.
+
 The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
 actual catalog opening for the load estimate. The press, punch, available
 tool lengths and shop limits can still rule out a bend.
@@ -38,14 +53,22 @@ tool lengths and shop limits can still rule out a bend.
 **Generate bending instructions** shows a Titan 25T sketch, the calculated
 flat pattern, **Machine setup** and the action list. Select either drawing
 to enlarge it. The filename is followed by the
-material and thickness. Machine setup lists the initial finger positions,
-projection E, gauge X and R, estimated peak load, bend count and K-factor.
+material and thickness. Machine setup lists the program name (the STEP
+filename without its extension), material, reference edge stop, backgauge
+jog speed source, bend count, K-factor and estimated peak load. The material
+comes from the STEP or the marked fallback. The planner does not read
+BendControl's material library or assign a jog speed.
 The first action, **T1**, names the punch, die and any holders and identifies
 the upward-facing V on a four-way die. **T2**, **T3** and later rows show
 what to change before the next bend. Shading alternates by row.
 Read the punch and die sections in the front views from the operator’s left.
 The sketch on the right shows the tools from the machine’s right end.
 It shows all four grooves on a four-way die with the selected V facing up.
+
+The planner assumes a powered machine with the rams and backgauge homed.
+G54 X is zero when the selected finger stop is on the die centerline.
+The current model uses the lower edge. Its X target is the distance from
+the free edge to the bend line, with no additional offset between stops.
 
 **F1** gives the left and right finger positions, projection E and gauge
 settings X and R for the first bend. **F2**, **F3** and later
@@ -82,6 +105,35 @@ Read the top views from left to right, starting with the initial blank in
 the left position. The angled views show the part before and after bending.
 All top views use one scale and all angled views use another.
 
+### BendControl values
+
+Each B row repeats the included angle, angle compensation, starting punch
+clearance, additional retract, sheet thickness, bend width and top side.
+Thickness comes from the STEP. Bend width is the length of the active bend.
+Verify the actual stock and installed tooling before using the values.
+
+- **Compensation** starts at 0.0° (no extra correction). The simulation
+  assumes 0.8° of recovery. BendControl stores material springback separately
+  from a measured underbend (UB) or overbend (OB) on a bend. The planner
+  does not read or change the controller's settings.
+- **Punch clearance** is a proposed 0.250″ above the sheet. At insertion
+  the modeled distance from die top to punch tip is thickness plus clearance.
+  A fit check cannot establish whether the opening prevents finger access.
+- **Additional retract** is the extra upward travel from that starting position.
+  The planner checks each removal from zero extra travel, including eligible
+  side exits. It rechecks ram travel and removal at the selected thousandth
+  of an inch. A failed removal blocks the pack even at maximum opening.
+
+The measured opening from the installed four-way die shoulder to the
+fully raised ram is **5.636″**. With the 3.744″ gooseneck punch, the
+maximum modeled tip opening is 1.892″. The nominal 2.612″ die and holder
+height locates the table. Other die setups still use the saved CAD ram
+position. The shop's 0.250″ structural margin is independent of the
+punch clearance. See the [Langmuir tooling guide](https://forum.langmuirsystems.com/uploads/short-url/xCM4ZppUYL8BDgxrrEQxNvO3BYb.pdf)
+and [BendControl guide](https://www.langmuirsystems.com/pages/titan25t-assembly).
+
+### Reading fit results
+
 In **Bend locations**, A marks the base. B, C, D and E mark the flanges
 at B1, B2, B3 and B4, even if the planner starts with a different bend.
 Side 1 and Side 2 identify opposite surfaces of the sheet. A failed action
@@ -95,7 +147,7 @@ throughout the modeled motion, including turns and removal. Yellow marks
 insufficient clearance in the replay. Red marks an actual overlap in the
 model. The punch, die and backgauge fingers retain their own contact checks.
 
-Each pass or failure describes modeled fit. The sheet assumes cold-rolled
+Analysis checks modeled fit and inside radius. The sheet assumes cold-rolled
 mild steel when a file has no material label. Loads are estimates and the
 sheet does not authorize machine operation. See [README.txt](README.txt)
 for model assumptions, limitations and the document index.
@@ -111,7 +163,7 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
 2. **Analyze the bends** — On page 1, export the folded model from Fusion
    and open the STEP below the checklist. **Analyze Bends** becomes available
    when the file passes the import checks. On page 2, review the material,
-   bend locations, animation, estimated loads and modeled fit. If an action
+   bend locations, animation, estimated loads, inside radii and modeled fit. If an action
    fails, correct the model in Fusion and return to **STEP file** to
    replace the file and repeat the analysis. When all actions pass, both
    Generate stages unlock. Select **Generate bending instructions** to open

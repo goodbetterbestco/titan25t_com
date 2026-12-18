@@ -42,7 +42,8 @@ test('A spacing advisory preserves an existing fit failure and is independent of
   const b1=rows.find(r=>r.includes('<strong>B1<'));
   assert.match(b1,/FAIL/);
   assert.match(b1,/✓ WARNING.*Move H1 at least [0-9.]+″ farther from B1\./);
-  assert.equal(rows.filter(r=>r.includes('✓ WARNING')).length,1);
+  assert.equal(rows.filter(r=>r.includes('holeWarning')).length,1);
+  assert.equal(rows.filter(r=>r.includes('radiusWarning')).length,2);
 });
 
 test('Group only holes that need the same minimum move and round up to a usable hundredth',()=>{
@@ -61,5 +62,5 @@ test('Group only holes that need the same minimum move and round up to a usable 
   const html=api.bendRows(plan,'analysis');
   assert.match(html,/Move H1 and H3 at least/);
   assert.match(html,/Move H2 at least/);
-  assert.equal(html.match(/✓ WARNING/g).length,2);
+  assert.equal(html.match(/holeWarning[^>]*><b>✓ WARNING/g).length,2);
 });
