@@ -264,8 +264,9 @@ test('The reviewed revision survives a static shop pack, a return to analysis an
   assert.equal(get('movie').hidden, true);
   assert.equal(get('setupPanel').hidden, false);
   assert.equal(get('setupTitle').textContent,'Machine setup');
-  assert.match(get('setup').content,/Program name.*Revised<.*Material.*CRS · A1008 \(assumed\).*Reference edge stop.*Backgauge jog speed.*Bends.*K-factor.*Est. peak load/);
-  assert.doesNotMatch(get('setup').content,/punch|die|holder|tool|Fingers L|Projection E|Gauge X/i);
+  assert.match(get('info').textContent,/CRS · A1008 \(assumed\)/);
+  assert.match(get('setup').content,/Reference edge stop.*Bends.*K-factor.*Est. peak load/);
+  assert.doesNotMatch(get('setup').content,/Program name|Material|Backgauge jog speed|punch|die|holder|tool|Fingers L|Projection E|Gauge X/i);
   const pack=get('moves').content;
   assert.match(pack,/<div class="actionRows"><div class="change"[^>]*>.*?<b>T1<\/b>.*?<div class="fingerStep">.*?<b>F1<\/b>.*?<svg class="fingerSketch".*?<strong>B1/);
   assert.equal((pack.match(/class="blankAction" aria-hidden="true"/g)||[]).length,1);

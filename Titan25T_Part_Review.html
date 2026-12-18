@@ -2647,20 +2647,16 @@ function setupChanges(before,after){
    out.push(g.sectionsChanged&&!die?'Recheck datum':g.zero.replace(' after die section change',''));
  return out;
 }
-function machineSetup(plan,filename,material){
+function machineSetup(plan){
  const gauge=plan.rows[0].move?.fingers.powered;
  if(!gauge)return '<div><dt>Setup unavailable</dt></div>';
  const peak=Math.max(...plan.loads.results.map(r=>r.setup.tons));
  const items=[
-   ['Program name',filename.replace(/\.ste?p$/i,'')],
-   ['Material',material],
    ['Reference edge stop',gauge.stop],
-   ['Backgauge jog speed','Per BendControl'],
    ['Bends',plan.rows.length],
    [plan.kSource==='Explicit'?'K-factor':plan.kSource+' K-factor',fmt(plan.k,3)],
    ...(positive(peak)?[['Est. peak load',fmt(peak,2)+' tons']]:[])
  ];
- // Both the file name and the material label come from the upload.
  const text=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  return items.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+text(value)+'</dd></div>').join('');
 }
@@ -3416,7 +3412,7 @@ function renderSheet(){
  const material=stock.grade+(stock.assumed?' (assumed)':'');
  $('info').textContent=material+', '+Number(part.t.toPrecision(10))+'″';
  $('setupTitle').textContent='Machine setup';
- $('setup').innerHTML=analysis?'':machineSetup(job,$('title').textContent,material);
+ $('setup').innerHTML=analysis?'':machineSetup(job);
  $('moves').innerHTML=bendRows(job,sheetMode);
  if(pack)repeatPrintHeading();
  // Reapply the current animation selection after replacing the bend rows.

@@ -145,10 +145,9 @@ Titan25T_Part_Review.html
 SETUP AND MODELED FIT
 
   The material and thickness appear below the filename. Machine setup
-  shows the STEP filename without its extension as the program name,
-  the material, reference edge stop, source of the backgauge jog speed,
-  bend count, K-factor and estimated peak load. The controller sets
-  jog speed. The planner assumes the rams and backgauge are homed
+  shows the reference edge stop, bend count, K-factor and estimated
+  peak load. The controller sets jog speed. The planner assumes
+  the rams and backgauge are homed
   and G54 X is zero for the selected stop at the die centerline.
   The sheet rounds
   dimensions to 0.01 in and backgauge X and R to 0.005 in. These

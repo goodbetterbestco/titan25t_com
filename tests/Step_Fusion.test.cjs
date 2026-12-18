@@ -140,10 +140,10 @@ test('The drilled channel with matching radius passes with eight holes and the m
   }
   api.showSheet('pack');
   assert.equal(get('drawing').content,drawing);
+  assert.equal(get('title').textContent,drilledName);
   assert.equal(get('info').textContent,'Steel, AISI 1018, Cold Drawn, 0.25″');
   assert.deepEqual(Array.from(get('setup').content.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g),m=>m.slice(1)),[
-    ['Program name','enclosure_bracket_5'],['Material',steel],
-    ['Reference edge stop','Finger lower edge'],['Backgauge jog speed','Per BendControl'],
+    ['Reference edge stop','Finger lower edge'],
     ['Bends','2'],['Estimated K-factor','0.430'],['Est. peak load','8.08 tons']
   ]);
   const pack=get('moves').content;
@@ -183,15 +183,14 @@ test('The drilled channel with matching radius passes with eight holes and the m
   assert.doesNotMatch(second,/Position the fingers|Adjust the finger projection|R 1\.360″/);
 });
 
-test('Program and material labels are plain text even with markup in the STEP metadata',()=>{
+test('The shop pack header keeps STEP filename and material markup as plain text',()=>{
   api.showSheet('upload');
   api.loadPart(matchedDrilled.replaceAll(steel,'CRS <test> & steel'),'part_2 <test> & revision.STP');
   assert.ok(api.prepareAnalysis());
   api.showSheet('pack');
-  const setup=get('setup').content;
-  assert.match(setup,/part_2 &lt;test&gt; &amp; revision<\/dd>/);
-  assert.match(setup,/CRS &lt;test&gt; &amp; steel/);
-  assert.doesNotMatch(setup,/<test>|\.STP/);
+  assert.equal(get('title').textContent,'part_2 <test> & revision.STP');
+  assert.equal(get('info').textContent,'CRS <test> & steel, 0.25″');
+  assert.doesNotMatch(get('setup').content,/part_2|CRS|<test>|&lt;test&gt;/);
 });
 
 test('Hole distortion warnings identify only the affected bends and leave the shop pack available',t=>{

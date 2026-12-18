@@ -375,7 +375,8 @@ test('Shared setup, invalid gap and contact, X only and datum changes',()=>{
 test('T1 lists the initial tooling, F1 sets the fingers and the first change is T2',()=>{
  get('crs').click();
  assert.equal(get('setupTitle').textContent,'Machine setup');
- assert.match(get('setup').content,/Program name.*BOX-01_CRS120<.*Reference edge stop.*Finger lower edge.*Bends.*>4<.*Estimated K-factor.*0\.430.*Est. peak load/);
+ assert.equal(get('title').textContent,'BOX-01_CRS120.step');
+ assert.match(get('setup').content,/Reference edge stop.*Finger lower edge.*Bends.*>4<.*Estimated K-factor.*0\.430.*Est. peak load/);
  // A separate acute die has no measured opening for this installation.
  for(const {ctx} of api.job.rows)near(ctx.maxGap+ctx.H+ctx.D,7.480315);
  assert.doesNotMatch(get('setup').content,/punch|die|holder|tool/i);

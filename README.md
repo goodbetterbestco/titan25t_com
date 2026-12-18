@@ -70,12 +70,11 @@ tool lengths and shop limits can still rule out a bend.
 **Analyze the bends** lists bends and removals.
 **Generate bending instructions** shows a Titan 25T sketch, the calculated
 flat pattern, **Machine setup** and the action list. Select either drawing
-to enlarge it. The filename is followed by the
-material and thickness. Machine setup lists the program name (the STEP
-filename without its extension), material, reference edge stop, backgauge
-jog speed source, bend count, K-factor and estimated peak load. The material
-comes from the STEP or the marked fallback. The planner does not read
-BendControl's material library or assign a jog speed.
+to enlarge it. The header shows the filename, material and thickness.
+Machine setup lists the reference edge stop, bend count, K-factor and
+estimated peak load. The material comes from the STEP or the marked
+fallback. The planner does not read BendControl's material library or
+assign a jog speed.
 The first action, **T1**, names the punch, die and any holders and identifies
 the upward-facing V on a four-way die. **T2**, **T3** and later rows show
 what to change before the next bend. Shading alternates by row.
