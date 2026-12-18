@@ -59,8 +59,8 @@ a measurement for the loaded part requires a new analysis of the same STEP.
 
 Analysis chooses one K-factor for the sheet metal rule using the longest
 bend. It uses the actual STEP radii for the individual bend allowances.
-The flat pattern, gauge positions, shop pack and cutting checklist all use
-that rule. Without a supported tooling radius, the planner labels the
+The flat pattern, gauge positions and shop pack all use that rule.
+Without a supported tooling radius, the planner labels the
 existing 0.410 fallback **Assumed**. Verify it before cutting.
 
 The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
@@ -195,8 +195,9 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
    part between bends. The pack includes the calculated layout, machine
    setup and an action list with before and after views.
 4. **Generate cutting instructions** — Create the flat pattern in Fusion
-   Design after checking the radius and K-factor. In Manufacture, simulate
-   the plasma toolpaths and post the CrossFire PRO G-code to Downloads.
+   Design. In Manufacture, set up the CrossFire PRO, add and simulate a
+   **2D Profile** cutting operation, then post the G-code. This assumes
+   the FireControl post and output folder are already configured.
 
 The export checkmarks
 track progress and are optional. Replacing a file on the upload page clears

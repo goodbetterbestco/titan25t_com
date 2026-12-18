@@ -51,8 +51,8 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
     analyzed=false;
     showSheet(get('sheetView').mode);
   };
-  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber','measuredK','invalidateK','cuttingK',script)(
-    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber,api.measuredK,api.invalidateK,()=>get.cuttingK??'0.430 (estimated)');
+  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber','measuredK','invalidateK',script)(
+    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber,api.measuredK,api.invalidateK);
   assert.equal(get('modeling').hidden,false);
   return get;
 }
@@ -570,36 +570,37 @@ test('Legacy bookmarks never interrupt an active stage or hide its progress',()=
   assert.equal(get('mNext').disabled,true);
 });
 
-test('Cutting instructions start with the Fusion flat pattern and end with FireControl G-code in Downloads',()=>{
+test('Cutting instructions group the flat pattern, setup, 2D Profile and G-code export in order',()=>{
   const get=worksheet();
   passAnalysis(get);
-  const [flat,...sections]=openStage(get,3);
+  const sections=openStage(get,3);
+  assert.deepEqual(sections.map(s=>s.title),['Create the flat pattern','Set up the CrossFire PRO',
+    'Add a 2D Profile cutting operation','Post-process the G-code']);
+  assert.deepEqual(sections.map(s=>s.actions.length),[5,26,34,11]);
+  const [flat,setup,profile,post]=sections;
+  assert.deepEqual(ids(get).slice(0,flat.actions.length),['flat-start','flat-face','flat-ok','flat-exit','flat-save']);
+  inOrder(flat.actions,[/create flat pattern/i,/stationary.*face|face.*stationary/i,/\bOK\b/i,/finish flat pattern/i,/save/i]);
+  assert.doesNotMatch(steps(get),/<details|<summary|mNotice/i);
+  assert.doesNotMatch(get('mCaption').textContent+' '+text(steps(get)),/finalize the model|finalized in stage 3|flat pattern.*in stage 3|BendControl|STEP files|downloads|post library|\.cps/i);
+  inOrder(setup.actions,[/manufacture/i,/models/i,/flat pattern/i,/new setup/i,/crossfire pro/i,/cutting/i,
+    /orientation/i,/z axis/i,/x axis/i,/fixed size box/i,/width/i,/depth/i,/thickness/i,/stock box point/i,/lower.left/i]);
+  inOrder(profile.actions,[/2D Profile/i,/kerf/i,/feedrate/i,/contour selections/i,/hole.*slot/i,/perimeter/i,
+    /compensation/i,/keep nozzle down/i,/lead.out/i,/simulate/i,/exit simulation/i]);
+  assert.deepEqual(ids(get).slice(-post.actions.length),['cam-post-setup','cam-process','cam-ihs','cam-thc',
+    'cam-springback','cam-delay','cam-pierce','cam-cut','cam-retract','cam-operations','cam-export']);
+  inOrder(post.actions,[/simulated setup/i,/post process/i,/IHS/i,/THC/i,/springback/i,/pierce delay/i,
+    /pierce height/i,/cut height/i,/retract height/i,/operations/i,/click post.*g-code.*\.nc/i]);
+});
+
+test('A radius discrepancy appears before the first flat pattern action without adding a checkbox',()=>{
+  const get=worksheet();
+  passAnalysis(get);
+  const [flat]=openStage(get,3);
   get.radiusNotice='<p class="mNotice">Radius discrepancy</p>';
   const [flagged]=openStage(get,3);
-  assert.match(flagged.html,/data-id="cut-radius".*Radius discrepancy.*data-id="cut-k"/);
+  assert.match(flagged.html,/Radius discrepancy.*data-id="flat-start"/s);
   assert.deepEqual(flagged.actions,flat.actions);
-  assert.doesNotMatch(flat.html,/Radius discrepancy/);
-  assert.match(flat.title,/flat pattern/i);
-  assert.match(flat.actions[2],/K-factor.*0\.430 \(estimated\)/);
-  inOrder(flat.actions,[/design.*STEP/i,/inside bend radius/i,/k[- ]factor/i,
-    /create flat pattern/i,/stationary.*face|face.*stationary/i,/\bOK\b/i,/overlap/i,
-    /holes?|openings?|cutouts?/i,/bend relief.*corner relief/i,/finish flat pattern/i,/save/i]);
-  const resume=flat.html.match(/continue at step (\d+)/i);
-  assert.ok(resume,'Readers who already have a flat pattern need a resume step');
-  assert.match(flat.actions[Number(resume[1])-1],/overlap/i);
-  const cam=sections.flatMap(s=>s.actions);
-  assert.doesNotMatch(steps(get),/<details|<summary/i);
-  const install=sections.findIndex(s=>/add the FireControl post/i.test(s.title));
-  assert.ok(install>=0);
-  assert.ok(text(sections[install].html).includes('skip to '+sections[install+1].title));
-  assert.doesNotMatch(get('mCaption').textContent+' '+text(steps(get)),/finalize the model|finalized in stage 3|flat pattern.*in stage 3|BendControl|STEP files/i);
-  inOrder(cam,[/manufacture/i,/models/i,/flat pattern/i,/new setup/i,/crossfire pro/i,/cutting/i,
-    /fixed size box/i,/width/i,/depth/i,/thickness/i,/stock box point/i,/lower.left/i,
-    /2D Profile/i,/kerf/i,/feedrate/i,/hole.*slot/i,/perimeter/i,/compensation/i,
-    /keep nozzle down/i,/lead.out/i,/simulate/i,/exit simulation/i,/post process/i,
-    /download/i,/post library/i,/local/i,/import/i,/\.cps/i,/FireControl/i,
-    /file name/i,/downloads/i,/pierce delay/i,/pierce height/i,/cut height/i,/operations/i]);
-  assert.match(cam.at(-1),/post.*g-code.*downloads/i);
+  assert.equal(flagged.html.replace(get.radiusNotice,''),flat.html);
 });
 
 test('Four stages have independent progress and restart each checklist section at 01',()=>{
@@ -802,6 +803,21 @@ test('Version 14 independently saves model, flat pattern and CAM checkboxes acro
   openStage(get,3);
   assert.deepEqual(checkedIds(get),['cam-export']);
   assert.equal(get('mProgress').value,2);
+});
+
+test('Version 14 drops retired cutting checks while keeping progress in the merged sections',()=>{
+  const kept=['flat-save','cam-orientation','cam-origin','cam-selection','cam-simulate','cam-process','cam-ihs'];
+  const retired=['cam-design','cut-radius','cut-k','flat-overlap','flat-compare','flat-features','flat-relief',
+    'cam-post-download','cam-post-library','cam-post-local','cam-post-import','cam-post-open',
+    'cam-post','cam-name','cam-folder','cam-local','cam-extension','cam-units'];
+  const checked=Object.fromEntries([...kept,...retired].map(id=>[id,true]));
+  const store=new Map([[key,JSON.stringify({version:14,stage:3,checked})]]);
+  const get=worksheet(store);
+  passAnalysis(get);
+  openStage(get,3);
+  assert.deepEqual(checkedIds(get),kept);
+  assert.equal(get('mProgress').value,kept.length);
+  assert.deepEqual(new Set(Object.keys(JSON.parse(store.get(key)).checked)),new Set(kept));
 });
 
 test('Earlier flat pattern checks move to the start of cutting instructions',()=>{

@@ -54,8 +54,8 @@ test('Only a matching, explicit stock and uniform tooling setup can use a saved 
   api.loadPart(bracket,filename);
   assert.ok(api.prepareAnalysis());
   assert.equal(api.job.k,.418);
+  assert.equal(api.job.kSource,'Measured');
   assert.deepEqual(api.job.flat,api.develop(api.job.part,.418));
-  assert.equal(api.cuttingK(),'0.418 (measured)');
   api.showSheet('pack');
   assert.match(get('setup').content,/Measured K-factor.*0\.418/);
   api.showSheet('hidden');
@@ -67,7 +67,9 @@ test('Only a matching, explicit stock and uniform tooling setup can use a saved 
   assert.equal(api.hasPassingPart(),false);
   assert.ok(api.prepareAnalysis());
   assert.equal(api.job.k,.430);
-  assert.equal(api.cuttingK(),'0.430 (estimated)');
+  assert.equal(api.job.kSource,'Estimated');
+  api.showSheet('pack');
+  assert.match(get('setup').content,/Estimated K-factor.*0\.430/);
 });
 
 test('A 1018 STEP uses the rule estimate for both allowances, developed length, gauge stops and printed settings',()=>{

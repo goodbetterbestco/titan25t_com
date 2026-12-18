@@ -2847,7 +2847,7 @@ function cuttingRadiusNotice(){
  }
  if(!groups.size)return '';
  const lines=[...groups].map(([values,ids])=>'<strong>'+itemList.format(ids)+'</strong> · '+values);
- return '<p class="mNotice">'+lines.join('<br>')+'<br>Confirm the inside radius for this stock and tooling before creating the flat pattern. If you change the model, re-analyze the revised STEP.</p>';
+ return '<p class="mNotice">'+lines.join('<br>')+'<br>Confirm the inside radius for this stock and tooling before creating the flat pattern.</p>';
 }
 function holeWarning(risk,bendId){
  if(!risk)return '';
@@ -3361,9 +3361,6 @@ function invalidateK(key){
  job=null;
  window.dispatchEvent?.(new Event('partchange'));
 }
-function cuttingK(){
- return hasPassingPart()?fmt(job.k,3)+' ('+job.kSource.toLowerCase()+')':'the value in Machine setup';
-}
 function showSheet(mode){
  closeViewer();
  pause();
@@ -3671,20 +3668,12 @@ const guide=[
   [], // Printable shop pack for the same plan
   [
     ["section", "Autodesk Fusion · Design", "Create the flat pattern"],
-    ["step", "Open the Fusion design that matches the STEP file you analyzed.", "cam-design"],
-    ["step", "Check the design inside bend radius against the drawing.", "cut-radius"],
-    ["step", "Check that the Fusion sheet metal rule’s *K-factor* matches", "cut-k"],
-    ["note", "If the Browser already lists a *Flat Pattern*, activate it and continue at step 7."],
+    ["radius-notice"],
     ["step", "Choose *Sheet Metal > Create > Create Flat Pattern*.", "flat-start", "1-60"],
-    ["step", "For *Stationary Face*, click the large flat face of the base. Fusion holds this face in place as it unfolds the walls.", "flat-face", "1-61"],
+    ["step", "For *Stationary Face*, select the large flat face of the base.", "flat-face", "1-61"],
     ["step", "Click *OK* to display the flat pattern.", "flat-ok", "1-62"],
-    ["step", "Check for overlap between the unfolded walls and the base. No panels should overlap.", "flat-overlap"],
-    ["step", "Compare the blank dimensions in Fusion with the calculated flat pattern in the shop pack. Resolve any difference outside the drawing tolerance before posting.", "flat-compare"],
-    ["step", "Check every hole, slot and cutout against the drawing for both position and size.", "flat-features"],
-    ["step", "Check the bend reliefs and corner reliefs against the drawing at every bend end.", "flat-relief"],
     ["step", "Click *Finish Flat Pattern* to return to the folded model.", "flat-exit", "1-65"],
     ["step", "Save the design with its flat pattern.", "flat-save"],
-    ["note", "If you change the folded part, reopen the revised STEP in *Analyze the bends* before generating a new shop pack or cutting program."],
     ["section", "Autodesk Fusion · Manufacture", "Set up the CrossFire PRO"],
     ["step", "Switch to the *Manufacture* workspace.", "cam-workspace"],
     ["step", "Expand *Models* in the Browser.", "cam-models"],
@@ -3693,14 +3682,12 @@ const guide=[
     ["step", "On the *Setup* tab, select your *CrossFire PRO* under *Machine* if you have a machine definition. Otherwise leave *Machine* blank.", "cam-machine"],
     ["step", "Set *Operation Type* to *Cutting*.", "cam-type"],
     ["step", "Under *Model*, select only the flat pattern body.", "cam-body"],
-    ["section", "Autodesk Fusion · Manufacture", "Orient the part on the table"],
     ["step", "Under *Work Coordinate System (WCS)*, set *Orientation* to *Select Z axis/plane &amp; X axis*.", "cam-orientation"],
     ["step", "For *Z Axis*, select the broad face of the blank that will face the torch.", "cam-z-face"],
     ["step", "For *X Axis*, select a straight edge that will run parallel to the front of the table.", "cam-x-edge"],
     ["step", "Use *Flip Z Axis* if +Z points down into the sheet.", "cam-flip-z"],
     ["step", "Use *Flip X Axis* if +X points left when viewed from the front of the table.", "cam-flip-x"],
     ["step", "Confirm that +Y points away from you.", "cam-axis-y"],
-    ["section", "Autodesk Fusion · Manufacture", "Enter the sheet size and set zero"],
     ["step", "On the *Stock* tab, set *Mode* to *Fixed size box*.", "cam-box"],
     ["step", "Clear *Ground stock at model origin* to make the position controls available.", "cam-ground"],
     ["step", "In *Width (X)*, enter the sheet’s actual left-to-right dimension.", "cam-width"],
@@ -3714,7 +3701,7 @@ const guide=[
     ["step", "On the *Setup* tab, set *Origin* to *Stock box point*.", "cam-origin"],
     ["step", "Click the top corner of the stock nearest you on the left. In top view this is the lower-left corner of the sheet.", "cam-corner"],
     ["step", "Click *OK* to save the setup.", "cam-accept"],
-    ["section", "Autodesk Fusion · Manufacture", "Choose the plasma tool and cutting speed"],
+    ["section", "Autodesk Fusion · Manufacture", "Add a 2D Profile cutting operation"],
     ["step", "Find the row in your plasma cutter’s cut chart for this material, thickness, amperage and consumables.", "cam-chart"],
     ["step", "Choose *Fabrication > Cutting > 2D Profile*.", "cam-profile"],
     ["step", "On the *Tool* tab, click *Select*.", "cam-library"],
@@ -3724,7 +3711,6 @@ const guide=[
     ["step", "Set *Cutting Mode* to *Through – auto*.", "cam-through"],
     ["step", "Set *Quality Control* to *Machine uses feeds*.", "cam-quality"],
     ["step", "In *Cutting Feedrate*, enter the cut chart speed in the units shown.", "cam-feed"],
-    ["section", "Autodesk Fusion · Manufacture", "Select the openings and outer perimeter"],
     ["step", "On the *Geometry* tab, activate *Contour Selections*.", "cam-selection"],
     ["step", "Select the top edge of each closed hole, slot and cutout once. Bend lines and centerlines are guides only.", "cam-openings"],
     ["step", "Select the outside perimeter last, including every edge notch, bend relief and corner relief.", "cam-outside"],
@@ -3738,7 +3724,6 @@ const guide=[
     ["step", "Adjust *Lead-In (Entry)* so each pierce starts in scrap with room for the approach.", "cam-lead-in"],
     ["step", "If you use torch height control (THC), clear *Lead-Out (Exit)*.", "cam-lead-out"],
     ["step", "Click *OK* to generate the toolpath.", "cam-paths"],
-    ["section", "Autodesk Fusion · Manufacture", "Simulate the cut"],
     ["step", "Select the cutting setup in the Browser.", "cam-simulate-setup"],
     ["step", "Choose *Fabrication > Actions > Simulate*.", "cam-simulate"],
     ["step", "On the *Display* tab, enable *Stock*.", "cam-display"],
@@ -3751,24 +3736,9 @@ const guide=[
     ["step", "Resolve any warnings or missed cuts before posting.", "cam-resolve"],
     ["step", "If the toolpath changed, repeat the simulation for the corrected setup.", "cam-resimulate"],
     ["step", "Save the Fusion design with its verified cutting setup.", "cam-save"],
-    ["section", "Autodesk Fusion · Manufacture", "Open the NC program"],
+    ["section", "Autodesk Fusion · Manufacture", "Post-process the G-code"],
     ["step", "Select the simulated setup in the Browser.", "cam-post-setup"],
     ["step", "Choose *Actions > Post Process* to open *NC Program*.", "cam-process"],
-    ["section", "Autodesk Fusion · Manufacture", "Add the FireControl post the first time"],
-    ["note", "If *FireControl Plasma* is already available under *Post*, skip to *Choose the FireControl post and output file*."],
-    ["step", "Download the Fusion 360 post for the CrossFire PRO from <a href=\"https://www.langmuirsystems.com/pages/downloads\" target=\"_blank\" rel=\"noopener\">Langmuir’s FireControl Post Processors</a>.", "cam-post-download"],
-    ["step", "In Fusion, open the *Post Library* beside *Post*.", "cam-post-library"],
-    ["step", "Select *Local*.", "cam-post-local"],
-    ["step", "Click *Import*.", "cam-post-import"],
-    ["step", "Open the downloaded *FireControl* .cps file.", "cam-post-open"],
-    ["section", "Autodesk Fusion · Manufacture", "Choose the FireControl post and output file"],
-    ["step", "On *Settings*, select Langmuir’s *FireControl Plasma* post for the CrossFire PRO under *Post*.", "cam-post"],
-    ["step", "In *File name*, enter the part name and revision, for example *Bracket_Rev_A*.", "cam-name"],
-    ["step", "Select *Downloads* on this computer with the folder button beside *Output folder*.", "cam-folder"],
-    ["step", "Leave *Post to Fusion Hub* unchecked for a local file.", "cam-local"],
-    ["step", "Check that *NC extension* is *nc*.", "cam-extension"],
-    ["step", "Set *Unit* to *Inches*.", "cam-units"],
-    ["section", "Autodesk Fusion · Manufacture", "Set the post properties and export G-code"],
     ["step", "Under *Post Properties*, set *IHS* to match the table’s initial height sensing setup.", "cam-ihs"],
     ["step", "Set *THC* to match the torch height control setup used for this program.", "cam-thc"],
     ["step", "Set *IHS Springback (in)* to the verified compensation for sheet deflection during height sensing.", "cam-springback"],
@@ -3777,7 +3747,7 @@ const guide=[
     ["step", "Enter the cut chart’s *Cut Height (in)*.", "cam-cut"],
     ["step", "Set *Retract Height (in)* to clear the work within the available Z travel.", "cam-retract"],
     ["step", "On *Operations*, select only the plasma toolpaths you simulated.", "cam-operations"],
-    ["step", "Click *Post* to save the G-code in *Downloads*, for example *Bracket_Rev_A.nc*.", "cam-export"]
+    ["step", "Click *Post* to generate the G-code file (.nc).", "cam-export"]
   ]
 ];
 const actions=guide.map(blocks=>blocks.filter(([type])=>type==='step'));
@@ -4035,15 +4005,13 @@ function render(){
    sectionStep=0;
    return '<h2><small>'+text+'</small>'+detail+'</h2>';
   }
-  if(kind==='note')return '<p class="mNotice">'+bold(text)+'</p>';
+  if(kind==='radius-notice')return cuttingRadiusNotice();
   if(kind==='calculator')return calculator;
   const id=detail;
   const value=id==='rule-radius'?' <strong id="ruleRadiusValue">the calculated inside radius above</strong>.':
-    id==='rule-k'?' <strong id="ruleKValue">the K-factor shown above</strong>.':
-    id==='cut-k'?' <strong>'+cuttingK()+'</strong>.':'';
+    id==='rule-k'?' <strong id="ruleKValue">the K-factor shown above</strong>.':'';
   const line='<span class="mNum">'+String(++sectionStep).padStart(2,'0')+'</span><span>'+bold(text)+value+'</span>';
-  const notice=id==='cut-radius'?cuttingRadiusNotice():'';
-  return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'>'+line+'</label>'+notice;
+  return '<label class="mCheck"><input type="checkbox" data-id="'+id+'" '+(state.checked[id]?'checked':'')+'>'+line+'</label>';
  }).join('');
  if(i===0)setupCalculator();
  $('mPrev').hidden=i===0;
