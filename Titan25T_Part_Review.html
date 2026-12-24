@@ -391,6 +391,7 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 @media screen{
  #mLive .overview{grid-template-columns:minmax(0,1fr) minmax(0,1.33fr)}
  #mLive .pack .overview{grid-template-columns:minmax(0,.77fr) minmax(0,1.1fr) minmax(265px,1.18fr)}
+ #mLive .flatSheet .overview{grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr)}
  #mLive #movie{grid-column:auto}
  #mLive .overview:has(#movie[hidden]):has(#setupPanel[hidden]){grid-template-columns:1fr}
  #mLive .monitor{min-height:200px}
@@ -414,6 +415,7 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
 @container (max-width:670px){
  #mLive .overview{grid-template-columns:minmax(0,1fr)}
  #mLive .pack .overview{grid-template-columns:minmax(0,1fr)}
+ #mLive .flatSheet .overview{grid-template-columns:minmax(0,1fr)}
  #mLive .fileBar{flex-wrap:wrap}
  #mLive .analysis .bend{grid-template-columns:1fr 1fr;gap:7px 12px;padding:12px}
  #mLive .analysis .result{grid-column:2;grid-row:1/3;align-self:center;justify-self:end;justify-content:flex-end;text-align:right}
@@ -447,6 +449,8 @@ body:has(#modeling:not([hidden])) header{position:sticky;top:0;z-index:5}
  .pack .brand span{color:var(--ink);border-color:#91a6b0}
  .pack .fileBar h1{line-height:1.1}
  .pack .overview{grid-template-columns:1fr 1.65fr 1.75fr;grid-template-rows:minmax(0,1fr)}
+ .pack.flatSheet .sheetHeader{height:320px}
+ .pack.flatSheet .overview{grid-template-columns:1.6fr 1fr}
  .pack .overview>.panel{display:flex;flex-direction:column}
  .pack .sheetDrawing{flex:1;min-height:0}
  .pack .sheetDrawing svg{height:100%}
@@ -957,7 +961,7 @@ function readFlatSheet(planes,cy,axis,center,rad,sourceUnit){
      const {c,r}=loop[0];
      if(c&&loop.every(e=>e.c&&same(c,e.c)&&near(r,e.r)))holes.push({c,r});
    }
-   candidates.push({kind:'flat',t,sourceUnit,bends:[],holes,contours:a.loops});
+   candidates.push({kind:'flat',t,sourceUnit,normal:n,bends:[],holes,contours:a.loops});
  }
  // A rectangular solid can be extruded along three axes. Use its thin axis.
  candidates.sort((a,b)=>a.t-b.t);
@@ -1420,6 +1424,58 @@ function panelMark(id,x,y,size=28){
  const letter=flangeLetter(id);
  return '<text data-panel="'+letter+'" x="'+x+'" y="'+y+'" dy=".35em" font-family="Arial, sans-serif" font-size="'+size+'" font-weight="700" text-anchor="middle" fill="#005e5a">'+letter+'</text>';
 }
+function flatPattern(part){
+ // Look squarely at the sheet, with its longest straight edge horizontal.
+ const edges=part.contours.flat(),arc=edges.find(e=>e.c);
+ const line=edges.reduce((best,e)=>(e.l||0)>(best.l||0)?e:best);
+ const positiveAxis=v=>mul(unit(v),Math.sign(v.reduce((a,b)=>Math.abs(a)>=Math.abs(b)?a:b)));
+ const along=e=>unit(sub(e.b,e.a));
+ const ex=positiveAxis(line.l?along(line):sub(arc.a,arc.c));
+ const normal=positiveAxis(part.normal);
+ const ey=cross(normal,ex),origin=edges[0].a;
+ const xy=p=>{const v=sub(p,origin);return [dot(v,ex),-dot(v,ey)]};
+ const path=[];
+ let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+ function include([x,y]){
+   left=Math.min(left,x);right=Math.max(right,x);
+   top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ const tau=2*Math.PI,wrap=a=>(a+tau)%tau;
+ for(const loop of part.contours){
+   for(const [i,e] of loop.entries()){
+     const p=xy(e.forward?e.a:e.b),q=xy(e.forward?e.b:e.a);
+     if(!i)path.push('M'+p);
+     include(p);
+     if(!e.c){path.push('L'+q);continue}
+     // SVG's Y axis points down. A full circle needs two semicircles.
+     const [x,y]=xy(e.c),r=e.r,full=same(e.a,e.b);
+     const dir=(e.forward?-1:1)*e.sense*Math.sign(dot(e.normal,normal));
+     const sweep=dir>0?1:0;
+     const angle=([u,v])=>Math.atan2(v-y,u-x),start=angle(p);
+     const span=full?tau:wrap(dir*(angle(q)-start));
+     // Include only cardinal extrema on the actual arc, even for a major arc.
+     for(let a=0;a<tau;a+=Math.PI/2)
+       if(wrap(dir*(a-start))<=span)include([x+r*Math.cos(a),y+r*Math.sin(a)]);
+     const command='A'+r+' '+r+' 0 '+(span>Math.PI&&!full?1:0)+' '+sweep+' ';
+     if(full)path.push(command+[2*x-p[0],2*y-p[1]]);
+     path.push(command+q);
+   }
+   path.push('Z');
+ }
+ const width=right-left,depth=bottom-top,s=Math.min(450/width,360/depth),w=width*s,h=depth*s;
+ const dx=Math.max(0,(100-w)/2),dy=Math.max(0,(100-h)/2);
+ const svg=[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-14-dx} ${-56-dy} ${w+70+2*dx} ${h+70+2*dy}" role="img" aria-label="Flat sheet, ${dim(width)} by ${dim(depth)}" font-family="Arial, sans-serif" text-anchor="middle" font-weight="600" fill="#173d51" font-size="18">`,
+   `<path d="${path.join(' ')}" fill-rule="evenodd" fill="#e2edf2" stroke="#254b5f" stroke-width="${1.6/s}" transform="scale(${s}) translate(${-left} ${-top})"/>`,
+   `<path d="M0 -6V-31 M${w} -6V-31 M0 -24H${w} M${w+6} 0H${w+31} M${w+6} ${h}H${w+31} M${w+24} 0V${h}" stroke="#728997" fill="none"/>`,
+   `<text x="${w/2}" y="-33">${dim(width)}</text><text transform="translate(${w+44} ${h/2}) rotate(-90)">${dim(depth)}</text>`];
+ for(const [i,hole] of part.holes.entries()){
+   const [x,y]=xy(hole.c),id='H'+(i+1);
+   if(hole.r*s>=4*id.length+3)
+     svg.push(`<text data-hole="${id}" x="${(x-left)*s}" y="${(y-top)*s+4}" font-size="12" fill="#3b596a">${id}</text>`);
+ }
+ return svg.join('')+'</svg>';
+}
+
 function boxPattern(f){
  const scale=Math.min(412/f.width,352/f.depth),L=282-f.width*scale/2,B=253+f.depth*scale/2;
  const x=u=>L+u*scale,y=v=>B-v*scale;
@@ -2554,6 +2610,10 @@ function angleCorrection(stock){
 }
 function planPart(part,material,explicitK){
  const stock={...material,kind:part.kind,t:part.t,nominal:part.t,width:part.width};
+ if(part.kind==='flat'){
+   const loads={results:[]};
+   return {part,stock,loads,rows:[],steps:[],features:reviewHoles(part,loads)};
+ }
  const setups=part.bends.map(b=>{
    const {punch,die,tons}=startingTools(stock,b.engagedLength??part.width);
    return {punch,die,family:stock.family,position:'center',tons,tonnageSource:'estimate',ratings:{punch:punchEstimates[punch]}};
@@ -2840,6 +2900,12 @@ function setupChanges(before,after){
  return out;
 }
 function machineSetup(plan){
+ if(plan.part.kind==='flat'){
+   const {part}=plan;
+   return [['Bends',0],['Thickness',radiusNumber(part.t)+'″'],['Round holes',part.holes.length],
+     ['Other openings',part.contours.length-1-part.holes.length]]
+     .map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('');
+ }
  const gauge=plan.rows[0].move?.fingers.powered;
  if(!gauge)return '<div><dt>Setup unavailable</dt></div>';
  const peak=Math.max(...plan.loads.results.map(r=>r.setup.tons));
@@ -3046,10 +3112,9 @@ const plasmaStock={
    mm:[[2,7890,.1,1.3,1.3],[3,4850,.2,1.4,1.5],[4,3670,.4,1.4,1.5],
        [6,2060,.5,1.4,1.6],[8,1330,.6,1.5,1.7],[10,860,.7,1.6,1.9]]}
 };
-// A verified flat solid goes straight to CAM. It never becomes a passing
-// brake job, so it cannot enable a shop pack or a BendControl program.
+// Flat sheets have their own review and printable sheet, but no brake program.
 function flatSheet(){
- return hasAcceptedPart()&&acceptedPart.part.kind==='flat'?acceptedPart:null;
+ return hasAcceptedPart(true)&&job.part.kind==='flat'?job:null;
 }
 function cuttingJob(){return hasPassingPart()?job:flatSheet()}
 function cuttingStock(){return cuttingJob()?.stock??null}
@@ -3592,10 +3657,10 @@ function drawFrame(row,g){
  c.globalAlpha=1;
  drawSolids(c,faces,box,k,width,height);
 }
-const duration=()=>(job.rows.at(-1).bendStart??(job.rows.length-1)*bendMs)+bendMs;
+const duration=()=>job?.rows.length?(job.rows.at(-1).bendStart??(job.rows.length-1)*bendMs)+bendMs:0;
 const timecode=ms=>'0:'+String(Math.floor(ms/1000)).padStart(2,'0');
 function showFrame(ms){
- if(!job?.rows[0].ctx||!['sheet','analysis'].includes(sheetMode))return;
+ if(!job?.rows[0]?.ctx||!['sheet','analysis'].includes(sheetMode))return;
  elapsed=Math.max(0,Math.min(duration(),ms));
  const {index,phase,u}=frameAt(elapsed,job.rows.length,job.rows),row=job.rows[index];
  drawFrame(row,poseFor(row,phase,u));
@@ -3617,7 +3682,7 @@ function showFrame(ms){
 function pause(){
  if(animation!==null)cancelAnimationFrame(animation);
  animation=null;startedAt=null;
- $('play').textContent=job&&elapsed===duration()?'↻ Replay':'▶ Play';
+ $('play').textContent=elapsed&&elapsed===duration()?'↻ Replay':'▶ Play';
 }
 function advance(now){
  // Anchor to the display clock. A late paint must not lengthen the bend.
@@ -3627,7 +3692,7 @@ function advance(now){
  else animation=requestAnimationFrame(advance);
 }
 function play(){
- if(!job?.rows[0].ctx)return;
+ if(!job?.rows[0]?.ctx)return;
  if(elapsed>=duration())showFrame(0);
  if(animation!==null)return;
  $('play').textContent='Ⅱ Pause';
@@ -3637,7 +3702,7 @@ $('play').onclick=()=>animation===null?play():pause();
 $('restart').onclick=()=>{pause();showFrame(0);play()};
 $('moves').onclick=e=>{
  const button=e.target.closest('.bend');
- if(button?.dataset.move==null||!job?.rows[0].ctx)return;
+ if(button?.dataset.move==null||!job?.rows[0]?.ctx)return;
  pause();showFrame(job.steps[Number(button.dataset.move)].start);
  $('movie').scrollIntoView?.({block:'nearest'});
 };
@@ -3724,10 +3789,10 @@ document.addEventListener?.('visibilitychange',()=>{if(document.hidden)pause()})
 // The upload step validates the file. Analyze Bends starts planning.
 let fileRequest=0,reading=false,sheetMode='sheet',acceptedPart=null;
 function hasAcceptedPart(requirePlan=false){
- return !!acceptedPart&&!reading&&$('errors').hidden&&(!requirePlan||!!job);
+ return !!acceptedPart&&!reading&&$('errors').hidden&&(!requirePlan||job?.part===acceptedPart.part);
 }
 function hasPassingPart(){
- return hasAcceptedPart(true)&&job.part===acceptedPart.part&&job.rows.length>0&&
+ return hasAcceptedPart(true)&&job.rows.length>0&&
    job.rows.length===job.part.bends.length&&job.rows.every(row=>!row.why)&&
    job.loads.results.every(load=>load.radius?.status!=='FAIL');
 }
@@ -3766,25 +3831,27 @@ function renderDrop(){
 function renderSheet(){
  const analysis=sheetMode==='analysis',pack=sheetMode==='pack',upload=sheetMode==='upload';
  const live=analysis||pack;
- // A failed replacement on the standalone sheet may leave its previous plan
- // visible there, but that plan cannot count as an accepted file in Modeling.
- const passing=hasPassingPart();
+ const passing=!!cuttingJob();
  const ready=pack?passing:analysis?hasAcceptedPart(true):sheetMode==='sheet'&&!!job;
+ const flat=ready&&job.part.kind==='flat';
  // A new read can invalidate an earlier pass without a stage transition.
  if(upload)window.dispatchEvent?.(new Event('partchange'));
  $('sheetView').hidden=sheetMode==='hidden'||(live&&!ready);
+ $('sheetView').classList.toggle('flatSheet',flat);
  $('workspace').hidden=!ready;
  $('empty').hidden=!upload&&(sheetMode!=='sheet'||ready||reading);
  $('examples').hidden=sheetMode!=='sheet'||ready||reading;
  $('load').hidden=sheetMode!=='sheet'||!ready;
  $('closePart').hidden=sheetMode!=='sheet'||!job;
  if(upload||sheetMode==='sheet')renderDrop();
- $('movie').hidden=!ready||pack||!job.rows[0].ctx;
- $('machinePanel').hidden=!ready||!pack;
- $('setupPanel').hidden=$('print').hidden=!ready||analysis;
- $('chart').hidden=live;
- $('drawingLabel').textContent=analysis?'Bend locations':pack?'Calculated flat pattern':'Flat pattern';
- const features=ready&&!pack?job.features:[];
+ $('movie').hidden=!ready||pack||!job.rows[0]?.ctx;
+ $('machinePanel').hidden=!ready||!pack||flat;
+ $('print').hidden=!ready||analysis;
+ $('setupPanel').hidden=!ready||(analysis&&!flat);
+ $('chart').hidden=live||flat;
+ $('sequence').hidden=flat;
+ $('drawingLabel').textContent=flat?'Flat sheet':analysis?'Bend locations':pack?'Calculated flat pattern':'Flat pattern';
+ const features=ready&&(!pack||flat)?job.features:[];
  $('featureRows').innerHTML=featureRows(features);
  $('features').hidden=!features.length;
  $('expandDrawing').setAttribute('aria-label','Enlarge '+$('drawingLabel').textContent.toLowerCase());
@@ -3795,29 +3862,38 @@ function renderSheet(){
    $('mDecision').hidden=!analysis||!ready||passing;
    $('mNext').hidden=!ready;
    $('mNext').disabled=!passing;
-   if(analysis&&ready)$('mCaption').textContent=job.rows[0].ctx?'Select an action to see it in the animation.':'Review the suggested changes below.';
+   if(flat)$('mCaption').textContent='This flat sheet requires no bending or press brake setup.';
+   else if(analysis&&ready)$('mCaption').textContent=job.rows[0].ctx?'Select an action to see it in the animation.':'Review the suggested changes below.';
  }
  if(!ready)return;
  const {part,stock}=job;
  const material=stock.grade+(stock.assumed?' (assumed)':'');
- $('info').textContent=material+', '+Number(part.t.toPrecision(10))+'″';
- $('setupTitle').textContent='Machine setup';
- $('setup').innerHTML=analysis?'':machineSetup(job);
- $('moves').innerHTML=bendRows(job,sheetMode);
- if(pack)repeatPrintHeading();
+ $('info').textContent=material+', '+Number(part.t.toPrecision(10))+'″'+(flat?' · 0 bends':'');
+ $('setupTitle').textContent=flat?'Part summary':'Machine setup';
+ $('setup').innerHTML=analysis&&!flat?'':machineSetup(job);
+ $('moves').innerHTML=flat?'':bendRows(job,sheetMode);
+ if(pack&&!flat)repeatPrintHeading();
  // Reapply the current animation selection after replacing the bend rows.
  activeRow=-1;
  if(!pack)showFrame(elapsed);
 }
 function clearPart(){
  closeViewer();
- ++fileRequest;pause();reading=false;
- acceptedPart=job=camera=drag=null;elapsed=0;orbit=[.55,.47];
- for(const id of ['title','info','errors'])$(id).textContent='';
- for(const id of ['drawing','setup','moves'])$(id).innerHTML='';
+ ++fileRequest;reading=false;
+ acceptedPart=job=camera=drag=null;elapsed=0;activeRow=-1;orbit=[.55,.47];
+ pause();
+ // Clear the prior frame too, even when a replacement has no animation.
+ const canvas=$('scene');
+ canvas.width=canvas.width;
+ $('progress').style.width='0%';
+ for(const attr of ['aria-valuemax','aria-valuenow'])$('seek').removeAttribute(attr);
+ $('info').title='';
+ for(const id of ['title','info','errors','time','viewerTitle'])$(id).textContent='';
+ for(const id of ['drawing','setup','moves','capacityRows'])$(id).innerHTML='';
  $('errors').hidden=true;
  $('pick').value='';
  renderSheet();
+ if(sheetMode!=='upload')window.dispatchEvent?.(new Event('partchange'));
 }
 function loadError(message){
  reading=false;
@@ -3830,15 +3906,20 @@ function fileError(filename,error){
 }
 function installPlan(plan){
  job=plan;
+ job.filename=acceptedPart?.filename;
  const {part,flat}=plan;
  $('info').title='STEP thickness '+Number(part.t.toPrecision(10))+'″';
+ if(part.kind==='flat'){
+   $('drawing').innerHTML=flatPattern(part);
+   return;
+ }
  const atRisk=new Set(plan.features.filter(f=>f.moves.length).map(f=>f.id));
  $('drawing').innerHTML=part.kind==='box'?boxPattern(flat):stripPattern(flat,atRisk);
  $('chart').open=false;chartRows(plan.loads.limits);
  $('seek').setAttribute('aria-valuemax',String(duration()/1000));
 }
 function prepareAnalysis(){
- if(!hasAcceptedPart()||flatSheet())return false;
+ if(!hasAcceptedPart())return false;
  if(job)return true;
  const {part,stock,filename}=acceptedPart;
  try{
@@ -3850,32 +3931,31 @@ function prepareAnalysis(){
    return false;
  }
 }
-function loadPart(raw,filename,example=false,defer=sheetMode==='upload'){
- ++fileRequest;
- let candidate,plan;
+function loadPart(raw,filename,example=false){
+ clearPart();
+ acceptPart(raw,filename,example,sheetMode==='upload');
+}
+function acceptPart(raw,filename,example,defer){
+ reading=false;
  try{
    const part=readPart(raw),stock=loadStock(raw);
-   candidate={part,stock,filename};
-   if(part.kind==='flat')stock.t=part.t;
-   else if(!defer||sheetMode==='sheet')plan=planPart(part,stock);
+   if(!example)acceptedPart={part,stock,filename};
+   $('title').textContent=filename;
+   if(part.kind==='flat'||!defer||sheetMode==='sheet')installPlan(planPart(part,stock));
  }catch(error){
+   clearPart();
    fileError(filename,error);
    return;
  }
- clearPart();
- if(!example)acceptedPart=candidate;
- $('title').textContent=filename;
- if(plan)installPlan(plan);
  renderSheet();
  if(sheetMode==='upload'&&flatSheet())window.dispatchEvent?.(new Event('flatready'));
  if(sheetMode==='sheet')globalThis.scrollTo?.(0,0);
 }
 async function openFile(file){
  if(!file)return;
+ clearPart();
  const defer=sheetMode==='upload';
- if(defer)clearPart();
- const request=++fileRequest;
- pause();
+ const request=fileRequest;
  if(!/\.(step|stp)$/i.test(file.name))return loadError('Choose a .step or .stp file.');
  if(file.size>=12e6)return loadError('Choose a STEP file smaller than 12 MB.');
  reading=true;
@@ -3886,7 +3966,7 @@ async function openFile(file){
    if(request===fileRequest)loadError('Could not read '+file.name+'.');
    return;
  }
- if(request===fileRequest)loadPart(text,file.name,false,defer);
+ if(request===fileRequest)acceptPart(text,file.name,false,defer);
 }
 $('browse').onclick=$('load').onclick=()=>{$('pick').click()};
 $('pick').onchange=e=>{const file=e.target.files[0];e.target.value='';openFile(file)};
@@ -3897,7 +3977,7 @@ $('drop').ondrop=e=>{
  e.preventDefault();$('drop').classList.remove('dragging');
  const files=e.dataTransfer.files;
  if(files.length!==1){
-   if(sheetMode==='upload')clearPart();
+   clearPart();
    return loadError('Drop one .step or .stp file at a time.');
  }
  return openFile(files[0]);
@@ -3906,7 +3986,7 @@ $('box').onclick=()=>loadPart(boxText,'BOX-01.step',true);
 $('sample').onclick=()=>loadPart(sampleText,'DEMO-01_A.step',true);
 $('crs').onclick=()=>loadPart(crsText,'BOX-01_CRS120.step',true);
 $('print').onclick=()=>{
- if((sheetMode==='sheet'&&job)||(sheetMode==='pack'&&hasPassingPart()))window.print();
+ if((sheetMode==='sheet'&&job)||(sheetMode==='pack'&&cuttingJob()))window.print();
 };
 clearPart();
 </script>
@@ -4571,7 +4651,7 @@ function render(requestedTool){
  let blocked=false;
  $('mHeading').textContent=stages[i];
  $('mStage').textContent='STAGE 0'+(i+1);
- $('mTitle').classList.toggle('flat',!!flat);
+ $('mTitle').classList.toggle('flat',!!flatSheet());
  $('mCaption').textContent=captions[i];
  let features='';
  if(flat){
@@ -4579,7 +4659,7 @@ function render(requestedTool){
   const grade=stock.assumed&&confirmedStock!==stock?'Confirm material below':stock.grade;
   $('mCaption').innerHTML='Flat sheet · '+[filename,grade,radiusNumber(part.t)+'″'].map(camHighlight).join(' · ');
   if(part.holes.length)features='<section class="panel flatFeatures" aria-label="Round holes">'+
-    '<div class="labels">Round holes</div><div role="list">'+featureRows(reviewHoles(part,{results:[]}))+'</div></section>';
+    '<div class="labels">Round holes</div><div role="list">'+featureRows(flat.features)+'</div></section>';
  }
  let sectionStep=0;
  $('mSteps').innerHTML=reviewing?'':features+(flat?flatGuide:guide[i]).map(([kind,text,detail,values])=>{
@@ -4621,13 +4701,17 @@ function render(requestedTool){
  progress();
 }
 function canOpen(i){
- return i<2||hasPassingPart()||(i===3&&!!flatSheet());
+ return i<2||hasPassingPart()||((i===2||i===3)&&!!flatSheet());
 }
 function syncGenerationAccess(){
  for(let i=2;i<stages.length;i++)$('mNav').children[i].disabled=!canOpen(i);
 }
 window.addEventListener('flatready',()=>go(3));
 window.addEventListener('partchange',()=>{
+ if(!hasAcceptedPart()&&(reviewing||state.stage>=2)){
+  go(1);
+  return;
+ }
  syncGenerationAccess();syncProgram();progress();
 });
 window.addEventListener('storage',e=>{
@@ -4656,7 +4740,7 @@ function go(i,results=false){
 stages.forEach((title,i)=>{
  const b=document.createElement('button');
  b.innerHTML='<i>'+(i+1)+'</i>'+title+(actions[i].length||i===4?'<small></small>':'');
- b.onclick=()=>go(i);
+ b.onclick=()=>go(i,i===1&&!!flatSheet());
  $('mNav').append(b);
 });
 $('mSteps').onchange=e=>{

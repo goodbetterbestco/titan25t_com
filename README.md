@@ -10,8 +10,10 @@ runs locally in the browser.
 
 For a flat sheet, export one solid of uniform thickness with matching
 parallel faces. The outline and through cuts can use straight lines and
-circular arcs, including round holes and slots. The planner skips bend
-analysis, the shop pack and Titan programming.
+circular arcs, including round holes and slots. After the jump to cutting,
+select **Analyze the bends** or **Generate bending instructions** to see
+the flat outline, thickness, opening counts and hole checks. Both views
+show **0 bends**. The shop pack prints without machine setup or bend rows.
 
 Fusion can split a channel's end profile into separate faces at each
 bend. The importer joins adjacent faces in the same plane and checks
@@ -224,8 +226,8 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
    replace the file and repeat the analysis. When all actions pass, the
    remaining stages unlock. Select **Generate bending instructions** to open
    the shop pack.
-3. **Generate bending instructions** — Print the shop pack for the same
-   STEP. The first top view shows the blank aligned for the first bend,
+3. **Generate bending instructions** — Print the shop pack for the current
+   STEP. For a formed part, the first top view shows the blank aligned for the first bend,
    with the gauge at the top. Later views show how to turn or flip the
    part between bends. The pack includes the calculated layout, machine
    setup and an action list with before and after views.
@@ -256,8 +258,9 @@ the previous analysis.
 Your browser saves one checklist and its calculator entries per site.
 **Reset checklist** clears both and returns to the first stage. The loaded STEP
 and saved K-factor measurements are retained.
-Removing or replacing the STEP locks stages 3–5 until the new file passes
-validation. A flat sheet unlocks only stage 4. A folded model must also
+Removing or replacing the STEP clears the previous part and its program
+immediately, even if the new file fails validation. A flat sheet unlocks
+stages 3 and 4 and leaves Titan programming disabled. A folded model must
 pass bend analysis. Reloading clears the STEP file and returns these
 stages to the upload page. Programming checkmarks, including the reference
 confirmation, last only for the current analysis.

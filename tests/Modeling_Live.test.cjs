@@ -371,8 +371,10 @@ test('A failed internal replacement cannot expose the prior revision in the plan
   assert.equal(api.hasPassingPart(),false);
   assert.equal(get('errors').hidden, false);
   assert.match(get('errors').textContent, /New.step/);
-  assert.equal(get('workspace').hidden,false);
-  assert.equal(get('title').textContent,'Original.step');
+  assert.equal(get('workspace').hidden,true);
+  assert.equal(get('title').textContent,'');
+  assert.equal(api.job,null);
+  assert.equal(get('moves').content,'');
   api.showSheet('upload');
   assert.equal(get('workspace').hidden,true);
   assert.equal(get('mNext').disabled,true);

@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {api}=require('./bend-sheet.cjs');
+const {api,get,window}=require('./bend-sheet.cjs');
 const {flatStep}=require('./flat-step.cjs');
 
 test('A rectangular blank has no bends and retains the 1018 material label',()=>{
@@ -45,14 +45,17 @@ test('A blind pocket, a missing side and a tall angle extrusion cannot bypass be
   for(const file of [flatStep({blind:true}),open,angle])assert.throws(()=>api.readPart(file));
 });
 
-test('Flat uploads enable only cutting, with per-part stock, features and checklist state',async()=>{
+test('A flat job has an empty bend sequence, its own drawing, stock and checklist state',async()=>{
   const load=raw=>api.openFile({name:'blank.step',text:async()=>raw});
   api.showSheet('upload');
   await load(flatStep());
   assert.equal(api.hasAcceptedPart(),true);
-  assert.equal(api.prepareAnalysis(),false);
+  assert.equal(api.prepareAnalysis(),true);
   assert.equal(api.hasPassingPart(),false);
-  assert.equal(api.job,null);
+  assert.deepEqual(api.job.rows,[]);
+  assert.deepEqual(api.job.steps,[]);
+  assert.match(get('drawing').content,/Flat sheet, 6.00″ by 4.00″/);
+  assert.match(get('drawing').content,/data-hole="H1"/);
   assert.equal(api.currentTitanProgram(),null);
   assert.equal(api.cuttingStock().t,.25);
   const first=api.cuttingPartKey();
@@ -60,17 +63,23 @@ test('Flat uploads enable only cutting, with per-part stock, features and checkl
   assert.equal(api.plasmaPlan(api.cuttingStock()).feed,'48 in/min');
   await load(flatStep({slot:true}));
   assert.notEqual(api.cuttingPartKey(),first);
+  assert.equal(get('drawing').content.match(/ A/g)?.length,4);
+  assert.doesNotMatch(get('drawing').content,/NaN|undefined|Infinity/);
   await load(flatStep({t:.125}));
   assert.equal(api.plasmaPlan(api.cuttingStock()).recommended,'428926');
   await load(flatStep({t:.125,hole:false}));
   assert.equal(api.plasmaPlan(api.cuttingStock()).recommended,'428925');
+  assert.doesNotMatch(get('drawing').content,/data-hole/);
+  await load(flatStep({outline:[[5,2,3,2]],rotate:true,mm:true}));
+  assert.match(get('drawing').content,/Flat sheet, 4.00″ by 4.00″/);
+  assert.equal(get('drawing').content.match(/ A/g)?.length,4);
+  assert.doesNotMatch(get('drawing').content,/NaN|undefined|Infinity/);
   await load(flatStep({blind:true}));
   assert.equal(api.cuttingStock(),null);
   assert.equal(api.cuttingPartKey(),null);
 });
 
 test('Dropping a flat STEP goes directly to CAM and Back allows replacing it with a folded part',async()=>{
-  const {get}=require('./bend-sheet.cjs');
   get('removeFile').click();
   api.mountGuide({getItem:()=>null,setItem(){}});
   const nav=get('mNav').children;
@@ -81,14 +90,14 @@ test('Dropping a flat STEP goes directly to CAM and Back allows replacing it wit
   await drop(flatStep({t:.375}));
   assert.equal(get('mHeading').textContent,'Generate cutting instructions');
   assert.match(get('mCaption').content,/test &lt;plate&gt;\.stp.*1018.*0\.375″/);
-  assert.deepEqual(nav.slice(2).map(b=>b.disabled),[true,false,true]);
+  assert.deepEqual(nav.slice(2).map(b=>b.disabled),[false,false,true]);
   assert.equal(get('mNext').hidden,true);
   assert.equal(get('mPrev').textContent,'← STEP file');
   const html=get('mSteps').content;
   assert.match(html,/Round holes.*WARNING.*CAM Setup.*flat sheet body.*cam-export/s);
   assert.doesNotMatch(html,/flat pattern|titan-|bend radius/i);
   assert.equal(nav[3].querySelector('small').textContent,'0/'+html.match(/data-id=/g).length);
-  nav[2].click();nav[4].click();
+  nav[4].click();
   assert.equal(get('mHeading').textContent,'Generate cutting instructions');
   get('mPrev').click();
   assert.equal(get('sheetView').className,'upload');
@@ -107,4 +116,60 @@ test('Dropping a flat STEP goes directly to CAM and Back allows replacing it wit
   assert.deepEqual(nav.slice(2).map(b=>b.disabled),[true,true,true]);
   get('mNext').click();
   assert.equal(get('sheetView').className,'analysis');
+});
+
+test('Replacing a reviewed bracket gives analysis and printing only the new zero-bend sheet',async t=>{
+  const nav=get('mNav').children;
+  if(!nav.length)api.mountGuide({getItem:()=>null,setItem(){}});
+  const bracket=api.sampleText.replaceAll('19.116309944563','22.291309944563');
+  const print=t.mock.method(window,'print');
+  nav[1].click();
+  await api.openFile({name:'old-bracket.step',text:async()=>bracket});
+  get('mNext').click();
+  nav[2].click();
+  assert.match(get('moves').content,/B1/);
+  nav[4].click();
+  assert.match(get('mSteps').content,/B2/);
+  nav[1].click();
+  const read=Promise.withResolvers();
+  const next=api.openFile({name:'sheet.step',text:()=>read.promise});
+  assert.equal(api.job,null);
+  assert.equal(api.currentTitanProgram(),null);
+  for(const id of ['drawing','moves','setup','featureRows'])assert.equal(get(id).content,'');
+  for(const id of ['title','info','time'])assert.equal(get(id).textContent,'');
+  assert.equal(get('seek').attrs['aria-valuemax'],undefined);
+  assert.deepEqual(nav.slice(2).map(b=>b.disabled),[true,true,true]);
+  get('print').click();
+  assert.equal(print.mock.callCount(),0);
+  read.resolve(flatStep({mm:true,slot:true,rotate:true}));
+  await next;
+  assert.equal(get('mHeading').textContent,'Generate cutting instructions');
+  assert.equal(api.currentTitanProgram(),null);
+  for(const index of [2,1,2]){
+    nav[index].click();
+    assert.equal(get('sheetView').className,index===2?'pack':'analysis');
+    assert.equal(get('title').textContent,'sheet.step');
+    assert.match(get('info').textContent,/1018.*0 bends/);
+    assert.match(get('setup').content,/Bends<\/dt><dd>0.*Round holes<\/dt><dd>1.*Other openings<\/dt><dd>1/);
+    assert.match(get('drawing').content,/Flat sheet, 6.00″ by 4.00″/);
+    assert.doesNotMatch(get('drawing').content,/B[12]|NaN|Infinity|undefined/);
+    assert.equal(get('moves').content,'');
+    for(const id of ['machinePanel','movie','sequence','chart','mDecision'])assert.equal(get(id).hidden,true,id);
+    assert.equal(get('print').hidden,index!==2);
+    assert.match(get('featureRows').content,/H1/);
+    assert.equal(nav[4].disabled,true);
+  }
+  get('print').click();
+  assert.equal(print.mock.callCount(),1);
+  get('mNext').click();
+  assert.equal(get('mHeading').textContent,'Generate cutting instructions');
+  get('mPrev').click();
+  await api.openFile({name:'new-bracket.step',text:async()=>bracket});
+  get('mNext').click();
+  nav[2].click();
+  assert.equal(get('title').textContent,'new-bracket.step');
+  assert.equal(get('sequence').hidden,false);
+  assert.equal(get('machinePanel').hidden,false);
+  assert.match(get('moves').content,/B2/);
+  assert.equal(nav[4].disabled,false);
 });

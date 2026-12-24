@@ -177,8 +177,14 @@ test('Startup, failed imports and closing leave the planner empty, with one expa
   assert(!get('errors').hidden&&get('workspace').hidden);
   get('box').click();
   assert(!get('workspace').hidden&&get('empty').hidden);
-  await api.openFile({name:'bad.stp',text:async()=>''});
   assert.equal(get('title').textContent,'BOX-01.step');
+  await api.openFile({name:'bad.stp',text:async()=>''});
+  assert(!get('errors').hidden&&get('workspace').hidden);
+  assert.equal(get('title').textContent,'');
+  assert.equal(api.job,null);
+  for(const id of ['drawing','moves','setup'])assert.equal(get(id).content,'');
+  get('sample').click();
+  assert.equal(get('title').textContent,'DEMO-01_A.step');
   get('closePart').click();
   assert(get('workspace').hidden&&!get('empty').hidden);
   for(const id of ['drawing','moves','setup'])assert.equal(get(id).content,'');

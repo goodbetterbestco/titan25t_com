@@ -34,9 +34,11 @@ Titan25T_Part_Review.html
   flags round through-holes with a diameter below 1.5 times the sheet
   thickness. Test these holes on scrap. Start CAM Setup with the
   original flat body.
-  The planner skips bend analysis, flat pattern creation, the shop
-  pack and Titan programming. Choose ← STEP file to return to the
-  upload page.
+  Select Analyze the bends or Generate bending instructions to see
+  the current flat outline, opening counts and 0 bends. You can print
+  the flat sheet from stage 3. Titan programming stays disabled.
+  Choose ← STEP file to return to the upload page. A replacement
+  upload immediately clears the previous part and its program.
 
   For a formed part, upload the folded model with planar faces and
   circular bends. Choose Analyze Bends once the file passes validation.
