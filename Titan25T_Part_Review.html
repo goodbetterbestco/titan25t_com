@@ -3819,7 +3819,7 @@ function renderDrop(){
  const upload=sheetMode==='upload',accepted=upload&&hasAcceptedPart();
  $('dropTitle').textContent=accepted?acceptedPart.filename:upload?'Analyze a STEP file':'Open a STEP file';
  $('dropHint').textContent=reading?'Checking file…':accepted?
-   flatSheet()?'Flat sheet accepted. No bends to analyze.':'File accepted. Select Analyze Bends.':'Drop a .step or .stp file here';
+   flatSheet()?'Flat sheet accepted. Select Generate cutting instructions.':'File accepted. Select Analyze Bends.':'Drop a .step or .stp file here';
  $('browse').textContent=accepted?'Replace file':'Choose file';
  $('removeFile').hidden=!accepted;
  if(!upload)return;
@@ -3948,7 +3948,6 @@ function acceptPart(raw,filename,example,defer){
    return;
  }
  renderSheet();
- if(sheetMode==='upload'&&flatSheet())window.dispatchEvent?.(new Event('flatready'));
  if(sheetMode==='sheet')globalThis.scrollTo?.(0,0);
 }
 async function openFile(file){
@@ -4027,7 +4026,7 @@ clearPart();
 const stages=['Create the model','Analyze the bends','Generate bending instructions','Generate cutting instructions','Programming the Titan25T'];
 const captions=[
  '',
- 'Upload a flat sheet to go directly to cutting instructions. For a formed part, upload the folded model.',
+ 'Upload a STEP file of the flat sheet or folded model.',
  '',
  'Create the flat pattern in Fusion Design, then use it in Manufacture to post CrossFire PRO G-code.',
  'Enter these settings in BendControl. Give each bend its own record so changes to one backgauge move stay with that bend.'
@@ -4651,7 +4650,6 @@ function render(requestedTool){
  let blocked=false;
  $('mHeading').textContent=stages[i];
  $('mStage').textContent='STAGE 0'+(i+1);
- $('mTitle').classList.toggle('flat',!!flatSheet());
  $('mCaption').textContent=captions[i];
  let features='';
  if(flat){
@@ -4704,14 +4702,17 @@ function canOpen(i){
  return i<2||hasPassingPart()||((i===2||i===3)&&!!flatSheet());
 }
 function syncGenerationAccess(){
+ $('mTitle').classList.toggle('flat',!!flatSheet());
  for(let i=2;i<stages.length;i++)$('mNav').children[i].disabled=!canOpen(i);
 }
-window.addEventListener('flatready',()=>go(3));
 window.addEventListener('partchange',()=>{
  if(!hasAcceptedPart()&&(reviewing||state.stage>=2)){
   go(1);
   return;
  }
+ // Update the cutting checklist for the accepted sheet without leaving the upload page.
+ const flat=flatSheet();
+ if(flat&&flat.stock!==camPart)currentPreset();
  syncGenerationAccess();syncProgram();progress();
 });
 window.addEventListener('storage',e=>{

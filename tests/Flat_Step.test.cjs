@@ -79,7 +79,7 @@ test('A flat job has an empty bend sequence, its own drawing, stock and checklis
   assert.equal(api.cuttingPartKey(),null);
 });
 
-test('Dropping a flat STEP goes directly to CAM and Back allows replacing it with a folded part',async()=>{
+test('A dropped flat STEP waits for Generate cutting instructions, including after a replacement',async()=>{
   get('removeFile').click();
   api.mountGuide({getItem:()=>null,setItem(){}});
   const nav=get('mNav').children;
@@ -87,7 +87,16 @@ test('Dropping a flat STEP goes directly to CAM and Back allows replacing it wit
     {name:'test <plate>.stp',text:async()=>raw}
   ]}});
   nav[1].click();
+  assert.equal(get('mNext').disabled,true);
   await drop(flatStep({t:.375}));
+  assert.equal(get('sheetView').className,'upload');
+  assert.equal(get('mHeading').textContent,'Analyze the bends');
+  assert.equal(get('dropTitle').textContent,'test <plate>.stp');
+  assert.equal(get('mNext').textContent,'Generate cutting instructions');
+  assert.equal(get('mNext').hidden,false);
+  assert.equal(get('mNext').disabled,false);
+  assert.doesNotMatch(get('mSteps').content,/CAM Setup|cam-export/);
+  get('mNext').click();
   assert.equal(get('mHeading').textContent,'Generate cutting instructions');
   assert.match(get('mCaption').content,/test &lt;plate&gt;\.stp.*1018.*0\.375″/);
   assert.deepEqual(nav.slice(2).map(b=>b.disabled),[false,false,true]);
@@ -104,8 +113,15 @@ test('Dropping a flat STEP goes directly to CAM and Back allows replacing it wit
   assert.equal(get('mNext').textContent,'Generate cutting instructions');
   get('mNext').click();
   assert.equal(get('mHeading').textContent,'Generate cutting instructions');
+  get('mSteps').onchange({target:{dataset:{id:'cam-export'},checked:true}});
+  assert.match(nav[3].querySelector('small').textContent,/^1\//);
   get('mPrev').click();
+  await drop(flatStep({t:.375,slot:true}));
+  assert.equal(get('sheetView').className,'upload');
+  assert.match(nav[3].querySelector('small').textContent,/^0\//);
   await drop(flatStep({grade:''}));
+  assert.equal(get('sheetView').className,'upload');
+  get('mNext').click();
   assert.match(get('mSteps').content,/Confirm material/);
   assert.doesNotMatch(get('mSteps').content,/cam-export/);
   get('camMaterial').onchange({target:{value:'stock'}});
@@ -143,7 +159,10 @@ test('Replacing a reviewed bracket gives analysis and printing only the new zero
   assert.equal(print.mock.callCount(),0);
   read.resolve(flatStep({mm:true,slot:true,rotate:true}));
   await next;
-  assert.equal(get('mHeading').textContent,'Generate cutting instructions');
+  assert.equal(get('sheetView').className,'upload');
+  assert.equal(get('mHeading').textContent,'Analyze the bends');
+  assert.equal(get('mNext').textContent,'Generate cutting instructions');
+  assert.equal(get('mNext').disabled,false);
   assert.equal(api.currentTitanProgram(),null);
   for(const index of [2,1,2]){
     nav[index].click();

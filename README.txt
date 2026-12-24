@@ -26,8 +26,8 @@ Titan25T_Part_Review.html
   file. Submit one solid in inches or metric units. The file stays
   on the device. Choose Remove or Replace file to change it.
 
-  A flat sheet opens stage 4, Generate cutting instructions,
-  automatically. Use a uniform thickness and matching parallel
+  Once the flat sheet is accepted, select Generate cutting instructions
+  to open stage 4. Use a uniform thickness and matching parallel
   faces. The outline and through cuts can include straight lines
   and circular arcs, including round holes and slots. Check the STEP
   material and thickness against the stock. The Round holes section

@@ -2,16 +2,15 @@
 
 Open [Titan25T_Part_Review.html](Titan25T_Part_Review.html) in a browser.
 Follow **Create the model** or go directly to **Analyze the bends** to
-upload a STEP file. A flat sheet opens **Generate cutting instructions**
-automatically. For a formed part, upload the folded model and select
-**Analyze Bends** after validation.
+upload a STEP file. After validation, select **Generate cutting instructions**
+for a flat sheet or **Analyze Bends** for a folded model.
 Change the source file and reopen it to revise the part. All processing
 runs locally in the browser.
 
 For a flat sheet, export one solid of uniform thickness with matching
 parallel faces. The outline and through cuts can use straight lines and
-circular arcs, including round holes and slots. After the jump to cutting,
-select **Analyze the bends** or **Generate bending instructions** to see
+circular arcs, including round holes and slots. Select **Analyze the bends**
+or **Generate bending instructions** in the sidebar to see
 the flat outline, thickness, opening counts and hole checks. Both views
 show **0 bends**. The shop pack prints without machine setup or bend rows.
 
@@ -217,7 +216,8 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
    STEP independently. Include all holes, slots and
    cutouts in the design. Use **Unfold** and **Refold** for cuts across bends.
 2. **Analyze the bends** — Export the model from Fusion and open the STEP
-   below the checklist. A valid flat sheet takes you directly to stage 4.
+   below the checklist. For a valid flat sheet, select **Generate cutting
+   instructions** to go directly to stage 4.
    Select **← STEP file** there to return to the upload page.
    For a folded model, select **Analyze Bends** after validation.
    On page 2, review the material, bend locations, animation, hole checks,
