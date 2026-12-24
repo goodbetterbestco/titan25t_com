@@ -22,12 +22,25 @@ Titan25T_Part_Review.html
   The calculator screens tooling and estimated load before modeling.
   The STEP analysis selects tooling independently for each bend.
 
-  Choose Analyze the bends to drop or select a folded STEP file.
-  Choose Analyze Bends once the file passes validation. The file
-  stays on the device. Choose Remove or Replace file to change it.
+  In stage 2, choose Analyze the bends and drop or select a STEP
+  file. Submit one solid in inches or metric units. The file stays
+  on the device. Choose Remove or Replace file to change it.
 
-  Submit one solid with analytic planar faces and circular bends, in
-  inches or metric units. Boxes must have four equal-height 90° walls,
+  A flat sheet opens stage 4, Generate cutting instructions,
+  automatically. Use a uniform thickness and matching parallel
+  faces. The outline and through cuts can include straight lines
+  and circular arcs, including round holes and slots. Check the STEP
+  material and thickness against the stock. The Round holes section
+  flags round through-holes with a diameter below 1.5 times the sheet
+  thickness. Test these holes on scrap. Start CAM Setup with the
+  original flat body.
+  The planner skips bend analysis, flat pattern creation, the shop
+  pack and Titan programming. Choose ← STEP file to return to the
+  upload page.
+
+  For a formed part, upload the folded model with planar faces and
+  circular bends. Choose Analyze Bends once the file passes validation.
+  Boxes must have four equal-height 90° walls,
   a common inside radius, full edges, square open corners at the base
   tangencies and no cutouts. Dimensions are outside dimensions. B1 and
   B2 follow the longer base edges. B3 and B4 follow the shorter edges.
@@ -68,7 +81,7 @@ Titan25T_Part_Review.html
   nominal steel radius of 0.328 in. Matching radii need no action.
   A nonzero difference up to and including 10% of the predicted radius
   in either direction gives a yellow WARNING. A larger difference
-  gives that bend a FAIL and blocks both Generate stages.
+  gives that bend a FAIL and blocks stages 3 through 5.
   These estimates are uncalibrated. The planner requests a manual
   check for 6061-T6 or an opening without a matching steel radius.
   The cutting checklist repeats affected bend IDs before unfolding.
@@ -89,8 +102,9 @@ Titan25T_Part_Review.html
   sketch on the right shows the tools from the machine's right end.
   On a four-way die it shows all four grooves with the selected V up.
 
-  F1 sets the backgauge before the first bend. F2, F3 and later steps
-  appear only when the settings change. The solid line marks the die.
+  F1 sets the left and right carriers and the finger projection.
+  Later F rows appear only for changes to these manual settings.
+  The solid line marks the die.
   Each gray finger has a line across it marking the upper stop and an
   inward point marking the lower stop. Arrows point from the solid
   gray fingers to their dashed targets. Each finger
@@ -98,8 +112,9 @@ Titan25T_Part_Review.html
   F1 sets up the first change in each direction independently. With no
   later moves, both fingers start wide at the rear and finish together
   near the die. Use the written settings for distances.
-  The back-gauge instruction gives the target X and R settings.
-  X travel appears separately below the instruction.
+  Open each new bend before entering the backgauge settings in its
+  B row. Every bend has absolute X and R targets and a 50 IPM jog
+  speed. Powered moves alone never add an F row.
 
   In each top view, the gauge is at the top. Orange marks the active
   flange and apricot marks the bend. The first top view shows the blank
@@ -150,9 +165,12 @@ SETUP AND MODELED FIT
 
   The material and thickness appear below the filename. Machine setup
   shows the reference edge stop, bend count, K-factor and estimated
-  peak load. The controller sets jog speed. The planner assumes
-  the rams and backgauge are homed
-  and G54 X is zero for the selected stop at the die centerline.
+  peak load. The planner assumes
+  the rams and backgauge are homed. G54 X is zero for the selected
+  stop at the die centerline. R is zero when the active finger's
+  top surface is level with the installed die's top face.
+  For 0.250 in stock use R 0.500 in. Other thicknesses use R 0.395 in
+  to keep the underside of the lower finger just above the die top.
   The sheet rounds
   dimensions to 0.01 in and backgauge X and R to 0.005 in. These
   display increments do not set part tolerances. BendControl fields
@@ -161,8 +179,10 @@ SETUP AND MODELED FIT
 
   B rows show the included angle, compensation, starting clearance,
   additional retract, material thickness, bend width and top side.
-  Compensation starts at 0.0 degrees. UB means underbent and OB means
-  overbent. BendControl material springback and the model's assumed
+  Only 0.250 in AISI 1018 cold-drawn steel identified in the STEP
+  gets 3.0 degrees of compensation with direction set to UNDERBENT.
+  Other stock starts at 0.0 degrees. The direction is a separate field.
+  BendControl material springback and the model's assumed
   0.8 degree recovery are separate from that per-bend correction.
   The starting clearance is a proposed 0.250 in above the sheet. The
   model cannot establish finger safety. For each bend, the planner
@@ -172,7 +192,7 @@ SETUP AND MODELED FIT
 
   T1 names the centered punch, die and any holders. For a four-way
   die, it specifies the V opening to face up. F1 gives the
-  initial finger centers, projection E and gauge settings X and R.
+  initial finger centers and projection E.
   Finger centers are signed distances in inches from bed center as viewed
   by the operator. Negative is left and positive is right. Fit checks
   keep rectangular envelopes around the angled finger tips. E is the
@@ -226,7 +246,8 @@ documents/BOX-01_CRS120_trial_motion.json
   centers at -1.500 and +1.500 in and a 1.000 in clear gap. E is 3.4375 in.
   B2, B3 and B4 show KEEP BOTH. The die sections change between B2 and
   B3, so the sheet flags a datum check.
-  Modeled X = 1.38238 in and R = 0.000 in throughout. The unchanged
+  The earlier study used X = 1.38238 in and the former R = 0.000 in
+  throughout. The current planner uses R = 0.395 in for this stock. The unchanged
   setup does not resolve the finger contact flagged during forming.
 
   The trial is a geometry comparison. Tool availability, dimensions,
@@ -268,8 +289,8 @@ MODEL BASIS AND LIMITS
   position gives 7.480315 in from bare table to ram for unmeasured
   setups. The installed four-way die and holder have a measured
   5.636 in from the die shoulder to the raised ram. Subtract only
-  punch height to find the fully raised tip opening. The lower gauge
-  reference is flush with the die top. Travel retains 0.500 in margins.
+  punch height to find the fully raised tip opening. The model checks
+  lower finger contact at the selected R. Travel retains 0.500 in margins.
   Simulated finger positions replace the wide spacing in the saved pose.
 
   Tool angles and heights follow the project catalog. Body widths, necks,
@@ -374,7 +395,13 @@ ORIGINAL DOCUMENT INDEX    /    ORIGINAL PACKAGE PATHS
 CURRENT DOCUMENTS
 
 Titan25T_Part_Review.html
-  Open Modeling for Fusion, bend analysis, the shop pack and plasma CAM.
+  Open Modeling for Fusion, bend analysis, the shop pack, plasma CAM
+  and Programming the Titan25T. In stage 5, name the program, confirm
+  homing and references once and save a distinct bend with its own
+  X, R and jog speed for every position. Add the bends in plan order.
+  Check and save the program, then select its first bend and mode.
+  The guide stops before motion. Stage 5 checks clear on a new
+  analysis or reload.
   Reset checklist clears progress and returns to Create the model.
 
 Titan_Tooling_Measurement_Worksheets.pdf

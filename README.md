@@ -2,9 +2,16 @@
 
 Open [Titan25T_Part_Review.html](Titan25T_Part_Review.html) in a browser.
 Follow **Create the model** or go directly to **Analyze the bends** to
-drop in a folded STEP file. Select **Analyze Bends** after validation.
+upload a STEP file. A flat sheet opens **Generate cutting instructions**
+automatically. For a formed part, upload the folded model and select
+**Analyze Bends** after validation.
 Change the source file and reopen it to revise the part. All processing
 runs locally in the browser.
+
+For a flat sheet, export one solid of uniform thickness with matching
+parallel faces. The outline and through cuts can use straight lines and
+circular arcs, including round holes and slots. The planner skips bend
+analysis, the shop pack and Titan programming.
 
 Fusion can split a channel's end profile into separate faces at each
 bend. The importer joins adjacent faces in the same plane and checks
@@ -16,7 +23,8 @@ The importer ignores appearance names and withholds load estimates for
 unsupported material labels.
 
 Angles, channels and Z sections support round through-holes on the base
-and flanges. Each hole must be perpendicular to its panel and clear of
+and flanges. Slots and custom reliefs remain unsupported on these parts.
+Each hole must be perpendicular to its panel and clear of
 the bends and edges. The drawings and animation show the holes. The
 interference check treats them as filled.
 
@@ -33,14 +41,14 @@ is 75% of the selected die opening. A yellow **WARNING** shows how much
 farther each affected hole would need to move to reach that target.
 For a base hole too close to both bends, the row lists both shortfalls.
 Check the proposed locations against the other holes and panel edges.
-The warning leaves fit results and both Generate stages unchanged.
+The warning leaves fit results and access to the remaining stages unchanged.
 
 **Inside bend radius** compares the STEP radius for each bend with the
 selected tooling’s predicted radius. An exact match needs no action.
 A difference of up to and including 10% of the prediction in either
 direction adds a yellow **WARNING**. The cutting checklist repeats the
 warning before flat pattern creation. A larger difference marks that
-bend **FAIL** and locks both Generate stages. Revise the model in Fusion
+bend **FAIL** and locks the remaining stages. Revise the model in Fusion
 and analyze the updated STEP. The planner keeps the original geometry
 for the flat pattern and motion checks. Confirm the actual radius for
 the stock and tooling against the drawing tolerance.
@@ -80,8 +88,7 @@ flat pattern, **Machine setup** and the action list. Select either drawing
 to enlarge it. The header shows the filename, material and thickness.
 Machine setup lists the reference edge stop, bend count, K-factor and
 estimated peak load. The material comes from the STEP or the marked
-fallback. The planner does not read BendControl's material library or
-assign a jog speed.
+fallback. The planner does not read BendControl's material library.
 The first action, **T1**, names the punch, die and any holders and identifies
 the upward-facing V on a four-way die. **T2**, **T3** and later rows show
 what to change before the next bend. Shading alternates by row.
@@ -93,17 +100,34 @@ The planner assumes a powered machine with the rams and backgauge homed.
 G54 X is zero when the selected finger stop is on the die centerline.
 The current model uses the lower edge. Its X target is the distance from
 the free edge to the bend line, with no additional offset between stops.
+R is zero when the top of the active finger is level with the top face
+of the installed die. Positive R raises the finger. The planner uses
+**R 0.500″** for 0.250″ stock. For other thicknesses it uses **R 0.395″**
+to put the underside of the 0.3933″ lower step just above the die.
+The fit review checks for contact with the sheet edge and reserves 0.500″
+at each end of powered travel.
 
-**F1** gives the left and right finger positions, projection E and gauge
-settings X and R for the first bend. **F2**, **F3** and later
-steps appear only when the settings change. Arrows point from the solid
+**F1** gives the left and right carrier positions and projection E.
+**F2**, **F3** and later steps appear only for manual changes to these
+settings. Arrows point from the solid
 gray fingers to their dashed targets. Each gray finger has a line across
 it marking the upper stop and a pointed tip marking the lower stop.
 The solid line is the die. Each finger can appear near or far from the die,
 at the center or out to its side. F1 sets up the first change in each
 direction independently. With no later moves, both fingers start wide at
 the rear and finish together near the die. Use the written settings for
-distances. Travel is shown separately from the X and R targets.
+distances.
+
+Each **B** row includes the absolute **X**, **R** and **Jog speed** for
+that bend. Enter them in BendControl after opening the new bend and
+enabling its backgauge move. The shop jog speed is **50 IPM**. The
+revision 7 enclosure bracket uses one manual setup and two moves.
+
+| Bend | X | R | Jog speed |
+| --- | ---: | ---: | ---: |
+| B1 | 3.265″ | 0.500″ | 50 IPM |
+| B2 | 5.015″ | 0.500″ | 50 IPM |
+
 In the animation the fingers start grey and turn teal during movement.
 The initial approach is illustrative because the starting position is unknown.
 
@@ -136,10 +160,12 @@ clearance, additional retract, sheet thickness, bend width and top side.
 Thickness comes from the STEP. Bend width is the length of the active bend.
 Verify the actual stock and installed tooling before using the values.
 
-- **Compensation** starts at 0.0° (no extra correction). The simulation
-  assumes 0.8° of recovery. BendControl stores material springback separately
-  from a measured underbend (UB) or overbend (OB) on a bend. The planner
-  does not read or change the controller's settings.
+- **Compensation** is **3.0°** with **Direction** set to **UNDERBENT** only
+  for 0.250″ stock labeled **Steel, AISI 1018, Cold Drawn** in the STEP.
+  All other stock, including assumed grades, starts at 0.0°. Enter the
+  desired included angle as drawn. This shop correction is separate from
+  BendControl's material springback and the simulation's 0.8° recovery.
+  Check the compensated stroke and tool clearance on the controller.
 - **Punch clearance** is a proposed 0.250″ above the sheet. At insertion
   the modeled distance from die top to punch tip is thickness plus clearance.
   A fit check cannot establish whether the opening prevents finger access.
@@ -188,25 +214,38 @@ Each checkbox covers one action. Numbering restarts at 1 in every section.
    The suggested punch and die are preliminary. Stage 2 checks the actual
    STEP independently. Include all holes, slots and
    cutouts in the design. Use **Unfold** and **Refold** for cuts across bends.
-2. **Analyze the bends** — On page 1, export the folded model from Fusion
-   and open the STEP below the checklist. **Analyze Bends** becomes available
-   when the file passes the import checks. On page 2, review the material,
-   bend locations, animation, hole checks, estimated loads, inside radii and modeled fit. If an action
-   fails, correct the model in Fusion and return to **STEP file** to
-   replace the file and repeat the analysis. When all actions pass, both
-   Generate stages unlock. Select **Generate bending instructions** to open
+2. **Analyze the bends** — Export the model from Fusion and open the STEP
+   below the checklist. A valid flat sheet takes you directly to stage 4.
+   Select **← STEP file** there to return to the upload page.
+   For a folded model, select **Analyze Bends** after validation.
+   On page 2, review the material, bend locations, animation, hole checks,
+   estimated loads, inside radii and modeled fit. If an action fails,
+   correct the model in Fusion and return to **STEP file** to
+   replace the file and repeat the analysis. When all actions pass, the
+   remaining stages unlock. Select **Generate bending instructions** to open
    the shop pack.
 3. **Generate bending instructions** — Print the shop pack for the same
    STEP. The first top view shows the blank aligned for the first bend,
    with the gauge at the top. Later views show how to turn or flip the
    part between bends. The pack includes the calculated layout, machine
    setup and an action list with before and after views.
-4. **Generate cutting instructions** — Create the flat pattern in Fusion
-   Design. In Manufacture, follow **CAM Setup** and **Stock layout**.
+4. **Generate cutting instructions** — For a flat sheet, start with
+   **CAM Setup** in Fusion Manufacture and select the original flat body.
+   For a formed part, first create the flat pattern in Fusion Design and
+   use it in **CAM Setup**. Follow **Stock layout** for either part.
    Use **Speeds & feeds** to create the tool preset. Follow **CAM programming**
    to select it in **2D Profile**, then **Simulate operation** and
    **Post-process the G-code**. This assumes the FireControl post and
    output folder are already configured.
+5. **Programming the Titan25T** — Name the program in BendControl and
+   confirm homing and both work zeros in one step. Create a separate saved
+   bend for each planned position, using the STEP filename and bend ID.
+   Each record includes its absolute X/R move before that bend, even when
+   the position repeats. Check the controller's tooling and material entries,
+   jog speed, loads, travel and warnings. Add the bends in the displayed
+   order, save the program and select the first bend and nonrepeating mode.
+   The checklist stops before starting motion. It does not communicate
+   with the machine.
 
 The guide highlights calculated values and their units in teal, including
 the radius, K-factor and gauge positions. Cutting instructions use the same
@@ -217,18 +256,26 @@ the previous analysis.
 Your browser saves one checklist and its calculator entries per site.
 **Reset checklist** clears both and returns to the first stage. The loaded STEP
 and saved K-factor measurements are retained.
-Removing or replacing the STEP locks both
-Generate stages until the current part passes. Reloading clears the STEP
-file and returns either Generate stage to the upload page.
+Removing or replacing the STEP locks stages 3–5 until the new file passes
+validation. A flat sheet unlocks only stage 4. A folded model must also
+pass bend analysis. Reloading clears the STEP file and returns these
+stages to the upload page. Programming checkmarks, including the reference
+confirmation, last only for the current analysis.
 
 ### CrossFire PRO cutting presets
 
 Under **Speeds & feeds**, the **Machine** and **Plasma cutter** menus show
 the configured CrossFire PRO and Powermax45 XP. **Material** follows the
-analyzed STEP grade. If the grade is missing, select **CRS · A1008** only
+uploaded STEP grade. If the grade is missing, select **CRS · A1008** only
 if it matches the sheet. For other stock, assign the correct material in
 Fusion and analyze the revised STEP. The planner uses the STEP thickness.
 In **Tool**, select the consumables installed on the Duramax machine torch.
+
+Keep the exact physical grade in the preset name. Fusion uses
+**Stock material association** to group presets by the stock material
+in **Setup > Stock > Stock Material**. For 1018, for example, the setup
+may show **Low-Carbon Steel**. If the matching entry is missing, leave
+the association blank and choose the named preset in **2D Profile**.
 
 - **428925 mechanized** uses adapter 428951. See
   [Hypertherm 811300MU, pp. 53–55](https://xnet.hypertherm.com/Xnet/library/download/?file=HYP254759#page=53).
@@ -241,10 +288,11 @@ In **Tool**, select the consumables installed on the Duramax machine torch.
 The automatic choice follows a shop preference. Use 428926 for mild or
 stainless steel thinner than ⅛″, and through 10 gauge when the smallest
 round through-hole is under 1″. Otherwise use 428925, including for 6061-T6.
-The 428926 adapter charts extend to 4 mm for manual selection. The importer
-supplies round holes on the web and flanges. Slots and custom reliefs are
-outside its scope. **Analyze the bends** shows a plasma warning in
-**Features** for each hole smaller than 1.5 times the sheet thickness.
+The 428926 adapter charts extend to 4 mm for manual selection. Only round
+through-holes count toward tool selection and hole warnings. For a flat
+sheet, check **Round holes** above **CAM Setup**. For a formed part, check
+**Features** in **Analyze the bends**. A plasma warning appears for each
+hole smaller than 1.5 times the sheet thickness.
 This warning is independent of bend clearance and allows generation.
 Verify these holes on scrap. See [Hypertherm’s guidance on hole quality](https://partners.hypertherm.com/resources/system-support/maintenance-and-use/cut-quality/hole-quality/).
 

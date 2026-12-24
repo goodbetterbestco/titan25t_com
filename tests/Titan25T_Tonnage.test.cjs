@@ -227,8 +227,8 @@ test('Shop dimensions round to hundredths, gauge X/R to the nearest five thousan
   almost(api.job.flat.depth,7.630654866776163);
   assert.doesNotMatch(get('moves').content,/fingerStep|class="change"|<b>[TF]\d/);
   const pack=plainValues(api.bendRows(api.job,'pack'));
-  assert.match(pack,/F1.*\(X 0\.750″, R 0\.000″\).*F2.*\(X 0\.875″, R 0\.000″\)/);
-  assert.match(pack,/F2.*0\.125″ rearward/);
+  assert.match(pack,/F1.*B1.*X<b>0\.750″.*R<b>0\.395″.*B2.*X<b>0\.875″.*R<b>0\.395″/);
+  assert.doesNotMatch(pack,/<b>F2<|rearward/);
 });
 test('STEP stock labels survive import and new jobs reset material assumptions',()=>{
   const tagged=label=>api.sampleText.replace('DATA;', 'DATA;\n#99990='+label+';');

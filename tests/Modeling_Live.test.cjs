@@ -271,7 +271,8 @@ test('The reviewed revision survives a static shop pack, a return to analysis an
   assert.match(pack,/<div class="actionRows"><div class="change"[^>]*>.*?<b>T1<\/b>.*?<div class="fingerStep">.*?<b>F1<\/b>.*?<svg class="fingerSketch".*?<strong>B1/);
   assert.equal((pack.match(/class="blankAction" aria-hidden="true"/g)||[]).length,1);
   assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([TFBR]\d)/g),m=>m[1]),['T1','F1','B1','B2']);
-  assert.match(plainValues(pack),/Position the fingers at \(-1\.50″, \+1\.50″\)\..*Adjust the finger projection to 3\.44″\..*Position the back-gauge to \(X 0\.875″, R 0\.000″\)\..*<svg class="fingerSketch"/);
+  assert.match(plainValues(pack),/Position the finger carriers at \(-1\.50″, \+1\.50″\)\..*Adjust the finger projection to 3\.44″\..*<svg class="fingerSketch"/);
+  assert.equal(plainValues(pack).match(/X<b>0\.875″.*?R<b>0\.395″.*?Jog speed<b>50 IPM/g).length,2);
   assert.match(get('drawing').content, /<svg/);
   assert.match(pack,/Top view.*aria-label="B1 before bending".*aria-label="B1 after bending"/);
   assert.doesNotMatch(pack,/>(Before|After)<|<\/svg><b>/);

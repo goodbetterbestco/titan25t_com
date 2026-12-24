@@ -1,6 +1,9 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {src,api,window:sheetWindow} = require('./bend-sheet.cjs');
+const {withRadius}=require('./bracket-radius.cjs');
+const bracket=withRadius(require('node:fs').readFileSync(require('node:path').join(__dirname,'fixtures','enclosure_bracket_5.step'),'utf8'),.328);
+const plan=api.planPart(api.readPart(bracket),api.loadStock(bracket));
 
 const key = 'titan25t.modeling.v14';
 const legacyKey = 'titan25t.modeling.v1';
@@ -34,6 +37,7 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
   get.partKey=1;
   get.holes=[];
   get.stock={family:'mild',grade:'Steel, AISI 1018, Cold Drawn',t:.25};
+  get.program=api.titanProgram(plan,'enclosure_bracket_5.STEP');
   const hasAcceptedPart=requireAnalysis=>accepted&&(!requireAnalysis||analyzed);
   const hasPassingPart=()=>hasAcceptedPart(true)&&passing;
   const prepareAnalysis=()=>{get.analysisCalls++;analyzed=accepted;return analyzed};
@@ -54,8 +58,8 @@ function worksheet(storage = new Map(), confirm = () => true, hash = '') {
     analyzed=false;
     showSheet(get('sheetView').mode);
   };
-  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber','measuredK','invalidateK','cuttingStock','cuttingPartKey','plasmaPlan','plasmaTools','plasmaName',script)(
-    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber,api.measuredK,api.invalidateK,()=>get.stock,()=>get.partKey,(stock,tool)=>api.plasmaPlan(stock,tool,get.holes),api.plasmaTools,api.plasmaName);
+  new Function('$','document','window','location','localStorage','confirm','showSheet','hasAcceptedPart','prepareAnalysis','hasPassingPart','cuttingRadiusNotice','recommendRadius','radiusNumber','measuredK','invalidateK','cuttingStock','cuttingPartKey','plasmaPlan','plasmaTools','plasmaName','currentTitanProgram','flatSheet',script)(
+    get, {createElement: element}, window, location, localStorage, confirm, showSheet, hasAcceptedPart, prepareAnalysis, hasPassingPart,()=>get.radiusNotice??'',api.recommendRadius,api.radiusNumber,api.measuredK,api.invalidateK,()=>get.stock,()=>get.partKey,(stock,tool)=>api.plasmaPlan(stock,tool,get.holes),api.plasmaTools,api.plasmaName,()=>hasPassingPart()?get.program:null,()=>null);
   assert.equal(get('modeling').hidden,false);
   return get;
 }
@@ -68,7 +72,7 @@ const text = html => html.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&');
 const ids = get => Array.from(steps(get).matchAll(/data-id="([^"]+)"/g), m=>m[1]);
 const checkedIds = get => Array.from(steps(get).matchAll(/data-id="([^"]+)" checked/g), m=>m[1]);
 const stageNames = ['Create the model','Analyze the bends',
-  'Generate bending instructions','Generate cutting instructions'];
+  'Generate bending instructions','Generate cutting instructions','Programming the Titan25T'];
 const stageLabel=index=>'STAGE 0'+(index+1);
 function openStage(get,index) {
   get('mNav').children[index].onclick();
@@ -411,15 +415,15 @@ test('Create the model includes all openings before inspection and defers the fl
   inspection.forEach((pattern,i)=>assert.match(inspect[i],pattern,'Inspection step '+(i+1)));
 });
 
-test('The folded STEP export is a numbered checklist above the drop zone',()=>{
+test('The STEP export covers flat and folded parts above the drop zone',()=>{
   const get=worksheet();
   const sections=openStage(get,1);
   assert.equal(sections.length,1);
   const [section]=sections;
-  assert.equal(section.title,'Export the folded STEP file');
+  assert.equal(section.title,'Export the STEP file');
   assert.match(section.html,/^<small>Autodesk Fusion · Design<\/small>/);
   assert.equal(section.actions.length,6);
-  inOrder(section.actions,[/folded/i,/File > Export/i,/name.*revision/i,/type.*STEP/i,/folder/i,/Export/i]);
+  inOrder(section.actions,[/flat sheet.*folded/i,/File > Export/i,/name.*revision/i,/type.*STEP/i,/folder/i,/Export/i]);
   assert.match(modeling,/id="mSteps".*id="mSheetSlot"/s);
   assert.doesNotMatch(modeling+section.html,/<details|<summary|mExport/i);
   assert.doesNotMatch(text(section.html),/Create Bend|Punch-to-Material Clearance|Save each bend|Build the bend program|Create Drawing|Enter the measured thickness/i);
@@ -450,7 +454,7 @@ test('Analyze Bends needs an accepted part even when all export steps have been 
   assert.equal(reloaded('mNext').disabled,false);
 });
 
-test('Both Generate stages require a passing analysis, even when handlers run directly',()=>{
+test('Both Generate stages and programming require a passing analysis, even when handlers run directly',()=>{
   const get=worksheet();
   const stages=get('mNav').children.slice(2);
   function locked(){
@@ -485,8 +489,8 @@ test('Both Generate stages require a passing analysis, even when handlers run di
   locked();
 });
 
-test('Replacing or removing the STEP file from a completed review locks both Generate stages',()=>{
-  for(const stage of [2,3])for(const replacement of ['failed','removed']){
+test('Removing or replacing the STEP locks the instructions and Titan program',()=>{
+  for(const stage of [2,3,4])for(const replacement of ['failed','removed']){
     const get=worksheet();
     passAnalysis(get);
     openStage(get,stage);
@@ -549,7 +553,7 @@ test('Legacy bookmarks never interrupt an active stage or hide its progress',()=
   const get=worksheet();
   check(get,'inspect-close');
   passAnalysis(get);
-  for(const [i,mode] of ['hidden','upload','pack','hidden'].entries()){
+  for(const [i,mode] of ['hidden','upload','pack','hidden','hidden'].entries()){
     openStage(get,i);
     for(const hash of ['#bend-sheet','','#other','#modeling']){
       get.navigate(hash);
@@ -638,10 +642,26 @@ test('Cutting steps highlight each preset field, including tool and material, an
   const values=section=>Array.from(section.html.matchAll(/<strong class="calcValue">([^<]+)<\/strong>/g),m=>m[1]);
   assert.deepEqual(values(layout),['0.250 in']);
   const toolAndPreset=['428925 cartridge','0.058 in',grade1018,'0.250″','428925','45 A'];
-  assert.deepEqual(values(preset),[...toolAndPreset,grade1018,'Machine uses feeds','48 in/min','48 in/min','48 in/min',
+  assert.deepEqual(values(preset),[...toolAndPreset,'Low-Carbon Steel','Machine uses feeds','48 in/min','48 in/min','48 in/min',
     '0.060 in','0.150 in','45','45','0.60 s','Automatic','Air']);
   assert.deepEqual(values(profile),[...toolAndPreset,'Machine uses feeds','48 in/min']);
   assert.deepEqual(values(post),['0.60 s','0.150 in','0.060 in']);
+});
+
+test('The preset name keeps the physical grade while stock association follows the Fusion setup',()=>{
+  const get=worksheet();
+  passAnalysis(get);
+  for(const [family,grade,example] of [
+    ['mild',grade1018,'Low-Carbon Steel'],['stainless','304 annealed','Stainless Steel'],['al6061','6061-T6','Aluminum']
+  ]){
+    get.stock={family,grade,t:.25};
+    const [,,,preset]=openStage(get,3);
+    assert.ok(preset.actions[6].includes(grade));
+    const association=preset.actions[7];
+    assert.match(association,/08In Stock material association.*Setup > Stock > Stock Material.*Leave the association blank/);
+    assert.ok(association.includes('for example, '+example));
+    assert.ok(!association.includes(grade));
+  }
 });
 
 test('The consumable switch refreshes every preset, programming and post value, preserving setup progress',()=>{
@@ -722,7 +742,7 @@ test('A missing grade needs confirmation for this STEP and unsupported stock nev
   get.stock={t:.25,family:'mild',grade:'CRS <b>stock</b> & *extra*'};
   openStage(get,3);
   assert.doesNotMatch(steps(get),/<b>stock/);
-  assert.equal(steps(get).match(/<strong class="calcValue">CRS &lt;b&gt;stock&lt;\/b&gt; &amp; \*extra\*<\/strong>/g).length,3);
+  assert.equal(steps(get).match(/<strong class="calcValue">CRS &lt;b&gt;stock&lt;\/b&gt; &amp; \*extra\*<\/strong>/g).length,2);
 });
 
 test('A radius discrepancy appears before the first flat pattern action without adding a checkbox',()=>{
@@ -736,7 +756,7 @@ test('A radius discrepancy appears before the first flat pattern action without 
   assert.equal(flagged.html.replace(get.radiusNotice,''),flat.html);
 });
 
-test('Four stages have independent progress and restart each checklist section at 01',()=>{
+test('Five stages have independent progress and restart each checklist section at 01',()=>{
   const store=new Map();
   const get=worksheet(store);
   const nav=get('mNav').children;
@@ -788,22 +808,98 @@ test('Four stages have independent progress and restart each checklist section a
   assert.equal(get('mProgress').max,all.size);
   assert.equal(get('mCount').textContent,all.size+' of '+all.size+' steps');
   const again=worksheet(store);
-  assert.equal(again('mProgress').value,all.size);
-  assert.deepEqual(new Set(Object.keys(JSON.parse(store.get(key)).checked)),all);
+  const persisted=new Set([...all].filter(id=>!id.startsWith('titan-')));
+  assert.equal(again('mProgress').value,persisted.size);
+  assert.deepEqual(new Set(Object.keys(JSON.parse(store.get(key)).checked)),persisted);
 });
 
-test('The final stage ends at the G-code export, with a way back to the bending instructions',()=>{
+test('G-code export leads to Titan programming and Previous returns through cutting to the shop pack',()=>{
   const get=worksheet();
   passAnalysis(get);
   openStage(get,3);
   assert.equal(ids(get).at(-1),'cam-export');
+  assert.equal(get('mNext').hidden,false);
+  assert.equal(get('mNext').textContent,stageNames[4]);
+  get('mNext').onclick();
+  assert.equal(get('mHeading').textContent,stageNames[4]);
   assert.equal(get('mNext').hidden,true);
   assert.equal(get('mNext').textContent,'');
+  get('mPrev').onclick();
+  assert.equal(get('mHeading').textContent,stageNames[3]);
   get('mPrev').onclick();
   assert.equal(get('mHeading').textContent,stageNames[2]);
   openStage(get,0);
   assert.equal(get('mNext').hidden,false);
   assert.equal(get('mNext').textContent,stageNames[1]);
+});
+
+test('Titan programming uses distinct records, one datum check and the actual bracket moves',()=>{
+  const get=worksheet();
+  passAnalysis(get);
+  const [start,first,second,build,review]=openStage(get,4);
+  inOrder(start.actions,[/RUN.*NEW/,/pencil.*enclosure_bracket_5/,/homed.*X zero.*die centerline.*R zero.*top of that finger.*top face of the installed die/]);
+  assert.equal(start.actions.length,3);
+  assert.equal(steps(get).match(/homed/g).length,1);
+  for(const [section,id,x,extra] of [[first,'B1','2.980″','0.000″'],[second,'B2','4.340″','0.634″']]){
+    assert.equal(section.title,'Program '+id);
+    for(const value of ['enclosure_bracket_5 '+id,'88° standard gooseneck punch','Four-way die (1.970″ V up)',
+        'Four-way die holder','Steel, AISI 1018, Cold Drawn','90.0°','3.0°','UNDERBENT',
+        '0.250″',extra,'5.000″','BACKGAUGE FINGER LOWER EDGE',x,'0.500″','50 IPM']){
+      assert.ok(section.html.includes('<strong class="calcValue">'+value+'</strong>'),value);
+    }
+    inOrder(section.actions,[/NEW BEND MOVE/,/pencil/,/Punch/,/Die/,/Material Type/,/Desired Bend Angle/,
+      /3\.0°.*Angle Compensation/,/direction.*UNDERBENT/,/Clearance/,/Retract/,/Thickness/,/Width/,
+      /Override.*off/,/Add Backgauge Move.*on/,/Reference Edge Stop/,/X Position/,/R Position/,
+      /Jog Speed.*50 IPM/,/Tonnage/,/travel.*warnings/,/SAVE/]);
+  }
+  inOrder(build.actions,[/RUN.*enclosure_bracket_5/,/ADD BEND/,/enclosure_bracket_5 B1/,/ADD BEND/,/ADD BEND/,/enclosure_bracket_5 B2/,/ADD BEND/]);
+  assert.match(text(review.html),/B190\.0°2\.980″0\.500″50 IPMB290\.0°4\.340″0\.500″50 IPM/);
+  inOrder(review.actions,[/Compare/,/SAVE/,/first bend.*B1/,/PROGRAM BEND.*without starting motion/]);
+  assert.doesNotMatch(steps(get),/\b(?:UB|OB)\b|3%|LOOP|REPEAT|undefined/);
+});
+
+test('Controller order follows the plan, including repeated gauge positions and escaped job names',()=>{
+  const get=worksheet();
+  const [one,two]=plan.rows;
+  get.program=api.titanProgram({...plan,rows:[two,{...one,program:two.program,move:two.move,finger:null}]},'A <tag> & *B* {x}.StP');
+  passAnalysis(get);
+  const [start,a,b,build,review]=openStage(get,4);
+  assert.match(start.html,/A &lt;tag&gt; &amp; \*B\* \{x\}/);
+  assert.doesNotMatch(steps(get),/<tag>|\.StP/);
+  assert.deepEqual([a.title,b.title],['Program B2','Program B1']);
+  assert.match(text(b.html),/X Position to 4\.340″/);
+  inOrder(build.actions,[/Select .* B2/,/Select .* B1/]);
+  assert.match(text(review.html),/first bend.* B2/);
+});
+
+test('Titan checks persist within one plan only and a single bend uses SINGLE BEND',()=>{
+  const store=new Map(),get=worksheet(store);
+  passAnalysis(get);
+  openStage(get,4);
+  check(get,'titan-datum');
+  check(get,'titan-b2-save');
+  openStage(get,3);
+  openStage(get,4);
+  assert.deepEqual(checkedIds(get),['titan-datum','titan-b2-save']);
+  assert.doesNotMatch(store.get(key),/titan-datum|titan-b2-save|enclosure_bracket_5/);
+  const again=worksheet(store);
+  assert.equal(again('mStage').textContent,stageLabel(1));
+  assert.equal(again('mNav').children[4].disabled,true);
+  openStage(get,1);
+  get.setAcceptedPart(false);
+  assert.equal(get('mProgress').value,0);
+  assert.equal(get('mNav').children[4].querySelector('small').textContent,'');
+  const bend={...get.program.bends[0],compensation:'0.0°',direction:'',grade:'CRS · A1008'};
+  get.program={...get.program,assumed:true,bends:[bend]};
+  passAnalysis(get);
+  openStage(get,4);
+  assert.deepEqual(checkedIds(get),[]);
+  assert.match(text(steps(get)),/omitted the grade.*CRS · A1008.*0\.0°.*SINGLE BEND/);
+  assert.doesNotMatch(steps(get),/B2|UNDERBENT|PROGRAM BEND/);
+  check(get,'titan-datum');
+  get('mNew').onclick();
+  openStage(get,4);
+  assert.deepEqual(checkedIds(get),[]);
 });
 
 // Migration uses one-based positions across the whole stage, independent of displayed numbers.

@@ -24,7 +24,7 @@ test('Each printed B row mirrors BendControl and carries the sheet face with the
   assert.doesNotMatch(api.bendRows(plan,'analysis'),/programNote|Top Side|Compensation|Punch clearance|Additional retract/);
 });
 
-test('The shop pack prints signed corrections as UB and OB, separate retract distances and a face change',()=>{
+test('The shop pack separates compensation magnitude and direction, retract distances and a face change',()=>{
   const rows=plan.rows.map((row,i)=>({
     ...row,
     program:{...row.program,compensation:i?-.4:.8,extra:i?.456:0,thickness:.06249999999999},
@@ -32,17 +32,29 @@ test('The shop pack prints signed corrections as UB and OB, separate retract dis
   }));
   const html=api.bendRows({...plan,rows},'pack');
   const fields=columns(html).map(pair=>Object.fromEntries(pair.flat()));
-  assert.deepEqual(fields.map(v=>[v.Compensation,v['Additional retract'],v['Material thickness'],v['Top Side']]),
-    [['UB 0.8°','0.000″','0.063″','1'],['OB 0.4°','0.456″','0.063″','2']]);
+  assert.deepEqual(fields.map(v=>[v.Compensation,v.Direction,v['Additional retract'],v['Material thickness'],v['Top Side']]),
+    [['0.8°','UNDERBENT','0.000″','0.063″','1'],['0.4°','OVERBENT','0.456″','0.063″','2']]);
+  assert.doesNotMatch(html,/\b(?:UB|OB)\b/);
   assert.match(html,/<span class="turnCue"><svg.*?<\/svg><span>Flip<br>180° CW<\/span>/);
+});
+
+test('Only labeled quarter-inch AISI 1018 cold-drawn steel gets the 3.0° underbend correction',()=>{
+  const stock={grade:'Steel, AISI 1018, Cold Drawn',family:'mild',t:.250};
+  assert.equal(api.angleCorrection(stock),3);
+  assert.equal(api.angleCorrection({...stock,t:.25000000000000006}),3);
+  for(const change of [{t:.2499},{t:.2501},{t:.120},{assumed:true},{grade:'CRS · A1008'},
+    {grade:'Steel, AISI 1018, Hot Rolled'},{grade:'Steel, AISI 1020, Cold Drawn'}]){
+    assert.equal(api.angleCorrection({...stock,...change}),0);
+  }
 });
 
 test('Missing program data cannot appear as zero additional retract or zero compensation',()=>{
   const [a,b]=plan.rows;
-  const html=api.bendRows({...plan,rows:[{...a,program:null},{...b,program:{...b.program,extra:null,compensation:null}}]},'pack');
+  const html=api.bendRows({...plan,rows:[{...a,program:null},{...b,program:{...b.program,backgauge:null,extra:null,compensation:null}}]},'pack');
   assert.match(html,/Settings unavailable/);
   const [fields]=columns(html);
   assert.equal(fields[0][1][1],'—');
   assert.equal(fields[0][3][1],'—');
+  assert.equal((html.match(/class="calcValue">—<\/strong>/g)||[]).length,3);
   assert.doesNotMatch(html,/NaN|undefined|Infinity/);
 });

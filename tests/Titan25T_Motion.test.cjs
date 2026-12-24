@@ -354,6 +354,9 @@ test('Per-bend centers drive solids and actions in the selected order, independe
  const scene=M.pose(M.context(p,f,tools,o,0,0),0,1);
  assert.equal(scene.tools.find(x=>x.name==='Left finger').l,-3);
  assert.equal(scene.tools.find(x=>x.name==='Right finger').r,2.5);
+ near(a[0].powered.r,.395);
+ near(scene.tools.find(x=>x.name==='Left finger').z0,.0017);
+ near(scene.tools.find(x=>x.name==='Left finger').z1,a[0].powered.r);
 });
 test('Shared setup, invalid gap and contact, X only and datum changes',()=>{
  assert.deepEqual(M.sharedSetup(p,f,1.5,3.4375,.03),{half:1.5,projection:3.4375});
@@ -371,6 +374,10 @@ test('Shared setup, invalid gap and contact, X only and datum changes',()=>{
  assert.equal(second.fingers.manual.relocationRequired,false);
  const change=M.fingerPlan({...row.moves[1],setup:{...row.moves[1].setup,die:'D1C'}},row.moves[0]);
  assert.equal(change.powered.action,'RECHECK ZERO');
+ const raised=M.fingerPlan({...row.moves[1],setup:{...row.moves[1].setup,seatHeight:row.moves[0].setup.seatHeight+.25}},row.moves[0]);
+ assert.equal(raised.powered.action,'CHANGE R');
+ near(raised.powered.deltaR,.25);
+ assert.equal(raised.powered.zero,'Recheck die and X/R zero');
 });
 test('T1 lists the initial tooling, F1 sets the fingers and the first change is T2',()=>{
  get('crs').click();
@@ -382,7 +389,12 @@ test('T1 lists the initial tooling, F1 sets the fingers and the first change is 
  assert.doesNotMatch(get('setup').content,/punch|die|holder|tool/i);
  const pack=plainValues(api.bendRows(api.job,'pack'));
  const [first,...rest]=pack.split('<strong>B');
- assert.match(first,/<b>T1<.*88° standard gooseneck punch · 8\.00″.*25 mm acute die · 8\.00″.*F1.*fingers at \(-1\.50″, \+1\.50″\).*projection to 3\.44″.*X 1\.385″, R 0\.000″/);
+ assert.match(first,/<b>T1<.*88° standard gooseneck punch · 8\.00″.*25 mm acute die · 8\.00″.*F1.*finger carriers at \(-1\.50″, \+1\.50″\).*projection to 3\.44″/);
+ assert.doesNotMatch(first,/gaugeSettings|Position the back-gauge|Jog speed|1\.385″|0\.395″/);
+ assert.equal(rest.length,4);
+ for(const bend of rest){
+   assert.match(bend,/<div class="gaugeSettings"><span>X<b>1\.385″<\/b><\/span><span>R<b>0\.395″<\/b><\/span><span>Jog speed<b>50 IPM<\/b><\/span><\/div>/);
+ }
  assert.doesNotMatch(rest.join(''),/KEEP BOTH|3\.44″|Left finger|Right finger/);
  const {rows}=api.job;
  assert.deepEqual(rows.map(r=>r.changes.length),[0,0,3,0]);
@@ -393,21 +405,24 @@ test('T1 lists the initial tooling, F1 sets the fingers and the first change is 
  assert.doesNotMatch(pack,/Before B3|<b>T3</);
  assert.doesNotMatch(get('moves').content,/<b>[FT]\d/);
  const next=structuredClone(rows[1].move);
+ next.fingers.powered.r=.42;
+ assert.equal(api.fingerAdjustment(rows[0].move,next),null);
+ next.fingers.powered.r=rows[1].move.fingers.powered.r;
  next.fingers.manual.left=-2;next.fingers.manual.delta.left=-.5;
  assert.deepEqual(api.setupChanges(rows[0].move,next),[]);
  const manual=api.fingerAdjustment(rows[0].move,next);
- assert.equal(manual.from.left,-1.5);
- assert.equal(manual.to.left,-2);
+ assert.deepEqual(manual.from,{left:-1.5,right:1.5,projection:3.4375});
+ assert.deepEqual(manual.to,{...manual.from,left:-2});
  next.travel.contactX=1.388;
  Object.assign(next.fingers.powered,{deltaX:.01,deltaR:-.01,x:1.388,r:-.013});
  assert.deepEqual(api.setupChanges(rows[0].move,next),[]);
  const adjustment=api.fingerAdjustment(rows[0].move,next);
- assert.deepEqual(adjustment.from,manual.from);
- assert.deepEqual(adjustment.to,{...manual.to,x:1.388,r:-.013});
- const html=plainValues(api.bendRows({...api.job,rows:[{...rows[1],finger:{id:'F2',...adjustment}}]},'pack'));
- assert.match(html,/Position the fingers at \(-2\.00″, \+1\.50″\)\./);
- assert.match(html,/Position the back-gauge to \(X 1\.390″, R -0\.015″\)\./);
- assert.doesNotMatch(html,/Adjust the finger projection/);
+ assert.deepEqual(adjustment,manual);
+ const program={...rows[1].program,backgauge:{x:1.388,r:-.013,jogSpeed:50}};
+ const html=plainValues(api.bendRows({...api.job,rows:[{...rows[1],move:next,program,finger:{id:'F2',...adjustment}}]},'pack'));
+ assert.match(html,/Position the finger carriers at \(-2\.00″, \+1\.50″\)\./);
+ assert.match(html,/<strong>B2<\/strong>.*<span>X<b>1\.390″<\/b><\/span><span>R<b>-0\.015″<\/b><\/span>/);
+ assert.doesNotMatch(html,/Adjust the finger projection|Position the back-gauge/);
 });
 test('Tooling IDs follow installation order, including returning to an earlier span',t=>{
  // Exercise a valid alternate sequence that switches section lengths at every bend.
@@ -450,9 +465,14 @@ test('Disjoint X travel windows require one manual stop, both projections, no la
  assert.equal(b.fingers.powered.action,'CHANGE X');
  assert.deepEqual(api.setupChanges(a,b),[]);
  const finger={...api.fingerAdjustment(a,b),id:'F2'};
- const html=api.bendRows({rows:[{id:b.id,b:cf.bends[1],move:b,finger}],part:ch},'pack');
- assert.match(html,/F2.*Adjust the finger projection to .*Recheck X zero.*Position the back-gauge/);
- assert.doesNotMatch(html,/Position the fingers/);
+ const program={angle:cf.bends[1].angle,compensation:0,start:rep.params.start,extra:b.tipOpen-b.tipStart,
+   thickness:ch.t,width:ch.width,backgauge:{x:b.travel.contactX,r:b.fingers.powered.r,jogSpeed:50}};
+ const html=plainValues(api.bendRows({rows:[{id:b.id,b:cf.bends[1],move:b,finger,program}],part:ch},'pack'));
+ const [manual,bend]=html.split('<strong>B2</strong>');
+ assert.match(manual,/F2.*Adjust the finger projection to /);
+ assert.doesNotMatch(manual,/Recheck|Position the finger carriers|gaugeSettings|Jog speed/);
+ assert.match(bend,/gaugeSettings.*Jog speed.*Recheck X zero/);
+ assert.doesNotMatch(html,/Position the back-gauge/);
  assert.doesNotMatch(html,/Change tooling|<b>T\d/);
  assert.ok([a,b].every(m=>m.fingers.status!=='BLOCKED'));
  assert.equal(rep.params.projection,4);

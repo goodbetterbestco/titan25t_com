@@ -150,8 +150,8 @@ test('The drilled channel with matching radius passes with eight holes and the m
   assert.doesNotMatch(pack,/Side removal|<strong>R\d|class="result/);
   assert.equal(pack.match(/Top Side<b>1<\/b>/g).length,2);
   assert.match(pack,/fill="#ffffff" stroke="#254e64"/);
-  assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([TFBR]\d)/g),m=>m[1]),['T1','F1','B1','F2','B2']);
-  const [first,second]=plainValues(pack).split('<b>F2</b>');
+  assert.deepEqual(Array.from(pack.matchAll(/<(?:b|strong)>([TFBR]\d)/g),m=>m[1]),['T1','F1','B1','B2']);
+  const [first,second]=plainValues(pack).split('<strong>B2</strong>');
   assert.match(first,/Additional retract<b>0\.000″<\/b>/);
   assert.match(second,/Additional retract<b>0\.634″<\/b>/);
   for(const row of api.job.rows){
@@ -177,10 +177,27 @@ test('The drilled channel with matching radius passes with eight holes and the m
     assert.equal(second.checks[4].blocked,extra<.634);
     if(!second.blocked)close(second.tipOpen,b.move.tipOpen);
   }
-  assert.match(first,/Position the fingers at \(-1\.50″, \+1\.50″\)\..*Adjust the finger projection to 3\.44″\..*Position the back-gauge to \(X 2\.980″, R 0\.000″\)\..*<svg class="fingerSketch"/);
-  assert.match(second,/Position the back-gauge to \(X 4\.340″, R 0\.000″\)\..*<svg class="fingerSketch"/);
-  assert.match(second,/1\.360″ rearward/);
-  assert.doesNotMatch(second,/Position the fingers|Adjust the finger projection|R 1\.360″/);
+  assert.match(first,/Position the finger carriers at \(-1\.50″, \+1\.50″\)\..*Adjust the finger projection to 3\.44″\..*<svg class="fingerSketch".*B1.*X<b>2\.980″.*R<b>0\.500″.*Jog speed<b>50 IPM/);
+  assert.match(second,/X<b>4\.340″.*R<b>0\.500″.*Jog speed<b>50 IPM/);
+  assert.doesNotMatch(second,/fingerStep|fingerSketch|1\.360″ rearward/);
+});
+
+test('Revision 7 enclosure bracket has one manual setup and the two shop-verified X targets',()=>{
+  // Use the r7 section dimensions without depending on a private STEP or filename.
+  const section={t:.250,width:5,web:3.844,holes:[],sourceUnit:'in',
+    bends:[2.922,4.672].map((leg,i)=>({id:'B'+(i+1),leg,r:.328,angle:90,dir:'Up'}))};
+  const plan=api.planPart(section,api.loadStock(matchedDrilled));
+  assert.ok(plan.rows.every(row=>!row.why));
+  assert.deepEqual(plan.rows.map(row=>row.finger?.id),['F1',undefined]);
+  const {bends}=api.titanProgram(plan,'example.stp');
+  assert.deepEqual(bends.map(b=>[b.id,b.x,b.r,b.speed,b.compensation,b.direction]),[
+    ['B1','3.265″','0.500″','50 IPM','3.0°','UNDERBENT'],
+    ['B2','5.015″','0.500″','50 IPM','3.0°','UNDERBENT']
+  ]);
+  const pack=plainValues(api.bendRows(plan,'pack'));
+  assert.match(pack,/B1<.*X<b>3\.265″.*B2<.*X<b>5\.015″/);
+  assert.equal(pack.match(/Compensation<b>3\.0°<\/b>/g).length,2);
+  assert.equal(pack.match(/Direction<b>UNDERBENT<\/b>/g).length,2);
 });
 
 test('The shop pack header keeps STEP filename and material markup as plain text',()=>{
