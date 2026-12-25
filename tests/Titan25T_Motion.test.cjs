@@ -335,7 +335,7 @@ test('BOX-01 default fingers fit every edge in every sequence. CONTACT stays vis
    assert.equal(g.manual.relocationRequired,i?false:null);
    assert.equal(g.powered.action,i?'KEEP X/R':'SET X/R');
    compare([g.manual.left,g.manual.right,g.manual.projection,g.manual.clearGap],[-1.5,1.5,3.4375,1]);
-   compare(g.contactMargins,[0,1].map(()=>m.index<2?1.21104:.21104));
+   compare(g.contactMargins,[0,1].map(()=>m.index<2?3.21104:2.21104));
    assert.equal(g.status,'REVIEW');assert.equal(g.verified,false);
   }
  }
@@ -361,10 +361,11 @@ test('Per-bend centers drive solids and actions in the selected order, independe
 test('Shared setup, invalid gap and contact, X only and datum changes',()=>{
  assert.deepEqual(M.sharedSetup(p,f,1.5,3.4375,.03),{half:1.5,projection:3.4375});
  const fit=M.sharedSetup(p,f,6.21875,2.125,.03);
- near(fit.half,1.68104);near(fit.projection,2.68612);
- assert.throws(()=>M.sharedSetup(p,{bends:[{engagedLength:4.1,d:1.2}]},1.5,3,.03));
+ near(fit.half,3.68104);near(fit.projection,2.68612);
+ assert.equal(M.sharedSetup(p,{bends:[{engagedLength:4.1,d:1.2}]},1.5,3,.03).half,1.5);
+ assert.throws(()=>M.sharedSetup(p,{bends:[{engagedLength:.49,d:1.2}]},1.5,3,.03));
  assert.throws(()=>M.sharedSetup(p,{bends:[{engagedLength:5,d:21}]},1.5,3,.03));
- const bad=M.analyze(p,f,tools,{fingers:{B3:{left:-2},B2:{left:-1,right:1}}},4).results.find(x=>x.key==='1234');
+ const bad=M.analyze(p,f,tools,{fingers:{B3:{left:-4},B2:{left:-1,right:1}}},4).results.find(x=>x.key==='1234');
  assert.equal(bad.moves[2].fingers.status,'BLOCKED');assert.equal(bad.moves[1].fingers.status,'BLOCKED');
  assert.equal(bad.moves[3].fingers.manual.verifyAfterInvalid,true);
  assert.equal(bad.moves[2].fingers.manual.action,'HOLD');assert.equal(bad.moves[3].fingers.manual.action,'VERIFY BOTH');
@@ -493,15 +494,17 @@ test('Keep constraints by bend ID, group compatible stops, and allow explicit re
  assert.deepEqual(rep.params.fingers,fingers);
 });
 test('Search preserves non-gauge conflicts, honors edge limits, and refuses impossible locks',()=>{
- const bad=M.analyze(p,f,tools,{half:6,fingers:{B3:{right:2}}},4);
+ const bad=M.analyze(p,f,tools,{half:6,fingers:{B3:{right:4}}},4);
  assert.throws(()=>M.optimizeFingers(p,f,tools,bad,'1234'),/B3.*Fixed right/);
  const ok=M.optimizeFingers(p,f,tools,bad,'1234',{allowEdits:true});
  assert.equal(ok.summary.before,null);assert.equal(ok.summary.relocations,0);
- near(ok.report.params.half,1.68104);
+ near(ok.report.params.half,3.68104);
  assert.equal(ok.chosen.blocked,row.blocked);
  for(const m of ok.chosen.moves)assert.ok(m.travel.fingerEdgeMargin>=.03-1e-7);
- const small=M.analyze(p,f,tools,{buffer:.6},4);
- assert.throws(()=>M.optimizeFingers(p,f,tools,small,'1234'),/Edge too short/);
+ const narrow={...api.readPart(api.sampleText),width:1};
+ const flat=api.develop(narrow,.41),pair=narrow.bends.map(()=>({punch:'P2',die:'D1A',position:'center'}));
+ const small=M.analyze(narrow,flat,pair,{buffer:.6},4);
+ assert.throws(()=>M.optimizeFingers(narrow,flat,pair,small,'12'),/Edge too short/);
 });
 test('Shift count matches independent exhaustive partitions for irregular ranges and fixed entries',()=>{
  const cases=[

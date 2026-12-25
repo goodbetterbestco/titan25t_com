@@ -1134,7 +1134,7 @@ const punchProfiles={
 const fourWay=(v,steelRadius)=>({name:'Four-way die',v,steelRadius,span:toolSpan('D1'),holder:'H1'});
 const dieProfiles={
   D1A:fourWay(.630,.105),D1B:fourWay(.866,.144),D1C:fourWay(1.378,.229),D1D:fourWay(1.970,.328),
-  D2:{name:'35° die (2″ V)',v:1.949,steelRadius:.324,span:toolSpan('D2')},
+  D2:{name:'35° die (2″ V)',v:1.949,bodyWidth:2.993,steelRadius:.324,span:toolSpan('D2')},
   D3:{name:'8 mm acute die',v:.315,steelRadius:.053,span:toolSpan('D3')},
   D4:{name:'16 mm acute die',v:.650,steelRadius:.108,span:toolSpan('D4')},
   D5:{name:'25 mm acute die',v:1.024,steelRadius:.170,span:toolSpan('D5')}
@@ -1329,13 +1329,16 @@ function stockFromGrade(grade){
 function estimateTons(t,width,v,ksi){
   return [t,width,v,ksi].every(positive)?575*t*t/v*(ksi/60)*width/12:null;
 }
-function startingTools(stock,width){
+function startingTools(stock,width,angle=90){
   const limits=machineLimits(stock.family,stock.nominal,stock.t);
+  // A four-way face needs its angular reserve for springback at 90°.
+  // Acute bends require an acute die and punch across the whole bend.
+  const acute=angle<90-1e-7;
   const options=Object.entries(dieLimits(stock,limits)).filter(([id,length])=>
-    width<=length&&width<=dieProfiles[id].span);
+    width<=length&&width<=dieProfiles[id].span&&(!acute||!dieProfiles[id].holder));
   // Prefer P2 with a listed opening within its estimated line load. On
   // thicker steel also test the owned heavy punch before rejecting the bend.
-  const punches=stock.family==='mild'&&stock.t>.25?['P2','P1']:['P2'];
+  const punches=acute?['P1']:stock.family==='mild'&&stock.t>.25?['P2','P1']:['P2'];
   let first;
   for(const punch of punches)for(const [die] of options){
     const tons=estimateTons(stock.t,width,dieProfiles[die].v,stock.tensileKsi);
@@ -1581,12 +1584,34 @@ function stripPattern(f,atRisk=new Set()){
 // This makes X + both sets of YZ face normals a complete separating-axis test.
 const Motion=(()=>{
  const rad=Math.PI/180, eps=1e-7, machineClearance=.25;
- // R measures the top of the selected lower step above the installed die.
- // Use the shop's .500″ target on quarter-inch stock. Otherwise set the
- // underside as close to flush as the .005″ gauge increments allow.
- const lowerStepHeight=.3933,contactR=t=>Math.abs(t-.25)<eps ? .500 : .395;
+ // Physical datum for both stops: the shelf on top of the lower step.
+ // The upper wall is one inch behind the tip. In upper-edge coordinates
+ // R=0 supports the stock on that shelf, level with the installed die.
+ const lowerStepHeight=.3933,upperSetback=1,minCenters=2+.4375;
+ const lowerTarget=t=>Math.abs(t-.25)<eps ? .500 : .395;
  const withinR=({contactR:r,lowerR:[min,max]})=>r>=min&&r<=max;
- const meetsEdge=({contactR:r},t)=>r>eps&&r-lowerStepHeight<t-eps;
+ const meetsEdge=({contactR:r,edge},t)=>edge==='upper'?Math.abs(r)<eps&&t>eps:r>eps&&r-lowerStepHeight<t-eps;
+ // The inward edges are the two points that must land on the part.
+ // The full two-inch bodies still participate in all interference tests.
+ const maxCenter=(width,margin)=>Math.min(13.5,width/2+1-Math.max(margin,1e-6));
+ function projectionRange(x){
+   return [Math.max(2.125,4.0685-x),Math.min(6,19.9725-x)];
+ }
+ function gaugeTravel(d,D,dieBack,t,projection){
+   // Measured shelf range above table: -1.050 to +3.750 in. Keep .5 in
+   // at each travel endpoint, in the same physical coordinates for both stops.
+   const lowerR=[-.55-D,3.25-D],lowerX=[4.0685-projection,19.9725-projection];
+   const r=lowerTarget(t),reachable=x=>{
+     const [lo,hi]=projectionRange(x);
+     return lo<=hi+eps;
+   };
+   const needsUpper=!withinR({contactR:r,lowerR})||!reachable(d);
+   // When using the shelf, the whole nose projects forward below die top.
+   const upper=needsUpper&&withinR({contactR:0,lowerR})&&reachable(d-upperSetback)&&d-upperSetback>dieBack+eps;
+   const xOffset=upper?upperSetback:0;
+   return {edge:upper?'upper':'lower',xOffset,lowerX,lowerR,xRange:lowerX.map(x=>x+xOffset),
+     contactX:d,contactR:upper?0:r};
+ }
  // The shop minimum is independent of the finger setup and review buffer.
  const structure=b=>b.type==='ram'||b.type==='frame'||b.type==='gauge'||b.type==='holder';
  const phases=['Insert','Clamp','Bend','Retract','Remove'];
@@ -1752,11 +1777,12 @@ const Motion=(()=>{
  }
  function sharedSetup(p,f,half,E,margin){
    if(!f||![half,E,margin].every(Number.isFinite)||half<0||E<0||margin<0||margin>1)throw Error('Check the shared defaults and review margin.');
-   const low=minCenters/2,high=Math.min(13.5,...f.bends.map(b=>(b.engagedLength??p.width)/2-1-margin));
-   const eLow=Math.max(2.125,...f.bends.map(b=>4.0685-b.d)),eHigh=Math.min(6,...f.bends.map(b=>19.9725-b.d));
+   const low=minCenters/2,high=Math.min(...f.bends.map(b=>maxCenter(b.engagedLength??p.width,margin)));
+   const ranges=f.bends.map(b=>projectionRange(b.d-(b.xOffset??0)));
+   const eLow=Math.max(...ranges.map(r=>r[0])),eHigh=Math.min(...ranges.map(r=>r[1]));
    const clip=(x,a,b)=>Math.max(Math.ceil((a-1e-10)*1e5)/1e5,Math.min(Math.floor((b+1e-10)*1e5)/1e5,rounded(x)));
    const h=clip(half,low,high),e=clip(E,eLow,eHigh);
-   if(h>high+eps||h<low-eps)throw Error('No shared spacing fits both 2 in stops with this margin and the 7/16 in minimum gap.');
+   if(h>high+eps||h<low-eps)throw Error('No shared spacing fits both contact points with this margin and the 7/16 in minimum gap.');
    if(e>eHigh+eps||e<eLow-eps)throw Error('No common projection E satisfies X travel on every bend. Review each bend separately.');
    return {half:h,projection:e};
  }
@@ -1768,8 +1794,9 @@ const Motion=(()=>{
    const sectionsChanged=!!prev&&['dieSections','holderSections'].some(k=>prev.setup[k].join(',')!==move.setup[k].join(','));
    const zero=projection?'Recheck X zero':null;
    const dieChanged=!!prev&&(prev.setup.die!==move.setup.die||prev.setup.seatHeight!==move.setup.seatHeight||prev.setup.V!==move.setup.V);
-   const recheck=dieChanged?'Recheck die and X/R zero':zero;
-   const x=rounded(t.contactX),r=t.contactR,dx=prev?rounded(t.contactX-prev.travel.contactX):null;
+   const edgeChanged=prev&&prev.travel.edge!==t.edge;
+   const recheck=edgeChanged?'Recheck the reference edge and X/R zero':dieChanged?'Recheck die and X/R zero':zero;
+   const x=rounded(t.contactX),r=t.contactR,dx=prev?rounded(t.contactX-t.xOffset-prev.travel.contactX+prev.travel.xOffset):null;
    const dr=prev?rounded(r-prev.travel.contactR+move.setup.seatHeight-prev.setup.seatHeight):null;
    const axis=!prev?'SET X/R':dx&&dr?'CHANGE X/R':dx?'CHANGE X':dr?'CHANGE R':recheck?'RECHECK ZERO':'KEEP X/R';
    const focus=a.issues.slice();
@@ -1784,7 +1811,7 @@ const Motion=(()=>{
        left:a.left,right:a.right,clearGap:rounded(t.betweenFingers),projection:a.projection,
        delta:{left,right,projection},projectionAction:!prev?'SET E':projection?'RESET BOTH E':'KEEP E',
        verifyAfterInvalid:!!previousInvalid},
-     powered:{action:axis,x,r,deltaX:dx,deltaR:dr,sectionsChanged,zero:recheck||(sectionsChanged?'Recheck datum after die section change':null),stop:'Finger lower edge',reference:'G54 X zero at die centerline for the selected stop, R zero when the top of the selected finger is level with the top of the installed die'},
+     powered:{action:axis,x,r,deltaX:dx,deltaR:dr,sectionsChanged,zero:recheck||(sectionsChanged?'Recheck datum after die section change':null),stop:'Finger '+t.edge+' edge',reference:'G54 X zero at die centerline for the selected stop, R zero when the support shelf is level with the top of the installed die'},
      width:a.width,contactMargins:[a.leftMargin,a.rightMargin],verified:false};
  }
  function inputs(data){
@@ -1841,6 +1868,10 @@ const Motion=(()=>{
    if(!punch||!die||d.holder&&!holder)throw Error(b.id+' requires more continuous tool length than the selected inventory provides.');
    const {H,A,D,maxGap}=station(s.punch,s.die,o);
    const V=s.die==='D5'?o.opening:d.v,da=d.holder?85:s.die==='D2'?35:30;
+   // Only the automatic planner can substitute its smaller starting gap.
+   // Explicit motion studies keep the requested clearance, even if it fails.
+   if(o.autoStart&&s.punch==='P1'&&s.die==='D2'&&p.t+o.start>maxGap+eps)
+     o.start=defaultInputs.start;
    const jog=p.t+o.start,open=o.extra===null||o.extra==='auto'?maxGap:jog+o.extra;
    const turn=180-b.angle,peak=turn+o.spring;
    if(peak>=179.9||turn<.001||b.ba/(peak*rad)-(b.ba/(turn*rad)-b.r)<=0)
@@ -1852,12 +1883,16 @@ const Motion=(()=>{
    const radius=p.t+(box?Math.hypot(f.width/2,f.depth/2):Math.hypot(p.width/2,W/2+Math.max(...f.bends.map(a=>a.leg+a.ba))));
    const front=Math.max(2,...contour(s.punch,o).map(row=>-row[1]));
    const park=radius+front+Math.max(machineClearance,o.buffer)+.05;
-   // The lower step's top travels from -1.050 to +3.750 above the table.
-   // Reserve .500″ at each end and express both limits relative to die top.
-   const travel={lowerX:[4.0685-o.projection,19.9725-o.projection],lowerR:[-.55-D,3.25-D],contactX:b.d,contactR:contactR(p.t),
-    fingerEdgeMargin:L/2-Math.max(Math.abs(stops.left),Math.abs(stops.right))-1,
+   const dieBack=dieSection({holder,V,D,da,s}).wide;
+   const gauge=gaugeTravel(b.d,D,dieBack,p.t,o.projection);
+   // Measure the actual overlap on the flat upper wall, or the distance
+   // from the inward-pointing lower tip to the nearest end of the edge.
+   const margin=(center,inward)=>gauge.edge==='upper'?
+     Math.min(L/2,center+1)-Math.max(-L/2,center-1):L/2-Math.abs(center+inward);
+   const leftMargin=margin(stops.left,1),rightMargin=margin(stops.right,-1);
+   const travel={...gauge,fingerEdgeMargin:Math.min(leftMargin,rightMargin),
     betweenFingers:stops.right-stops.left-2,nominalOpening:maxGap,buffer:o.buffer,
-    fingers:{...stops,width:L,leftMargin:rounded(L/2+stops.left-1),rightMargin:rounded(L/2-stops.right-1),issues:[]}};
+    fingers:{...stops,width:L,leftMargin:rounded(leftMargin),rightMargin:rounded(rightMargin),issues:[]}};
    const constraints=[],warnings=[];
    if(punch.total>33||die.total>33)constraints.push('Tool span exceeds the modeled table');
    if(holder&&holder.total>33)warnings.push('Check end support for outer holders');
@@ -1868,9 +1903,9 @@ const Motion=(()=>{
    if(jog>maxGap+eps||open>maxGap+eps||open<jog-eps)constraints.push('Requested gap outside modeled opening');
    const issues=travel.fingers.issues;
    if(o.projection<2.125||o.projection>6)issues.push('E outside '+dim(2.125)+'–'+dim(6));
-   if(b.d<travel.lowerX[0]-eps||b.d>travel.lowerX[1]+eps||!withinR(travel))issues.push('Gauge outside travel limits');
-   if(!meetsEdge(travel,p.t))issues.push('Lower finger misses the sheet edge');
-   if(travel.fingerEdgeMargin < -eps)issues.push('Both finger envelopes must fit on the edge');
+   if(b.d<travel.xRange[0]-eps||b.d>travel.xRange[1]+eps||!withinR(travel))issues.push('Gauge outside travel limits');
+   if(!meetsEdge(travel,p.t))issues.push('Finger misses the sheet edge');
+   if(travel.fingerEdgeMargin<=eps)issues.push('Both finger contact points must fit on the edge');
    if(travel.betweenFingers<minCenters-2-eps)issues.push('Finger spacing below '+dim(7/16));
    if(Math.max(Math.abs(stops.left),Math.abs(stops.right))+1>14.5+eps)issues.push('Check frame clearance at finger ends');
    if(!issues.length&&travel.fingerEdgeMargin<o.buffer)warnings.push('Finger edge margin below review buffer');
@@ -1887,8 +1922,9 @@ const Motion=(()=>{
     radius,front,lines:contour(s.punch,o),constraints,warnings,sideMargins};
  }
  // Use the same active V in the motion model and the tooling side view.
- function dieSection({holder,V,D,da}){
-   const wide=holder?1.182:V/2+.32,depth=holder?60/25.4:D;
+ function dieSection({holder,V,D,da,s}){
+   const body=dieProfiles[s?.die]?.bodyWidth;
+   const wide=holder?1.182:body?body/2:V/2+.32,depth=holder?60/25.4:D;
    const dz=Math.min(depth,V/(2*Math.tan(da*rad/2))),inner=Math.max(0,V/2-dz*Math.tan(da*rad/2));
    return {wide,depth,dz,inner};
  }
@@ -1898,7 +1934,7 @@ const Motion=(()=>{
    const {D,H,V,die,punch,holder,lines,b}=c;
    // Only the parked animation supplies an intermediate gauge position.
    // All press and clearance checks use the planned contact geometry.
-   const fingers=gauge??c.travel.fingers,y=gauge?.x??b.d,block=y+fingers.projection;
+   const fingers=gauge??c.travel.fingers,y=(gauge?.x??b.d)-c.travel.xOffset,block=y+fingers.projection;
    const top=gauge?.r??c.travel.contactR,bottom=top-lowerStepHeight;
    const tools=[],add=(...a)=>tools.push(rect(...a)),half=die.total/2,hp=punch.total/2;
    const z=tip+H;
@@ -1915,7 +1951,7 @@ const Motion=(()=>{
      const side=sign<0?'left':'right',u=fingers[side],g=sign<0?'Left finger':'Right finger';
      add(g,u-1,u+1,y,y+9,bottom,top,'finger');
      tools.at(-1).lowerFinger=sign;
-     add(g,u-1,u+1,y+1,y+9,top,bottom+.787,'finger');
+     add(g,u-1,u+1,y+upperSetback,y+9,top,bottom+.787,'finger');
      if(gauge?.moving[side])tools.at(-1).moving=tools.at(-2).moving=true;
      add('Gauge block',u-1,u+1,block,block+2.625,bottom-1,bottom,'gauge');
      add('Gauge riser',10.5*sign-1,10.5*sign+1,block,block+2.625,bottom-12.407,bottom-2.406,'gauge');
@@ -1940,7 +1976,29 @@ const Motion=(()=>{
  const directExit=[[0,0,0,0,0],[.5,1,0,0,0],[2/3,1,1,0,0],[1,1,1,0,1]];
  const sideExit=[[0,0,0,0,0],[.1,.25,0,0,0],[.16,.25,1,0,0],[.38,.25,1,1,0],
                  [.5,1,1,1,0],[.83,1,1,1,1],[1,1,1,0,1]];
- const exitPath=c=>c.slide?sideExit:directExit;
+ // A tall single bend can straddle the retracted ram. Clear the tooling
+ // upright, then lower into the bare space above the table and tip the rear
+ // flange down if needed. The final part may leave tilted, so this route
+ // is never used between bends. Keyframe lifts on this path are in inches.
+ function* lowExits(c){
+   if(c.p.bends.length!==1)return;
+   const {work}=pose(c,3,1);
+   if(work.some(w=>w.name!=='Bend zone'&&w.z1<=c.H+c.maxGap-machineClearance))return;
+   const half=c.L/2,margin=Math.max(machineClearance,c.o.buffer);
+   const span=Math.max(c.punch.total,c.die.total,c.holder?.total??0);
+   const distance=Math.ceil(half+span/2+margin);
+   if(distance+half+margin>14.5+eps)return;
+   const low=-c.D+machineClearance+.05-Math.min(...work.map(w=>w.z0));
+   const lift=c.o.lift;
+   if(low>=lift)return;
+   for(const tilt of [0,8]){
+     const level=-2*tilt/c.turn;
+     const path=[[0,0,0,0,0],[.08,0,lift,0,0],[.29,0,lift,1,0],[.41,0,low,1,0],
+                 [.52,level,low,1,0],[.84,level,low,1,1],[1,level,low,0,1]];
+     for(const slide of [distance,-distance])yield {slide,lowExit:{tilt,path}};
+   }
+ }
+ const exitPath=c=>c.slide?(c.lowExit?.path??sideExit):directExit;
  function exitSegment(c,u){
    const path=exitPath(c);
    const i=path.findIndex(([end],i)=>i>0&&u<=end);
@@ -1960,7 +2018,7 @@ const Motion=(()=>{
      angle=turn;tip=open;
      const [a,b]=exitSegment(c,u),ratio=(u-a[0])/(b[0]-a[0]);
      const value=k=>a[k]+(b[k]-a[k])*ratio;
-     level=value(1);lift=value(2)*c.o.lift;dx=value(3)*c.slide;pull=value(4);
+     level=value(1);lift=value(2)*(c.lowExit&&c.slide?1:c.o.lift);dx=value(3)*c.slide;pull=value(4);
    }
    const q=angle*rad/2,R=q?b.ba/(2*q)-kT+t:0;
    const zc=q?R/Math.cos(q)-V/2*Math.tan(q):0;
@@ -1969,12 +2027,14 @@ const Motion=(()=>{
      if(phase===3)tip+=(open-tip)*Math.max(0,(u*3-1)/2);
    }
    const phi=level*q,C=Math.cos(phi),S=Math.sin(phi);
-   // After ram withdrawal pivot the formed part on the operator-side shoulder.
-   const trans=([y,z])=>[(y+V/2)*C-z*S-V/2+dy,(y+V/2)*S+z*C+lift];
+   // The low exit pivots around the bend center after clearing the die.
+   // Other exits pivot on the operator-side shoulder.
+   const [py,pz]=phase===4&&c.slide&&c.lowExit?[0,zc]:[-V/2,0];
+   const trans=([y,z])=>[(y-py)*C-(z-pz)*S+py+dy,(y-py)*S+(z-pz)*C+pz+lift];
    const arc=(a,h)=>q?[Math.sin(a)*(R-h),zc-Math.cos(a)*(R-h)]:[a,h];
    const body0=arc(q?-q:-b.ba/2,0),rear0=arc(q?q:b.ba/2,0);
    if(pull){
-     const base=trans(body0)[0]-W/2;
+     const base=trans(body0)[0]-W/2*Math.cos(phi-q);
      dy=-(park+base)*pull;
    }
    const panel=(origin,sign)=>(len,h)=>trans([origin[0]+sign*(len*Math.cos(q)-h*Math.sin(q)),origin[1]+len*Math.sin(q)+h*Math.cos(q)]);
@@ -2014,7 +2074,7 @@ const Motion=(()=>{
        band(wall.id,...lr(wall.r,rr),base,0,W,rr,rr+wall.leg);
      }
    }
-   return {work,tools:machine(c,tip),sections:{punch:c.punch,die:c.die,holder:c.holder},active:b.id,tip,angle,dy,dx,baseCenter:base(W/2,0),phase,u};
+   return {work,tools:machine(c,tip),sections:{punch:c.punch,die:c.die,holder:c.holder},active:b.id,tip,angle,dy,dx,baseCenter:base(W/2,0),pivot:[py+dy,pz+lift],phase,u};
  }
  function pairs(g,visitor){
    // Non-adjacent returns may close on each other in channels. Test them
@@ -2054,11 +2114,10 @@ const Motion=(()=>{
  // Throughout a move each stop is fixed. Project interfering pairs onto
  // admissible lateral centers or common E. These ranges are independent
  // of the manually selected centers and of the current E.
- const minCenters=2+.4375;
  function gaugeDomain(c){
-   const h=Math.min(13.5,c.L/2-1-c.o.buffer);
-   const lo=Math.max(2.125,4.0685-c.b.d),hi=Math.min(6,19.9725-c.b.d);
-   const reason=!withinR(c.travel)?'R travel excludes the lower stop':!meetsEdge(c.travel,c.p.t)?'Lower finger misses the sheet edge':
+   const h=maxCenter(c.L,c.o.buffer);
+   const [lo,hi]=projectionRange(c.b.d-c.travel.xOffset);
+   const reason=!withinR(c.travel)?'R travel excludes the '+c.travel.edge+' stop':!meetsEdge(c.travel,c.p.t)?'Finger misses the sheet edge':
      2*h<minCenters-eps?'Edge too short for both fingers, gap and review margin':lo>hi+eps?'No projection E within X travel':null;
    return {centers:[[-h,h]],projection:[[lo,hi]],reason};
  }
@@ -2083,14 +2142,14 @@ const Motion=(()=>{
      // The two fingers share the same cross section. Record the span
      // only once. The active edge's forming contact remains a review flag.
      if(a.name==='Right finger'||phase===2&&b.name===c.b.id)return;
-     if(a.y0>=b.y1-eps||b.y0>=a.y1-eps||b.l>=c.L/2||b.r<=-c.L/2)return;
+     if(a.y0>=b.y1-eps||b.y0>=a.y1-eps)return;
      if(separation({...a,l:b.l,r:b.r},b,0)<-eps)
        excludeOpen(ranges.centers,b.l-1,b.r+1);
    }else{
-     // A gauge block is fully inside the engaged edge. Side walls are
-     // outside it. Conservatively include any partial obstruction across
-     // the support span. Beam and risers have fixed lateral extents.
-     const block=a.name==='Gauge block',l=(block?-c.L/2:a.l)-margin,r=(block?c.L/2:a.r)+margin;
+     // Overhanging blocks can reach beyond the edge into side walls.
+     // The final motion check measures the chosen lateral positions.
+     const block=a.name==='Gauge block',reach=maxCenter(c.L,c.o.buffer)+1;
+     const l=(block?-reach:a.l)-margin,r=(block?reach:a.r)+margin;
      if(l>=b.r-eps||r<=b.l+eps)return;
      const dy=2-c.o.projection;
      if(a.y1+dy+4.125+margin<=b.y0+eps||a.y0+dy-margin>=b.y1-eps)return;
@@ -2114,9 +2173,9 @@ const Motion=(()=>{
    if(g.phase===4){
      // During leveling, the acceleration per radian squared is the
      // distance to the pivot, which lifts with the part on a side exit.
-     const lift=c.slide&&g.u>=sideExit[3][0]?c.o.lift:0;
+     const [py,pz]=g.pivot;
      for(const a of g.work)for(const [y,z] of a.v)
-       curvature=Math.max(curvature,Math.hypot(y+c.V/2,z-lift));
+       curvature=Math.max(curvature,Math.hypot(y-py,z-pz));
    }else{
      // q is half the bend rotation. The rotating panels contribute at most
      // their reach. For the neutral arc, sin(sq)/q and (1-cos(sq))/q
@@ -2256,8 +2315,8 @@ const Motion=(()=>{
      for(let i=1;i<path.length;i++){
        const [u,a]=path[i-1],[v,b]=path[i];
        if(a===b){sweep(u,v,'part');continue}
-       const count=Math.ceil((b-a)*steps);
-       rotate(u,v,count,(b-a)*c.turn);
+       const fraction=Math.abs(b-a);
+       rotate(u,v,Math.ceil(fraction*steps),fraction*c.turn);
      }
    }
    // A permitted stop contact can be deeper than an unrelated obstruction.
@@ -2307,8 +2366,9 @@ const Motion=(()=>{
    // show the last achievable opening so diagnostics use a real pose.
    const limit=Math.max(0,Math.floor((c.maxGap-c.jog+eps)*1000));
    let best=limit+1;
-   for(const slide of [0,...sideSlides(c)]){
-     const trial={...c,slide,gaugeDomain:{reason:'Probe only'}};
+   const normal=[0,...sideSlides(c)].map(slide=>({slide}));
+   for(const route of [...normal,...lowExits(c)]){
+     const trial={...c,...route,gaugeDomain:{reason:'Probe only'}};
      for(let tick=0;tick<best;){
        trial.open=c.jog+tick/1000;
        const removal=check(trial,4,steps);
@@ -2328,9 +2388,9 @@ const Motion=(()=>{
    c.gaugeDomain=gaugeDomain(c);
    const checks=[0,1,2,3].map(idx=>check(c,idx,steps));
    // Do not carry over gauge exclusions from a discarded withdrawal path.
-   const tryExit=slide=>{
-     const trial={...c,slide,gaugeDomain:structuredClone(c.gaugeDomain)};
-     return {slide,removal:check(trial,4,steps),domain:trial.gaugeDomain};
+   const tryExit=(slide,lowExit)=>{
+     const trial={...c,slide,lowExit,gaugeDomain:structuredClone(c.gaugeDomain)};
+     return {slide,lowExit,removal:check(trial,4,steps),domain:trial.gaugeDomain};
    };
    let exit=tryExit(0);
    const punchHit=exit.removal.events.some(e=>e.obstacle==='Punch');
@@ -2350,7 +2410,11 @@ const Motion=(()=>{
        if(punchHit&&!exit.slide&&(carried||clearsPunch))exit=candidate;
      }
    }
-   c.slide=exit.slide;c.gaugeDomain=exit.domain;checks.push(exit.removal);
+   if(exit.removal.blocked)for(const {slide,lowExit} of lowExits(c)){
+     const candidate=tryExit(slide,lowExit);
+     if(!candidate.removal.blocked){exit=candidate;break}
+   }
+   c.slide=exit.slide;c.lowExit=exit.lowExit;c.gaugeDomain=exit.domain;checks.push(exit.removal);
    const maxStroke=rounded(c.maxGap-Math.min(...checks.map(a=>a.minTip)));
    if(maxStroke>4+eps)c.constraints.push('Travel exceeds '+dim(4)+' from the raised position');
    const slope=c.peak*rad/2;
@@ -2359,7 +2423,7 @@ const Motion=(()=>{
    if(run<0||run>c.b.leg||run>c.W)c.constraints.push('V shoulder beyond modeled tangent support');
    return {id:c.b.id,edge:c.b.side||c.b.id+' flange',index:c.i,priorMask:c.done,setup:{punch:c.s.punch,die:c.s.die,punchSections:c.punch.pieces,
        dieSections:c.die.pieces,holderSections:c.holder?.pieces??[],V:c.V,seatHeight:c.D,punchHeight:c.H},
-      gaugeDomain:c.gaugeDomain,slide:c.slide,
+      gaugeDomain:c.gaugeDomain,slide:c.slide,lowExit:c.lowExit,
       travel:c.travel,sideMargins:c.sideMargins,materialFace:c.b.dir==='Up'?'A':'B',constraints:c.constraints,warnings:c.warnings,maxStroke,checks,
       park:c.park,turnRadius:c.radius,frontBound:c.front,withdrawal:-pose(c,4,1).dy,feed:c.park-c.W/2-c.b.ba/2,tipStart:c.jog,tipOpen:c.open,
       blocked:!!(c.constraints.length||checks.some(x=>x.blocked)),near:checks.some(x=>['NEAR','CONTACT'].includes(x.state))};
@@ -2602,7 +2666,7 @@ function reviewHoles(part,loads){
 // A fit result describes the modeled setup. It never grants a tonnage pass.
 // The installed height locates the table. The measured four-way
 // opening independently locates the raised ram above the die shoulder.
-const plannerMotion={dieHeight:2.362+.250,fourWayRamGap:5.636,start:.250,extra:'auto'};
+const plannerMotion={dieHeight:2.362+.250,fourWayRamGap:5.636,start:.250,autoStart:true,extra:'auto'};
 // Shop correction in degrees (+ underbent, − overbent). This is independent
 // of the material's springback and leaves the desired included angle intact.
 function angleCorrection(stock){
@@ -2615,7 +2679,7 @@ function planPart(part,material,explicitK){
    return {part,stock,loads,rows:[],steps:[],features:reviewHoles(part,loads)};
  }
  const setups=part.bends.map(b=>{
-   const {punch,die,tons}=startingTools(stock,b.engagedLength??part.width);
+   const {punch,die,tons}=startingTools(stock,b.engagedLength??part.width,b.angle);
    return {punch,die,family:stock.family,position:'center',tons,tonnageSource:'estimate',ratings:{punch:punchEstimates[punch]}};
  });
  const loads=reviewLoads(stock,part.bends,setups);
@@ -2631,7 +2695,7 @@ function planPart(part,material,explicitK){
  if(setups.some(s=>!s.die)){
    const rows=flat.bends.map((b,i)=>({id:b.id,b,changes:[],
      why:!positive(stock.tensileKsi)?'No load estimate for this material.':
-       loads.results[i].failures[0]||'No complete tooling setup for this sequence.'}));
+       loads.results[i].failures[0]||(!setups[i].die&&b.angle<90?'No compatible acute die covers this bend length.':'No complete tooling setup for this sequence.')}));
    return {...plan,rows};
  }
  let report;
@@ -2663,6 +2727,7 @@ function planPart(part,material,explicitK){
    const previous=best.moves[i-1],b=flat.bends[move.index],load=loads.results[move.index];
    const extra=Math.round((move.tipOpen-move.tipStart)*1000)/1000;
    const ctx=Motion.context(part,flat,setups,{...report.params,extra},move.index,move.priorMask,move.slide);
+   ctx.lowExit=move.lowExit;
    const backgauge={x:move.travel.contactX,r:move.fingers.powered.r,jogSpeed:50};
    const program={angle:b.angle,compensation:angleCorrection(stock),start:ctx.o.start,extra,thickness:part.t,width:ctx.L,backgauge};
    const why=fitProblem(move,load);
@@ -2819,17 +2884,19 @@ function designPrompt(plan,step){
    if(load.failures.some(s=>s.includes('tons/ft')))return 'Reduce the sheet thickness.';
    if(load.failures.length)return 'Reduce the bend length at '+id+'.';
    if(!move){
+     if(!load.setup.die&&row.b.angle<90-1e-7)return 'No compatible acute die covers this bend length.';
      const blocked=loads.results.find(r=>r.failures.length);
      return blocked?'Reduce the bend length at '+blocked.bendId+'.':'Review the bend angle and inside radius in Fusion.';
    }
    if(c.A>=c.b.angle-c.o.spring||c.da>=c.b.angle-c.o.spring)return 'Increase the included angle at '+id+'.';
-   if(move.travel.fingerEdgeMargin<0)return 'Lengthen the bend at '+id+' to fit both stops.';
-   if(c.b.d>c.travel.lowerX[1])return box?'Reduce the height of all four flanges.':'Shorten '+flange+'.';
+   if(move.gaugeDomain.reason?.startsWith('R travel'))return 'Check the installed die height and available backgauge R travel.';
+   if(move.travel.fingerEdgeMargin<=0)return 'Lengthen the bend at '+id+' to fit both contact points.';
+   if(c.b.d>c.travel.xRange[1])return box?'Reduce the height of all four flanges.':'Shorten '+flange+'.';
    if(move.constraints.some(s=>s.includes('support'))){
      if(c.W<c.b.leg)return 'Widen base A at '+id+'.';
      return box?'Increase the height of all four flanges.':'Lengthen '+flange+'.';
    }
-   if(c.b.d<c.travel.lowerX[0]||events.some(e=>e.part.endsWith('finger')&&e.obstacle==='Punch'))
+   if(c.b.d<c.travel.xRange[0]||events.some(e=>e.part.endsWith('finger')&&e.obstacle==='Punch'))
      return box?'Increase the height of all four flanges.':'Lengthen '+flange+' to reach the stops.';
    if(move.constraints.length)return 'Review the angle and inside bend radius at '+id+'.';
  }
@@ -2862,6 +2929,9 @@ function gaugeTransition(previous,move,finger){
  const position=m=>({...carrierSettings(m),x:m.travel.contactX,r:m.fingers.powered.r});
  const to=position(move),from=previous?position(previous):null;
  if(from){
+   // Interpolate in the new stop's coordinates. The upper face is behind
+   // the tip, but changing the selected reference alone moves no hardware.
+   from.x+=move.travel.xOffset-previous.travel.xOffset;
    from.r+=previous.setup.seatHeight-move.setup.seatHeight;
    if(!finger&&gaugeDim(from.x)===gaugeDim(to.x)&&gaugeDim(from.r)===gaugeDim(to.r))return null;
  }
@@ -2894,10 +2964,14 @@ function setupChanges(before,after){
  if(die)out.push(description.die);
  if(holder)out.push(description.holder||'Remove the four-way die holder');
  const g=after.fingers.powered;
- // After a projection change, the next bend carries the zero check.
- if(out.length&&g.zero&&before.fingers.manual.projection===after.fingers.manual.projection)
+ // The B row carries reference and projection changes, including when
+ // the tooling stays in place.
+ if(g.zero&&before.travel.edge===after.travel.edge&&before.fingers.manual.projection===after.fingers.manual.projection)
    out.push(g.sectionsChanged&&!die?'Recheck datum':g.zero.replace(' after die section change',''));
  return out;
+}
+function mixedStops(rows){
+ return rows.some(row=>row.move?.travel.edge!==rows[0].move?.travel.edge);
 }
 function machineSetup(plan){
  if(plan.part.kind==='flat'){
@@ -2910,7 +2984,7 @@ function machineSetup(plan){
  if(!gauge)return '<div><dt>Setup unavailable</dt></div>';
  const peak=Math.max(...plan.loads.results.map(r=>r.setup.tons));
  const items=[
-   ['Reference edge stop',gauge.stop],
+   ['Reference edge stop',mixedStops(plan.rows)?'See each bend':gauge.stop],
    ['Bends',plan.rows.length],
    [plan.kSource==='Explicit'?'K-factor':plan.kSource+' K-factor',fmt(plan.k,3)],
    ...(positive(peak)?[['Est. peak load',fmt(peak,2)+' tons']]:[])
@@ -3442,19 +3516,23 @@ function bendValues({program,move}){
    x:position(backgauge?.x),r:position(backgauge?.r),speed:positive(backgauge?.jogSpeed)?backgauge.jogSpeed+' IPM':'—',
    top:move?.materialFace==='A'?1:move?.materialFace==='B'?2:'—'};
 }
-function bendProgram(row){
+function bendProgram(row,showStop,removal){
  if(!row.program)return '<div class="bendSettings">Settings unavailable</div>';
  const v=bendValues(row);
  const field=(label,value)=>'<span>'+label+'<b>'+value+'</b></span>';
  const gauge=(label,value)=>field(label,'<strong class="calcValue">'+value+'</strong>');
- const {finger}=row;
- const recheck=finger?.from&&finger.from.projection!==finger.to.projection?row.move.fingers.powered.zero:null;
+ const {finger,move,previous}=row;
+ const changed=previous&&previous.travel.edge!==move.travel.edge;
+ const projectionChanged=finger?.from&&finger.from.projection!==finger.to.projection;
+ const notes=[showStop&&move.fingers.powered.stop,
+   changed?'Recheck X/R zero':projectionChanged&&move.fingers.powered.zero].filter(Boolean);
  return '<div class="bendData"><div class="bendSettings"><div>'+field('Included angle',v.angle)+
    field('Compensation',v.compensation)+field('Punch clearance',v.start)+field('Additional retract',v.extra)+'</div><div>'+
    field('Material thickness',v.thickness)+field('Bend width',v.width)+field('Top Side',v.top)+
    (v.direction?field('Direction',v.direction):'')+'</div></div>'+
    '<div class="gaugeSettings">'+gauge('X',v.x)+gauge('R',v.r)+gauge('Jog speed',v.speed)+'</div>'+
-   (recheck?'<small>'+recheck+'</small>':'')+'</div>';
+   (notes.length?'<small>'+notes.join(' · ')+'</small>':'')+
+   (removal?'<small>'+removal+'</small>':'')+'</div>';
 }
 function titanProgram(plan,filename){
  const name=filename.replace(/\.ste?p$/i,'').trim()||'Titan25T';
@@ -3465,7 +3543,7 @@ function titanProgram(plan,filename){
    const changes=[toolId,finger?.id].filter(Boolean);
    return {...bendValues(row),id,name:name+' '+id,grade:plan.stock.grade,
      punch:punchProfiles[punch].name,die:dieName(die,V),holder:holderProfiles[dieProfiles[die].holder]?.name,
-     stop:'BACKGAUGE '+move.fingers.powered.stop.toUpperCase(),
+     stop:'BACKGAUGE '+move.fingers.powered.stop.toUpperCase(),edge:move.travel.edge,
      changes:row.previous?changes.join(' + '):''};
  });
  return {name,bends,assumed:plan.stock.assumed};
@@ -3476,6 +3554,7 @@ function currentTitanProgram(){
 }
 function bendRows(plan,mode='sheet'){
  const pack=mode==='pack';
+ const showStop=pack&&mixedStops(plan.rows);
  const steps=pack?plan.rows.map(row=>({row})):(plan.steps??=reviewSteps(plan));
  const fingers=pack?fingerDiagrams(plan.rows):null;
  const sketches=mode==='analysis'?null:bendSketches(plan.rows,pack);
@@ -3484,7 +3563,10 @@ function bendRows(plan,mode='sheet'){
    const radiusDetail=load?.radius?.status==='FAIL'?'<small>'+radiusValues(load.radius)+'</small>':'';
    const badge=failed?'<span class="result failed"><b>✕ FAIL</b><span>'+highlightInches(action)+radiusDetail+'</span></span>':
      '<span class="result"><b>✓ PASS</b></span>';
-   const exit=move?.slide?'Side removal · '+(move.slide>0?'right':'left'):'';
+   const side=move?.slide>0?'right':'left';
+   const removal=move?.lowExit?'Lift · Slide '+side+' '+dim(Math.abs(move.slide))+' · Lower · '+
+     (move.lowExit.tilt?'Tilt rear down '+move.lowExit.tilt+'° · ':'')+'Pull forward':'';
+   const exit=removal||(move?.slide?'Side removal · '+side:'');
    if(withdrawal){
      return '<button class="bend grid withdrawal" data-move="'+i+'" title="View '+withdrawal+' in animation">'+
        '<span><strong>'+withdrawal+'</strong><small>'+(exit||'Straight out')+'</small></span>'+badge+'</button>';
@@ -3504,7 +3586,7 @@ function bendRows(plan,mode='sheet'){
    const diagrams=sketches.get(row)??'<span></span><span></span><span></span>';
    if(pack){
      const adjustment=row.finger?fingerRow(row.finger,fingers.get(row.finger)):'';
-     const bend='<div class="bend grid"><strong>'+id+'</strong>'+bendProgram(row)+'<div class="bendDiagrams">'+diagrams+'</div></div>';
+     const bend='<div class="bend grid"><strong>'+id+'</strong>'+bendProgram(row,showStop,removal)+'<div class="bendDiagrams">'+diagrams+'</div></div>';
      return [toolRow(row),adjustment,bend].filter(Boolean);
    }
    return button+heading+diagrams+results+'</button>';
@@ -3544,7 +3626,7 @@ function poseFor(row,phase,u){
    const {from,to}=row.gauge;
    // STEP supplies no initial machine position. Illustrate the first
    // approach within modeled travel without prescribing a starting X.
-   const [min,max]=row.move.travel.lowerX;
+   const [min,max]=row.move.travel.xRange;
    const start=from??{...to,x:max-to.x>=1?Math.min(max,to.x+3):Math.max(min,to.x-3)};
    const gauge={moving:{}};
    for(const key of Object.keys(to))gauge[key]=start[key]+(to[key]-start[key])*u;
@@ -4267,7 +4349,9 @@ function programSteps(project){
  section('Run','Name the new program');
  step('new','On *RUN*, tap *NEW*.');
  step('name','Tap the pencil beside the program name and enter {name}.');
- step('datum','Confirm the rams and backgauge are homed, *X zero* places the active finger stop on the die centerline, and *R zero* puts the top of that finger level with the top face of the installed die.');
+ step('datum',project.bends.some(b=>b.edge==='upper')?
+  'Confirm the rams and backgauge are homed. For each selected stop, check that *X zero* places its contact face on the die centerline and *R zero* puts the support shelf level with the top face of the installed die.':
+  'Confirm the rams and backgauge are homed, *X zero* places the active finger stop on the die centerline, and *R zero* puts the top of that finger level with the top face of the installed die.');
  if(project.assumed)step('stock','The STEP omitted the grade. Verify the stock is {grade} before using this plan.',project.bends[0]);
  for(const bend of project.bends){
   const action=(field,text)=>step(bend.id.toLowerCase()+'-'+field,text,bend);
@@ -4289,7 +4373,7 @@ function programSteps(project){
   action('move','Turn *Add Backgauge Move* on.');
   action('stop','Set *Reference Edge Stop* to {stop}.');
   action('x','Set *X Position* to {x} from the die centerline.');
-  action('r','Set *R Position* to {r} above the die top.');
+  action('r',bend.edge==='upper'?'Set *R Position* to {r} so the support shelf is flush with the die top.':'Set *R Position* to {r} above the die top.');
   action('speed','Set *Jog Speed* to {speed}.');
   action('load','Check *Calculated Bend Tonnage* against the press and installed tooling limits.');
   action('travel','Check the calculated start, clamp, bend and retract positions for travel and clearance with the entered compensation. Resolve any warnings before saving.');
@@ -4674,10 +4758,12 @@ function render(requestedTool){
   }
   if(kind==='cam-group')return '<h3 class="camGroup">'+text+'</h3>';
   if(kind==='program-summary'){
-   const rows=program.bends.map(b=>'<tr><th scope="row">'+camText(b.id)+'</th>'+
+   const showStop=program.bends.some(b=>b.edge==='upper');
+   const rows=program.bends.map(b=>'<tr><th scope="row">'+camText(b.id)+
+     (showStop?'<br>'+camHighlight(b.edge==='upper'?'Upper':'Lower'):'')+'</th>'+
      [b.angle,b.x,b.r,b.speed].map(value=>'<td>'+camHighlight(value)+'</td>').join('')+'</tr>');
    return '<table class="programTable" aria-label="Program order and absolute backgauge positions"><thead><tr>'+
-     '<th>Bend</th><th>Angle</th><th>X</th><th>R</th><th>Jog speed</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+     '<th>Bend'+(showStop?'<br>Stop':'')+'</th><th>Angle</th><th>X</th><th>R</th><th>Jog speed</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
   }
   const id=detail;
   const value=id==='rule-radius'?' <strong id="ruleRadiusValue">the calculated inside radius above</strong>.':

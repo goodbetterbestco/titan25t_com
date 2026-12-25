@@ -123,7 +123,7 @@ Titan25T_Part_Review.html
   on the left. The instructions say which side faces up. For later
   bends, the left image shows the part after removal and the right
   shows how it enters. CW means clockwise as seen from above. The two
-  angled views show the part at insertion and after it returns to level.
+  angled views show the part at insertion and after removal.
   The top views share one scale. The angled views share a second scale.
 
   Click the diagram to enlarge it. Click the animation to open the
@@ -167,12 +167,20 @@ SETUP AND MODELED FIT
 
   The material and thickness appear below the filename. Machine setup
   shows the reference edge stop, bend count, K-factor and estimated
-  peak load. The planner assumes
-  the rams and backgauge are homed. G54 X is zero for the selected
-  stop at the die centerline. R is zero when the active finger's
-  top surface is level with the installed die's top face.
-  For 0.250 in stock use R 0.500 in. Other thicknesses use R 0.395 in
-  to keep the underside of the lower finger just above the die top.
+  peak load. When the reference changes, each B row names its stop.
+  The planner assumes the rams and backgauge are homed. G54 X is zero
+  for the selected stop at the die centerline. The upper face is 1 in
+  behind the lower tip. Its calibrated reference includes this offset.
+  Enter the X value shown. R zero places the finger support shelf
+  level with the top of the installed die.
+
+  The lower stop uses R 0.500 in for 0.250 in stock and R 0.395 in
+  for other thicknesses. When that setting exceeds R travel or the
+  required X exceeds the lower tip's reach, the planner considers the
+  upper stop at R 0.000 in. Its shelf must clear the die. Verify the
+  selected stop, contact and zeros against the installed tooling.
+  https://forum.langmuirsystems.com/uploads/short-url/x3WNsPHrq71vaaYplmuTpNwXWbh.pdf
+
   The sheet rounds
   dimensions to 0.01 in and backgauge X and R to 0.005 in. These
   display increments do not set part tolerances. BendControl fields
@@ -186,8 +194,10 @@ SETUP AND MODELED FIT
   Other stock starts at 0.0 degrees. The direction is a separate field.
   BendControl material springback and the model's assumed
   0.8 degree recovery are separate from that per-bend correction.
-  The starting clearance is a proposed 0.250 in above the sheet. The
-  model cannot establish finger safety. For each bend, the planner
+  Starting clearance normally uses 0.250 in above the sheet. For P1
+  and D2 the planner tries 0.080 in when the larger clearance exceeds
+  the available opening. The model cannot establish finger safety.
+  For each bend, the planner
   searches from zero additional retract above the starting position
   in 0.001 in increments, skipping openings ruled out by interference.
   The selected distance feeds the fit checks, replay and printed row.
@@ -196,8 +206,10 @@ SETUP AND MODELED FIT
   die, it specifies the V opening to face up. F1 gives the
   initial finger centers and projection E.
   Finger centers are signed distances in inches from bed center as viewed
-  by the operator. Negative is left and positive is right. Fit checks
-  keep rectangular envelopes around the angled finger tips. E is the
+  by the operator. Negative is left and positive is right. The finger
+  bodies may overhang the part. The lower stop requires both inner tips
+  on the edge. The upper stop requires overlap with each face. Collision
+  and spacing checks still use the full finger bodies. E is the
   common projection from the block front to the lower stop. Changes
   show the new values. An omitted setting carries forward.
 
@@ -278,8 +290,10 @@ MODEL BASIS AND LIMITS
   part, lifts it and slides it past the end of the tooling before
   finishing the pivot. It checks the offset pull toward the operator
   and recenters the part outside the press. The replay uses the same
-  path. Earlier collisions remain failures. This search tests one
-  pivot and lift sequence per side and cannot exclude other paths.
+  path. For a tall single bend it also checks sliding the upright part
+  clear of the tools, lowering it beside the die, then withdrawing it
+  toward the operator with or without a downward tilt of the rear flange.
+  Earlier collisions remain failures. Other paths may exist.
   The study bounds the turn with a sphere around the web center beyond the
   modeled equipment. The surrounding shop, handling supports and operator
   are outside this model. Check that the required space is actually free.
@@ -292,7 +306,7 @@ MODEL BASIS AND LIMITS
   setups. The installed four-way die and holder have a measured
   5.636 in from the die shoulder to the raised ram. Subtract only
   punch height to find the fully raised tip opening. The model checks
-  lower finger contact at the selected R. Travel retains 0.500 in margins.
+  the selected contact at its own X and R. Travel retains 0.500 in margins.
   Simulated finger positions replace the wide spacing in the saved pose.
 
   Tool angles and heights follow the project catalog. Body widths, necks,
@@ -375,7 +389,9 @@ Titan25T_Part_Review.html
   Keep the lower of the die and machine length limits, applying the
   heavy-stock reduction once. Then check physical coverage and estimated
   loads. For 1/4 in mild steel the machine caps D1D at 19 in and the
-  single D2 section spans 4 in. For 3/8 in the reduced D1D length is
+  single D2 section spans 4 in. Acute bends can use the 35 degree P1
+  punch and D2 die if their angles allow the modeled overbend.
+  For 3/8 in the reduced D1D length is
   6.24 in before the load check. On steel over 1/4 in the planner also
   considers P1 if P2 cannot handle the estimated load per foot.
 

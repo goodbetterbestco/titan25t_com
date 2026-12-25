@@ -79,9 +79,11 @@ The flat pattern, gauge positions and shop pack all use that rule.
 Without a supported tooling radius, the planner labels the
 existing 0.410 fallback **Assumed**. Verify it before cutting.
 
-The 50 mm four-way opening qualifies for ¼″ stock. The planner uses its
-actual catalog opening for the load estimate. The press, punch, available
-tool lengths and shop limits can still rule out a bend.
+For ¼″ mild steel the planner checks the 50 mm four-way opening and,
+for acute bends, the 35° heavy-duty punch and matching 2″ acute die.
+The available 4″ acute die must cover the entire bend. The planner uses
+the catalog opening for the load estimate and checks room for overbend.
+Verify the actual load and compensated stroke in BendControl.
 
 **Analyze the bends** lists bends and removals.
 **Generate bending instructions** shows a Titan 25T sketch, the calculated
@@ -97,16 +99,25 @@ Read the punch and die sections in the front views from the operator’s left.
 The sketch on the right shows the tools from the machine’s right end.
 It shows all four grooves on a four-way die with the selected V facing up.
 
-The planner assumes a powered machine with the rams and backgauge homed.
-G54 X is zero when the selected finger stop is on the die centerline.
-The current model uses the lower edge. Its X target is the distance from
-the free edge to the bend line, with no additional offset between stops.
-R is zero when the top of the active finger is level with the top face
-of the installed die. Positive R raises the finger. The planner uses
-**R 0.500″** for 0.250″ stock. For other thicknesses it uses **R 0.395″**
-to put the underside of the 0.3933″ lower step just above the die.
-The fit review checks for contact with the sheet edge and reserves 0.500″
-at each end of powered travel.
+The planner assumes the rams and backgauge are homed. Use the stop shown
+in **Machine setup**. If the reference changes, each B row names its stop.
+Check G54 X zero at the die centerline for the selected stop. The upper
+stop sits 1″ behind the lower tip. Its calibrated reference accounts for
+that offset, so enter the X distance shown for the bend. R zero places
+the finger's support shelf level with the installed die top.
+
+- **Lower edge** uses the pointed tips at **R 0.500″** for ¼″ stock
+  and **R 0.395″** for other thicknesses.
+- **Upper edge** supports the blank on the shelf at **R 0.000″**.
+  The planner considers this stop when the lower setting exceeds R travel
+  or the lower tip cannot reach the required X. The shelf must clear the die.
+
+The planner reserves 0.500″ at both ends of X and R travel. Finger bodies
+can extend past the sides of the part. Both lower tips or part of each
+upper face must contact the edge. The full fingers still count for collision
+and spacing checks. Verify both contacts and the selected reference against
+the installed die before use. See Langmuir's
+[backgauge calibration guide](https://forum.langmuirsystems.com/uploads/short-url/x3WNsPHrq71vaaYplmuTpNwXWbh.pdf).
 
 **F1** gives the left and right carrier positions and projection E.
 **F2**, **F3** and later steps appear only for manual changes to these
@@ -136,6 +147,9 @@ Each modeled bend has a matching removal row with its own fit result.
 **R1** follows **B1** even if the sequence starts with another
 bend. If the part would hit the punch on withdrawal, the planner checks
 for room to slide past either end and shows the direction in the removal row.
+For a tall single bend it can also check a slide past the tooling with the
+part upright, followed by lowering the part beside the die and pulling it
+forward. If the rear flange must tilt down, the row shows the modeled angle.
 
 Click **Bend locations** to enlarge the diagram or **Bend animation**
 to enlarge the replay. Press Escape, click × or click outside to close
@@ -167,7 +181,9 @@ Verify the actual stock and installed tooling before using the values.
   desired included angle as drawn. This shop correction is separate from
   BendControl's material springback and the simulation's 0.8° recovery.
   Check the compensated stroke and tool clearance on the controller.
-- **Punch clearance** is a proposed 0.250″ above the sheet. At insertion
+- **Punch clearance** normally starts at 0.250″ above the sheet. For the
+  35° heavy-duty punch and 2″ acute die the planner tries 0.080″ when
+  the usual clearance exceeds the modeled opening. At insertion
   the modeled distance from die top to punch tip is thickness plus clearance.
   A fit check cannot establish whether the opening prevents finger access.
 - **Additional retract** is the extra upward travel from that starting position.

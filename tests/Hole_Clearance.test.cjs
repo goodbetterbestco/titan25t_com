@@ -112,11 +112,11 @@ test('A hole on the shop boundary clears it, even when both sides display the sa
 });
 
 test('A spacing advisory preserves an existing fit failure and is independent of K-factor',()=>{
-  // A four-inch bend is too short for both backgauge fingers.
-  const part={...api.readPart(api.sampleText),width:4};
+  // This edge is narrower than the minimum 7/16″ gap between tips.
+  const part={...api.readPart(api.sampleText),width:.4,holes:[]};
   const stock=api.loadStock(api.sampleText);
   const original=api.planPart(part,stock,.41);
-  const drilled={...part,holes:[{x:1,y:.25,r:.125,bendId:'B1'}]};
+  const drilled={...part,holes:[{x:.2,y:.25,r:.125,bendId:'B1'}]};
   const plan=api.planPart(drilled,stock,.41);
   assert.ok(original.rows.some(r=>r.why));
   assert.deepEqual(plan.rows.map(r=>r.why),original.rows.map(r=>r.why));

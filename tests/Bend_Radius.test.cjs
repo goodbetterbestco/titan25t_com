@@ -51,7 +51,8 @@ test('Estimates respect the material and actual opening, with no steel estimate 
 test('Radius failures follow the bend ID through resequencing and never replace fit failures',()=>{
   const part=api.readPart(source);
   part.bends[1].r=.328;
-  part.width=4;
+  part.width=.4; // Both contact points cannot fit, even with body overhang.
+  part.holes=[];
   const plan=api.planPart(part,steel,.410);
   plan.rows.reverse();
   const rows=api.bendRows(plan,'analysis').split('</button>');

@@ -415,7 +415,7 @@ test('Additional P2 section changes simulated coverage only, gauge and load chec
 });
 test('Motion is continuous across clamp, forming, recovery, lift and staging',()=>{
   const c=M.context(crs,crsFlat,centerP2,{},2,3);
-  almost(c.travel.contactX,1.3823824633);almost(c.travel.fingerEdgeMargin,.21104);
+  almost(c.travel.contactX,1.3823824633);almost(c.travel.fingerEdgeMargin,2.21104);
   almost(c.travel.nominalOpening,1.874315);
   for(let stage=1;stage<5;stage++){
     const a=M.pose(c,stage-1,1),b=M.pose(c,stage,0);

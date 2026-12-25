@@ -191,7 +191,12 @@ test('R travel retains the half-inch margin at both ends for the selected finger
   near(end.travel.lowerR[1],end.travel.contactR);
   assert.ok(!end.constraints.includes('Gauge outside travel limits'));
   assert.equal(end.gaugeDomain.reason,null);
-  const past=analyze(2.751);
+  assert.equal(end.travel.edge,'lower');
+  const alternate=analyze(2.751);
+  assert.equal(alternate.travel.edge,'upper');
+  assert.equal(alternate.travel.contactR,0);
+  assert.equal(alternate.gaugeDomain.reason,null);
+  const past=analyze(3.251);
   assert.ok(past.constraints.includes('Gauge outside travel limits'));
   assert.equal(past.fingers.status,'BLOCKED');
   assert.equal(past.gaugeDomain.reason,'R travel excludes the lower stop');
